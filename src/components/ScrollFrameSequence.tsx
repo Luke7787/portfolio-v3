@@ -2,21 +2,32 @@ import { useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { frameUrls } from '../animation/frameAssets.ts'
+import {
+  maxScrubFramesPerSecond,
+  pinDistance,
+} from '../animation/smoothScroll.ts'
 
 gsap.registerPlugin(ScrollTrigger)
 
 const sourceWidth = 3840
 const sourceHeight = 2160
 const maxDevicePixelRatio = 1.5
+const memoryBudgetBytes = 240 * 1024 * 1024
 const maxConcurrentLoads = 3
-const maxCachedFrames = 6
-const preloadAhead = 5
-const maxActiveDistance = preloadAhead * 3
-const scrubDuration = 0.2
+
+type CachedFrame = {
+  bitmap: ImageBitmap
+  width: number
+  height: number
+}
 
 function requireValue<T>(value: T | null, message: string): T {
   if (value === null) throw new Error(message)
   return value
+}
+
+function clamp(value: number, min: number, max: number) {
+  return Math.max(min, Math.min(max, value))
 }
 
 function ScrollFrameSequence() {
@@ -37,49 +48,110 @@ function ScrollFrameSequence() {
       'Unable to initialize the animated canvas context.',
     )
 
+    const lastFrame = frameUrls.length - 1
     let disposed = false
     let motionAllowed = false
-    let targetPosition = 0
-    let direction = 1
-    let lastDrawnPosition: number | null = null
-    let scheduledPosition = -1
-    let drawRequest: number | null = null
+    let generation = 0
+    let target = 0
+    let shown = 0
+    let decodeWidth = 0
+    let decodeHeight = 0
+    let cacheVersion = 0
+    let paintedVersion = -1
+    let paintRequest: number | null = null
     let resizeRequest: number | null = null
-    const cache = new Map<number, ImageBitmap>()
-    const activeLoads = new Map<number, AbortController>()
-    const failedFrames = new Set<number>()
+    const cache = new Map<number, CachedFrame>()
+    const loading = new Map<number, AbortController>()
+    const failed = new Set<number>()
 
-    function desiredFrames() {
-      const lowerFrame = Math.floor(targetPosition)
-      const upperFrame = Math.ceil(targetPosition)
-      const desired = [lowerFrame, upperFrame]
-
-      if (motionAllowed) {
-        const leadingFrame = direction > 0 ? upperFrame : lowerFrame
-        for (let distance = 1; distance <= preloadAhead; distance += 1) {
-          desired.push(leadingFrame + direction * distance)
-        }
-      }
-
-      return [...new Set(desired)].filter(
-        (frame) => frame >= 0 && frame < frameUrls.length,
+    function isFresh(index: number) {
+      const entry = cache.get(index)
+      return (
+        entry !== undefined &&
+        entry.width === decodeWidth &&
+        entry.height === decodeHeight
       )
     }
 
-    function drawBitmap(bitmap: ImageBitmap) {
-      const scale = Math.max(
-        canvas.width / bitmap.width,
-        canvas.height / bitmap.height,
+    function canTravelThrough(index: number) {
+      return isFresh(index) || failed.has(index)
+    }
+
+    function layout() {
+      const viewWidth = Math.max(1, section.clientWidth)
+      const viewHeight = Math.max(1, section.clientHeight)
+      const pixelRatio = Math.min(window.devicePixelRatio || 1, maxDevicePixelRatio)
+      const pixelWidth = Math.max(1, Math.round(viewWidth * pixelRatio))
+      const pixelHeight = Math.max(1, Math.round(viewHeight * pixelRatio))
+      const coverWidth = Math.max(
+        pixelWidth,
+        Math.ceil((pixelHeight * sourceWidth) / sourceHeight),
       )
+      const budgetPixels = Math.floor(memoryBudgetBytes / (4 * frameUrls.length))
+      const budgetWidth = Math.max(
+        640,
+        Math.floor(Math.sqrt((budgetPixels * sourceWidth) / sourceHeight)),
+      )
+      const frameWidth = Math.min(sourceWidth, coverWidth, budgetWidth)
+      const frameHeight = Math.max(
+        1,
+        Math.round((frameWidth * sourceHeight) / sourceWidth),
+      )
+      const canvasScale = frameWidth / coverWidth
+
+      return {
+        frameWidth,
+        frameHeight,
+        canvasWidth: Math.max(1, Math.round(pixelWidth * canvasScale)),
+        canvasHeight: Math.max(1, Math.round(pixelHeight * canvasScale)),
+      }
+    }
+
+    function loadOrder() {
+      if (!motionAllowed) return [0]
+
+      const origin = Math.round(shown)
+      const goal = Math.round(target)
+      const direction = goal === origin ? 1 : Math.sign(goal - origin)
+      const ordered: number[] = []
+      const seen = new Set<number>()
+
+      const push = (index: number) => {
+        if (index < 0 || index > lastFrame || seen.has(index)) return
+        seen.add(index)
+        ordered.push(index)
+      }
+
+      push(Math.floor(shown))
+      push(Math.ceil(shown))
+      for (let step = 1; step <= lastFrame; step += 1) {
+        push(origin + direction * step)
+      }
+      for (let step = 1; step <= lastFrame; step += 1) {
+        push(origin - direction * step)
+      }
+      return ordered
+    }
+
+    function trimCache() {
+      const visible = new Set([Math.floor(shown), Math.ceil(shown)])
+      for (const [index, entry] of cache) {
+        const stale = entry.width !== decodeWidth || entry.height !== decodeHeight
+        if (!stale || visible.has(index)) continue
+        entry.bitmap.close()
+        cache.delete(index)
+        cacheVersion += 1
+      }
+    }
+
+    function drawCover(bitmap: ImageBitmap) {
+      const scale = Math.max(canvas.width / bitmap.width, canvas.height / bitmap.height)
       const cropWidth = canvas.width / scale
       const cropHeight = canvas.height / scale
-      const cropX = (bitmap.width - cropWidth) / 2
-      const cropY = (bitmap.height - cropHeight) / 2
-
       context.drawImage(
         bitmap,
-        cropX,
-        cropY,
+        (bitmap.width - cropWidth) / 2,
+        (bitmap.height - cropHeight) / 2,
         cropWidth,
         cropHeight,
         0,
@@ -89,265 +161,249 @@ function ScrollFrameSequence() {
       )
     }
 
-    function drawFrame(position: number) {
-      const lowerFrame = Math.floor(position)
-      const upperFrame = Math.ceil(position)
-      const lowerBitmap = cache.get(lowerFrame)
-      const upperBitmap = cache.get(upperFrame)
-      const bitmap = lowerBitmap ?? upperBitmap
-      if (!bitmap) return
-
-      context.globalAlpha = 1
-      context.fillStyle = '#000'
-      context.fillRect(0, 0, canvas.width, canvas.height)
-
-      if (
-        lowerBitmap &&
-        upperBitmap &&
-        lowerFrame !== upperFrame
-      ) {
-        drawBitmap(lowerBitmap)
-        context.globalAlpha = position - lowerFrame
-        drawBitmap(upperBitmap)
-      } else {
-        drawBitmap(bitmap)
-      }
-
-      context.globalAlpha = 1
-      lastDrawnPosition = position
-      canvas.classList.add('is-ready')
+    function bitmapAt(index: number) {
+      return cache.get(index)?.bitmap
     }
 
-    function scheduleDraw(position: number) {
-      scheduledPosition = position
-      if (drawRequest !== null) return
-
-      drawRequest = window.requestAnimationFrame(() => {
-        drawRequest = null
-        const positionToDraw = scheduledPosition
-        scheduledPosition = -1
-
-        const isCurrentPosition =
-          Math.abs(positionToDraw - targetPosition) < 0.001
-        const isLastDrawnPosition =
-          lastDrawnPosition !== null &&
-          Math.abs(positionToDraw - lastDrawnPosition) < 0.001
-        if (!isCurrentPosition && !isLastDrawnPosition) return
-
-        drawFrame(positionToDraw)
-      })
-    }
-
-    function trimCache() {
-      while (cache.size > maxCachedFrames) {
-        const protectedFrames = new Set([
-          Math.floor(targetPosition),
-          Math.ceil(targetPosition),
-        ])
-        if (lastDrawnPosition !== null) {
-          protectedFrames.add(Math.floor(lastDrawnPosition))
-          protectedFrames.add(Math.ceil(lastDrawnPosition))
+    function nearestBitmap(position: number) {
+      let best: ImageBitmap | null = null
+      let bestDistance = Infinity
+      for (const [index, entry] of cache) {
+        const distance = Math.abs(index - position)
+        if (distance < bestDistance) {
+          best = entry.bitmap
+          bestDistance = distance
         }
-
-        const farthestFrame = [...cache.keys()]
-          .filter((frame) => !protectedFrames.has(frame))
-          .sort(
-            (a, b) =>
-              Math.abs(b - targetPosition) - Math.abs(a - targetPosition),
-          )[0]
-
-        if (farthestFrame === undefined) return
-        cache.get(farthestFrame)?.close()
-        cache.delete(farthestFrame)
       }
+      return best
     }
 
-    async function loadFrame(index: number, signal: AbortSignal) {
+    function paint() {
+      const lower = Math.floor(shown)
+      const upper = Math.ceil(shown)
+      const lowerBitmap = bitmapAt(lower)
+      const upperBitmap = bitmapAt(upper)
+      context.globalAlpha = 1
+
+      if (lowerBitmap && upperBitmap && lower !== upper) {
+        drawCover(lowerBitmap)
+        context.globalAlpha = shown - lower
+        drawCover(upperBitmap)
+        context.globalAlpha = 1
+      } else {
+        const bitmap = lowerBitmap ?? upperBitmap ?? nearestBitmap(shown)
+        if (!bitmap) return false
+        drawCover(bitmap)
+      }
+
+      canvas.classList.add('is-ready')
+      paintedVersion = cacheVersion
+      return true
+    }
+
+    async function loadFrame(
+      index: number,
+      signal: AbortSignal,
+      width: number,
+      height: number,
+    ) {
       const response = await fetch(frameUrls[index], { signal })
       if (!response.ok) {
         throw new Error(`Frame ${index + 1} request failed: ${response.status}`)
       }
 
-      const responseBlob = await response.blob()
-      if (signal.aborted) throw new Error('Frame request was aborted.')
+      const blob = await response.blob()
+      if (signal.aborted) throw new DOMException('Aborted', 'AbortError')
 
-      const resizeWidth = Math.min(
-        sourceWidth,
-        Math.max(
-          canvas.width,
-          Math.ceil((canvas.height * sourceWidth) / sourceHeight),
-        ),
-      )
-      const resizeHeight = Math.min(
-        sourceHeight,
-        Math.round((resizeWidth * sourceHeight) / sourceWidth),
-      )
-      const bitmap = await createImageBitmap(responseBlob, {
-        resizeWidth,
-        resizeHeight,
-        resizeQuality: 'high',
-      })
-
-      if (signal.aborted) {
-        bitmap.close()
-        throw new Error('Frame request was aborted.')
+      try {
+        return await createImageBitmap(blob, {
+          resizeWidth: width,
+          resizeHeight: height,
+          resizeQuality: 'high',
+        })
+      } catch {
+        return await createImageBitmap(blob)
       }
-
-      return bitmap
     }
 
     function pumpLoads() {
-      if (disposed) return
+      if (disposed || decodeWidth === 0) return
 
-      for (const index of desiredFrames()) {
-        if (activeLoads.size >= maxConcurrentLoads) return
-        if (
-          cache.has(index) ||
-          failedFrames.has(index) ||
-          activeLoads.has(index)
-        ) {
-          continue
-        }
+      for (const index of loadOrder()) {
+        if (loading.size >= maxConcurrentLoads) return
+        if (isFresh(index) || failed.has(index) || loading.has(index)) continue
 
         const controller = new AbortController()
-        activeLoads.set(index, controller)
+        const loadGeneration = generation
+        const width = decodeWidth
+        const height = decodeHeight
+        loading.set(index, controller)
 
-        void loadFrame(index, controller.signal)
+        void loadFrame(index, controller.signal, width, height)
           .then((bitmap) => {
-            if (disposed || controller.signal.aborted) {
+            if (
+              disposed ||
+              loadGeneration !== generation ||
+              controller.signal.aborted
+            ) {
               bitmap.close()
               return
             }
 
-            cache.set(index, bitmap)
+            const previous = cache.get(index)
+            cache.set(index, { bitmap, width, height })
+            previous?.bitmap.close()
+            cacheVersion += 1
             trimCache()
-            if (
-              index === Math.floor(targetPosition) ||
-              index === Math.ceil(targetPosition)
-            ) {
-              scheduleDraw(targetPosition)
-            }
           })
           .catch((error: unknown) => {
-            if (!controller.signal.aborted) {
-              failedFrames.add(index)
+            if (!controller.signal.aborted && loadGeneration === generation) {
+              failed.add(index)
               console.error(`Unable to load video frame ${index + 1}.`, error)
             }
           })
           .finally(() => {
-            activeLoads.delete(index)
+            if (loading.get(index) === controller) loading.delete(index)
             pumpLoads()
           })
       }
     }
 
-    function setTargetPosition(nextPosition: number) {
-      if (disposed) return
+    function furthestReachable(from: number, to: number) {
+      const goal = clamp(to, 0, lastFrame)
+      if (goal === from) return goal
 
-      const clampedPosition = Math.max(
-        0,
-        Math.min(frameUrls.length - 1, nextPosition),
-      )
-      if (clampedPosition !== targetPosition) {
-        direction = clampedPosition > targetPosition ? 1 : -1
-      }
-      targetPosition = clampedPosition
+      if (goal > from) {
+        let cursor = Math.floor(from)
+        if (!canTravelThrough(cursor)) return from
 
-      for (const [index, controller] of activeLoads) {
-        const keepInitialFrame = index === 0 && !cache.has(0)
-        if (
-          !keepInitialFrame &&
-          (!motionAllowed ||
-            Math.abs(index - targetPosition) > maxActiveDistance)
-        ) {
-          controller.abort()
+        const destination = Math.floor(goal)
+        while (cursor < destination) {
+          if (!canTravelThrough(cursor + 1)) return cursor
+          cursor += 1
         }
+
+        if (goal > destination && !canTravelThrough(Math.ceil(goal))) {
+          return Math.max(from, destination)
+        }
+        return goal
       }
 
-      if (
-        cache.has(Math.floor(targetPosition)) ||
-        cache.has(Math.ceil(targetPosition))
-      ) {
-        scheduleDraw(targetPosition)
+      let cursor = Math.ceil(from)
+      if (!canTravelThrough(cursor)) return from
+
+      const destination = Math.ceil(goal)
+      while (cursor > destination) {
+        if (!canTravelThrough(cursor - 1)) return cursor
+        cursor -= 1
       }
-      trimCache()
-      pumpLoads()
+
+      if (goal < destination && !canTravelThrough(Math.floor(goal))) {
+        return Math.min(from, destination)
+      }
+      return goal
     }
 
-    function resizeCanvas() {
-      const ratio = Math.min(
-        window.devicePixelRatio || 1,
-        maxDevicePixelRatio,
-        sourceWidth / section.clientWidth,
-        sourceHeight / section.clientHeight,
-      )
-      const width = Math.max(1, Math.round(section.clientWidth * ratio))
-      const height = Math.max(1, Math.round(section.clientHeight * ratio))
+    function advance(deltaSeconds: number) {
+      const goal = clamp(target, 0, lastFrame)
+      const reachable = furthestReachable(shown, goal)
+      const maxStep = maxScrubFramesPerSecond * deltaSeconds
+      const delta = reachable - shown
+      if (maxStep <= 0 || Math.abs(delta) <= maxStep) {
+        shown = reachable
+        return
+      }
+      shown += Math.sign(delta) * maxStep
+    }
 
-      if (canvas.width !== width || canvas.height !== height) {
-        canvas.width = width
-        canvas.height = height
+    function resize() {
+      const next = layout()
+      const canvasChanged =
+        canvas.width !== next.canvasWidth || canvas.height !== next.canvasHeight
+      const decodeChanged =
+        next.frameWidth !== decodeWidth || next.frameHeight !== decodeHeight
+
+      if (!canvasChanged && !decodeChanged) return
+
+      if (canvasChanged) {
+        canvas.width = next.canvasWidth
+        canvas.height = next.canvasHeight
         context.imageSmoothingEnabled = true
-        context.imageSmoothingQuality = 'high'
-
-        const lowerFrame = Math.floor(targetPosition)
-        const upperFrame = Math.ceil(targetPosition)
-        const frameToRedraw =
-          cache.has(lowerFrame) || cache.has(upperFrame)
-            ? targetPosition
-            : lastDrawnPosition
-        if (frameToRedraw !== null) scheduleDraw(frameToRedraw)
+        context.imageSmoothingQuality = 'medium'
       }
+
+      if (decodeChanged) {
+        generation += 1
+        decodeWidth = next.frameWidth
+        decodeHeight = next.frameHeight
+        failed.clear()
+        for (const controller of loading.values()) controller.abort()
+        loading.clear()
+        pumpLoads()
+      }
+
+      trimCache()
+      paint()
     }
 
-    function handleResize() {
+    function scheduleResize() {
       if (resizeRequest !== null) return
-
       resizeRequest = window.requestAnimationFrame(() => {
         resizeRequest = null
-        resizeCanvas()
+        if (!disposed) resize()
       })
     }
 
-    resizeCanvas()
-    window.addEventListener('resize', handleResize, { passive: true })
-    setTargetPosition(0)
+    let lastFrameTime = performance.now()
+    const onFrame = (now: number) => {
+      if (disposed) return
+      paintRequest = window.requestAnimationFrame(onFrame)
+      const previous = shown
+      const previousFrame = Math.floor(previous)
+      advance(Math.min(Math.max(now - lastFrameTime, 0) / 1000, 0.05))
+      lastFrameTime = now
+      if (Math.floor(shown) !== previousFrame) pumpLoads()
+      if (shown !== previous || cacheVersion !== paintedVersion) paint()
+    }
+
+    resize()
+    const observer = new ResizeObserver(scheduleResize)
+    observer.observe(section)
+    paintRequest = window.requestAnimationFrame(onFrame)
 
     const media = gsap.matchMedia()
     media.add('(prefers-reduced-motion: no-preference)', () => {
       motionAllowed = true
-      setTargetPosition(targetPosition)
-
-      const playhead = { frame: targetPosition }
-      gsap.to(playhead, {
-        frame: frameUrls.length - 1,
-        ease: 'none',
-        onUpdate: () => setTargetPosition(playhead.frame),
-        scrollTrigger: {
-          trigger: section,
-          start: 'top top',
-          end: () => `+=${Math.round(window.innerHeight * 2.5)}`,
-          pin: section,
-          scrub: scrubDuration,
-          invalidateOnRefresh: true,
+      const trigger = ScrollTrigger.create({
+        trigger: section,
+        start: 'top top',
+        end: () => `+=${pinDistance()}`,
+        pin: section,
+        invalidateOnRefresh: true,
+        onUpdate: (self) => {
+          target = self.progress * lastFrame
         },
       })
+      target = trigger.progress * lastFrame
+      shown = target
+      pumpLoads()
 
       return () => {
         motionAllowed = false
-        setTargetPosition(0)
+        target = 0
+        shown = 0
+        trigger.kill()
       }
     })
 
     return () => {
       disposed = true
       media.revert()
-      window.removeEventListener('resize', handleResize)
-      for (const controller of activeLoads.values()) controller.abort()
-      for (const bitmap of cache.values()) bitmap.close()
+      observer.disconnect()
+      for (const controller of loading.values()) controller.abort()
+      for (const entry of cache.values()) entry.bitmap.close()
       cache.clear()
-
-      if (drawRequest !== null) window.cancelAnimationFrame(drawRequest)
+      if (paintRequest !== null) window.cancelAnimationFrame(paintRequest)
       if (resizeRequest !== null) window.cancelAnimationFrame(resizeRequest)
     }
   }, [])

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { gsap } from 'gsap'
+import { pinDistance } from '../animation/smoothScroll.ts'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -129,7 +130,7 @@ function ScrollVideoSequence() {
       const trigger = ScrollTrigger.create({
         trigger: section,
         start: 'top top',
-        end: () => `+=${Math.round(window.innerHeight * 2.5)}`,
+        end: () => `+=${pinDistance()}`,
         pin: section,
         invalidateOnRefresh: true,
         onUpdate: (self) => updateTarget(self.progress),

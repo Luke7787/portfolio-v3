@@ -1,0 +1,72 @@
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import Lenis from 'lenis'
+
+gsap.registerPlugin(ScrollTrigger)
+
+export const pinScreens = 2.5
+export const maxScrubFramesPerSecond = 72
+const scrollLerp = 0.1
+
+export function pinDistance() {
+  return Math.round(window.innerHeight * pinScreens)
+}
+
+function clamp(value: number, min: number, max: number) {
+  return Math.max(min, Math.min(max, value))
+}
+
+export function startSmoothScroll(frameCount: number) {
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+  let framesPerSecond = 60
+  const scroll = {
+    lenis: null as Lenis | null,
+  }
+
+  const lenis = new Lenis({
+    lerp: scrollLerp,
+    smoothWheel: true,
+    autoRaf: false,
+    virtualScroll(data) {
+      const current = scroll.lenis
+      if (!current || reducedMotion.matches || data.deltaY === 0) return true
+
+      // A raw flick sets a scroll target far past the pinned sequence, so the
+      // page reaches the next section before any frames have been shown.
+      // Limiting how far the target can lead the animated scroll keeps a fast
+      // flick inside the sequence long enough for it to play.
+      const refreshRate = clamp(framesPerSecond, 30, 160)
+      const peakPixelsPerSecond =
+        (maxScrubFramesPerSecond / Math.max(1, frameCount - 1)) * pinDistance()
+      const maxLead = peakPixelsPerSecond / (scrollLerp * refreshRate)
+      const cappedLead = clamp(
+        current.targetScroll + data.deltaY - current.animatedScroll,
+        -maxLead,
+        maxLead,
+      )
+      const cappedDelta = current.animatedScroll + cappedLead - current.targetScroll
+      data.deltaY =
+        cappedDelta === 0 ? Math.sign(data.deltaY) * 0.01 : cappedDelta
+      return true
+    },
+  })
+  scroll.lenis = lenis
+
+  lenis.on('scroll', ScrollTrigger.update)
+
+  const tick = (time: number, deltaTime: number) => {
+    if (deltaTime > 0) framesPerSecond = clamp(1000 / deltaTime, 30, 160)
+    lenis.raf(time * 1000)
+  }
+
+  gsap.ticker.add(tick, false, true)
+  gsap.ticker.lagSmoothing(0)
+  ScrollTrigger.refresh()
+
+  return () => {
+    gsap.ticker.remove(tick)
+    gsap.ticker.lagSmoothing(500, 33)
+    lenis.destroy()
+    scroll.lenis = null
+  }
+}
