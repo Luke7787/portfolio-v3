@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { frameUrls } from './animation/frameAssets.ts'
 import { startSmoothScroll } from './animation/smoothScroll.ts'
+import HeaderDissolve from './components/HeaderDissolve.tsx'
 import HeroChrome from './components/HeroChrome.tsx'
 import { OpeningReveal } from './components/OpeningReveal.tsx'
 import ScrollFrameSequence from './components/ScrollFrameSequence.tsx'
@@ -21,6 +22,7 @@ function App() {
       <OpeningReveal />
       <ScrollFrameSequence />
       <HeroChrome />
+      <HeaderDissolve />
       <SiteNav />
       {pages.map((page) => (
         <section key={page.id} id={page.id} className="page-section" aria-labelledby={`${page.id}-title`}>
