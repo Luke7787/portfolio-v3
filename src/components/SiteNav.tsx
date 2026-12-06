@@ -25,7 +25,6 @@ function SiteNav() {
   const reducedMotion = useReducedMotion()
   const scrollingRef = useRef(false)
   const [active, setActive] = useState<SectionId>('home')
-  const [revealed, setRevealed] = useState(false)
   const [isScrolling, setIsScrolling] = useState(false)
 
   useEffect(() => {
@@ -33,9 +32,6 @@ function SiteNav() {
 
     const update = () => {
       frame = 0
-      const about = document.getElementById('about')
-      const nextRevealed = about !== null && about.getBoundingClientRect().top <= headerLine
-      setRevealed((previous) => (previous === nextRevealed ? previous : nextRevealed))
       if (scrollingRef.current) return
       let current: SectionId = 'home'
       for (const section of sections) {
@@ -74,8 +70,8 @@ function SiteNav() {
   }
 
   return (
-    <nav className="site-nav" aria-label="Sections" data-hidden={revealed ? undefined : 'true'}>
-      <ul className={isScrolling ? 'section-nav is-scrolling' : 'section-nav'} inert={revealed ? undefined : true}>
+    <nav className="site-nav" aria-label="Sections">
+      <ul className={isScrolling ? 'section-nav is-scrolling' : 'section-nav'}>
         {sections.map((section) => {
           const isActive = active === section.id
           return (
