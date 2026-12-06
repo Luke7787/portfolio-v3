@@ -1,0 +1,94 @@
+import { useEffect, useRef } from 'react'
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+
+gsap.registerPlugin(ScrollTrigger)
+
+const heroTitle = 'Luke Zhuang'
+const headerBandHeight = 64
+
+function requireElement<T extends Element>(value: T | null, message: string): T {
+  if (value === null) throw new Error(message)
+  return value
+}
+
+function HeroChrome() {
+  const titleRef = useRef<HTMLHeadingElement>(null)
+
+  useEffect(() => {
+    const title = requireElement(titleRef.current, 'Unable to find the hero title.')
+    const section = document.querySelector('.scroll-sequence')
+    if (!(section instanceof HTMLElement)) return
+    const pinnedParent = section.parentElement
+    const scrollTarget =
+      pinnedParent instanceof HTMLElement &&
+      pinnedParent.classList.contains('pin-spacer')
+        ? pinnedParent
+        : section
+
+    const placement = { scale: 1, x: 0, y: 0 }
+
+    function measure() {
+      title.style.transform = 'translate(-50%, -50%)'
+      const start = title.getBoundingClientRect()
+      if (start.width < 1) return
+
+      const endWidth = Math.min(260, window.innerWidth * 0.46)
+      const scale = endWidth / start.width
+      const startCenterX = start.left + start.width / 2
+      const startCenterY = start.top + start.height / 2
+      const endCenterX = window.innerWidth / 2
+      const endCenterY = headerBandHeight / 2
+
+      placement.scale = scale
+      placement.x = endCenterX - startCenterX
+      placement.y = endCenterY - startCenterY
+    }
+
+    function apply(progress: number) {
+      const amount = Math.min(1, Math.max(0, progress))
+      const scale = 1 + (placement.scale - 1) * amount
+      title.style.transform = `translate(calc(-50% + ${placement.x * amount}px), calc(-50% + ${placement.y * amount}px)) scale(${scale})`
+    }
+
+    measure()
+    apply(0)
+
+    let shownProgress = 0
+    const trigger = ScrollTrigger.create({
+      trigger: scrollTarget,
+      start: 'top top',
+      end: () => `+=${Math.round(window.innerHeight * 0.9)}`,
+      invalidateOnRefresh: true,
+      onRefresh: () => {
+        measure()
+        apply(shownProgress)
+      },
+      onUpdate: (self) => {
+        shownProgress = 1 - (1 - self.progress) ** 3
+        apply(shownProgress)
+      },
+    })
+
+    measure()
+    apply(shownProgress)
+
+    const fontsReady = document.fonts?.ready.then(() => {
+      measure()
+      apply(shownProgress)
+    })
+
+    return () => {
+      trigger.kill()
+      void fontsReady
+    }
+  }, [])
+
+  return (
+    <h1 className="hero-mark" ref={titleRef}>
+      {heroTitle}
+    </h1>
+  )
+}
+
+export default HeroChrome

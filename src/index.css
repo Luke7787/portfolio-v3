@@ -24,6 +24,7 @@ body,
 body {
   min-height: 100vh;
   margin: 0;
+  overflow-x: hidden;
 }
 
 .scroll-sequence {
@@ -55,7 +56,46 @@ body {
   color: #fff;
 }
 
-.next-section h1 {
+.next-section h2 {
   margin: 0;
   font-size: clamp(2rem, 6vw, 5rem);
+}
+
+.hero-mark {
+  position: fixed;
+  z-index: 5;
+  left: 50%;
+  top: 50%;
+  margin: 0;
+  font-family: Inter, 'Arial Black', system-ui, sans-serif;
+  font-size: clamp(3.25rem, 10.5vw, 8.5rem);
+  font-weight: 800;
+  letter-spacing: -0.065em;
+  line-height: 0.82;
+  color: #f7f4ef;
+  text-align: center;
+  text-shadow: 0 1px 18px rgba(0, 0, 0, 0.35);
+  transform: translate(-50%, -50%);
+  transform-origin: center center;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
+.opening-reveal {
+  position: fixed;
+  z-index: 2147483647;
+  inset: 0;
+  display: flex;
+  overflow: hidden;
+  isolation: isolate;
+  pointer-events: none;
+}
+
+.opening-reveal__slice {
+  height: 100%;
+  flex-shrink: 0;
+  background: #000;
+  will-change: transform;
+  backface-visibility: hidden;
 }
