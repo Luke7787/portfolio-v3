@@ -41,6 +41,7 @@ body {
   width: 100%;
   height: 100%;
   opacity: 0;
+  transform-origin: center center;
 }
 
 .scroll-sequence canvas.is-ready {

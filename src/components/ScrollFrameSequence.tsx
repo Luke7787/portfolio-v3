@@ -364,6 +364,24 @@ function ScrollFrameSequence() {
       lastFrameTime = now
       if (Math.floor(shown) !== previousFrame) pumpLoads()
       if (shown !== previous || cacheVersion !== paintedVersion) paint()
+      // The frames stay full-bleed while the section is pinned. Once it
+      // releases, scale tracks how far it has left the viewport, the same
+      // way the reference hero does: scale = 1 - distance / height, origin
+      // at the center, so the picture shrinks and its top leaves first.
+      if (motionAllowed) {
+        const height = section.offsetHeight || window.innerHeight
+        const exit = Math.min(1, Math.max(0, -section.getBoundingClientRect().top / height))
+        if (exit === 0) {
+          if (canvas.style.transform) {
+            canvas.style.transform = ''
+            canvas.style.opacity = ''
+          }
+        } else {
+          const scale = 1 - exit
+          canvas.style.transform = `scale(${scale})`
+          canvas.style.opacity = String(scale)
+        }
+      }
     }
 
     resize()
@@ -392,6 +410,8 @@ function ScrollFrameSequence() {
         motionAllowed = false
         target = 0
         shown = 0
+        canvas.style.transform = ''
+        canvas.style.opacity = ''
         trigger.kill()
       }
     })
