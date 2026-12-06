@@ -5,6 +5,7 @@ import { frameUrls } from '../animation/frameAssets.ts'
 import {
   maxScrubFramesPerSecond,
   pinDistance,
+  pinScreens,
 } from '../animation/smoothScroll.ts'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -54,6 +55,7 @@ function ScrollFrameSequence() {
     let generation = 0
     let target = 0
     let shown = 0
+    let pinProgress = 0
     let decodeWidth = 0
     let decodeHeight = 0
     let cacheVersion = 0
@@ -354,34 +356,40 @@ function ScrollFrameSequence() {
       })
     }
 
+    // Pin progress covers the pinned scroll. The exit covers the viewport of
+    // scroll that carries the section off the top. Both feed one playhead, so
+    // the frames keep moving while the picture scales away.
+    function playhead() {
+      const height = section.offsetHeight || window.innerHeight
+      const lifted = Math.max(0, -section.getBoundingClientRect().top)
+      const exit = Math.min(1, lifted / height)
+      const progress = (pinProgress * pinScreens + exit) / (pinScreens + 1)
+      return { lifted, scale: 1 - exit, frame: progress * lastFrame }
+    }
+
     let lastFrameTime = performance.now()
     const onFrame = (now: number) => {
       if (disposed) return
       paintRequest = window.requestAnimationFrame(onFrame)
+      if (motionAllowed) {
+        const pose = playhead()
+        target = pose.frame
+        if (pose.lifted < 1) {
+          if (canvas.style.transform) {
+            canvas.style.transform = ''
+            canvas.style.opacity = ''
+          }
+        } else {
+          canvas.style.transform = `scale(${pose.scale})`
+          canvas.style.opacity = String(pose.scale)
+        }
+      }
       const previous = shown
       const previousFrame = Math.floor(previous)
       advance(Math.min(Math.max(now - lastFrameTime, 0) / 1000, 0.05))
       lastFrameTime = now
       if (Math.floor(shown) !== previousFrame) pumpLoads()
       if (shown !== previous || cacheVersion !== paintedVersion) paint()
-      // The frames stay full-bleed while the section is pinned. Once it
-      // releases, scale tracks how far it has left the viewport, the same
-      // way the reference hero does: scale = 1 - distance / height, origin
-      // at the center, so the picture shrinks and its top leaves first.
-      if (motionAllowed) {
-        const height = section.offsetHeight || window.innerHeight
-        const exit = Math.min(1, Math.max(0, -section.getBoundingClientRect().top / height))
-        if (exit === 0) {
-          if (canvas.style.transform) {
-            canvas.style.transform = ''
-            canvas.style.opacity = ''
-          }
-        } else {
-          const scale = 1 - exit
-          canvas.style.transform = `scale(${scale})`
-          canvas.style.opacity = String(scale)
-        }
-      }
     }
 
     resize()
@@ -399,15 +407,17 @@ function ScrollFrameSequence() {
         pin: section,
         invalidateOnRefresh: true,
         onUpdate: (self) => {
-          target = self.progress * lastFrame
+          pinProgress = self.progress
         },
       })
-      target = trigger.progress * lastFrame
+      pinProgress = trigger.progress
+      target = playhead().frame
       shown = target
       pumpLoads()
 
       return () => {
         motionAllowed = false
+        pinProgress = 0
         target = 0
         shown = 0
         canvas.style.transform = ''
@@ -431,8 +441,9 @@ function ScrollFrameSequence() {
   return (
     <section
       ref={sectionRef}
+      id="home"
       className="scroll-sequence"
-      aria-label="Scroll-controlled video frame sequence"
+      aria-label="Home"
     >
       <canvas ref={canvasRef} aria-hidden="true" />
     </section>

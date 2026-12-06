@@ -33,7 +33,7 @@ function HeroChrome() {
       const start = title.getBoundingClientRect()
       if (start.width < 1) return
 
-      const endWidth = Math.min(200, window.innerWidth * 0.34)
+      const endWidth = Math.min(164, window.innerWidth * 0.28)
       const scale = endWidth / start.width
       const startCenterX = start.left + start.width / 2
       const startCenterY = start.top + start.height / 2

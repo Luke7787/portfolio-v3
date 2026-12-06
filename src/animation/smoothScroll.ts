@@ -12,6 +12,13 @@ export function pinDistance() {
   return Math.round(window.innerHeight * pinScreens)
 }
 
+// The pin holds the frames for pinScreens viewports. One more viewport of
+// scroll carries the section off the top, and the sequence keeps playing
+// across that exit, so the scrub covers both.
+export function frameScrubDistance() {
+  return pinDistance() + window.innerHeight
+}
+
 function clamp(value: number, min: number, max: number) {
   return Math.max(min, Math.min(max, value))
 }
@@ -37,7 +44,7 @@ export function startSmoothScroll(frameCount: number) {
       // flick inside the sequence long enough for it to play.
       const refreshRate = clamp(framesPerSecond, 30, 160)
       const peakPixelsPerSecond =
-        (maxScrubFramesPerSecond / Math.max(1, frameCount - 1)) * pinDistance()
+        (maxScrubFramesPerSecond / Math.max(1, frameCount - 1)) * frameScrubDistance()
       const maxLead = peakPixelsPerSecond / (scrollLerp * refreshRate)
       const cappedLead = clamp(
         current.targetScroll + data.deltaY - current.animatedScroll,
@@ -51,6 +58,7 @@ export function startSmoothScroll(frameCount: number) {
     },
   })
   scroll.lenis = lenis
+  smoothScroll = lenis
 
   lenis.on('scroll', ScrollTrigger.update)
 
@@ -68,5 +76,21 @@ export function startSmoothScroll(frameCount: number) {
     gsap.ticker.lagSmoothing(500, 33)
     lenis.destroy()
     scroll.lenis = null
+    smoothScroll = null
   }
+}
+
+let smoothScroll: Lenis | null = null
+
+export function scrollToTarget(top: number) {
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const lenis = smoothScroll
+  if (!lenis || reducedMotion) {
+    window.scrollTo({ top, behavior: reducedMotion ? 'auto' : 'smooth' })
+    return
+  }
+
+  const distance = Math.abs(top - window.scrollY)
+  const duration = Math.min(1.35, Math.max(0.7, distance / 1600))
+  lenis.scrollTo(top, { duration, force: true })
 }

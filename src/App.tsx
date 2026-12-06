@@ -4,6 +4,14 @@ import { startSmoothScroll } from './animation/smoothScroll.ts'
 import HeroChrome from './components/HeroChrome.tsx'
 import { OpeningReveal } from './components/OpeningReveal.tsx'
 import ScrollFrameSequence from './components/ScrollFrameSequence.tsx'
+import SiteNav from './components/SiteNav.tsx'
+
+const pages = [
+  { id: 'about', title: 'About' },
+  { id: 'projects', title: 'Projects' },
+  { id: 'skills', title: 'Skills' },
+  { id: 'contact', title: 'Contact' },
+]
 
 function App() {
   useEffect(() => startSmoothScroll(frameUrls.length), [])
@@ -13,9 +21,12 @@ function App() {
       <OpeningReveal />
       <ScrollFrameSequence />
       <HeroChrome />
-      <section className="next-section" aria-labelledby="next-section-title">
-        <h2 id="next-section-title">Next section</h2>
-      </section>
+      <SiteNav />
+      {pages.map((page) => (
+        <section key={page.id} id={page.id} className="page-section" aria-labelledby={`${page.id}-title`}>
+          <h2 id={`${page.id}-title`}>{page.title}</h2>
+        </section>
+      ))}
     </main>
   )
 }
