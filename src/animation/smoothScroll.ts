@@ -82,15 +82,21 @@ export function startSmoothScroll(frameCount: number) {
 
 let smoothScroll: Lenis | null = null
 
-export function scrollToTarget(top: number) {
+export function scrollToTarget(top: number, onComplete?: () => void) {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const finish = () => onComplete?.()
   const lenis = smoothScroll
   if (!lenis || reducedMotion) {
     window.scrollTo({ top, behavior: reducedMotion ? 'auto' : 'smooth' })
+    if (reducedMotion || !onComplete) {
+      finish()
+      return
+    }
+    window.addEventListener('scrollend', finish, { once: true })
     return
   }
 
   const distance = Math.abs(top - window.scrollY)
   const duration = Math.min(1.35, Math.max(0.7, distance / 1600))
-  lenis.scrollTo(top, { duration, force: true })
+  lenis.scrollTo(top, { duration, force: true, onComplete: finish })
 }

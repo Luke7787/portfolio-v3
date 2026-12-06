@@ -1,4 +1,5 @@
-import { useEffect, useState, type PointerEvent } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { motion, useReducedMotion } from 'framer-motion'
 import { scrollToTarget } from '../animation/smoothScroll.ts'
 
 const sections = [
@@ -20,35 +21,29 @@ function sectionTop(id: SectionId) {
   return section.getBoundingClientRect().top + window.scrollY
 }
 
-function trackLight(event: PointerEvent<HTMLButtonElement>) {
-  if (event.pointerType !== 'mouse') return
-  const box = event.currentTarget.getBoundingClientRect()
-  if (box.width < 1 || box.height < 1) return
-  const x = ((event.clientX - box.left) / box.width) * 100
-  const y = ((event.clientY - box.top) / box.height) * 100
-  event.currentTarget.style.setProperty('--lx', `${x}%`)
-  event.currentTarget.style.setProperty('--ly', `${y}%`)
-}
-
 function SiteNav() {
+  const reducedMotion = useReducedMotion()
+  const scrollingRef = useRef(false)
   const [active, setActive] = useState<SectionId>('home')
   const [revealed, setRevealed] = useState(false)
+  const [isScrolling, setIsScrolling] = useState(false)
 
   useEffect(() => {
     let frame = 0
 
     const update = () => {
       frame = 0
+      const about = document.getElementById('about')
+      const nextRevealed = about !== null && about.getBoundingClientRect().top <= headerLine
+      setRevealed((previous) => (previous === nextRevealed ? previous : nextRevealed))
+      if (scrollingRef.current) return
       let current: SectionId = 'home'
       for (const section of sections) {
         const node = document.getElementById(section.id)
         if (!node) continue
         if (node.getBoundingClientRect().top <= headerLine) current = section.id
       }
-      const about = document.getElementById('about')
-      const nextRevealed = about !== null && about.getBoundingClientRect().top <= headerLine
       setActive((previous) => (previous === current ? previous : current))
-      setRevealed((previous) => (previous === nextRevealed ? previous : nextRevealed))
     }
 
     const onScroll = () => {
@@ -67,34 +62,48 @@ function SiteNav() {
     }
   }, [])
 
+  function goTo(id: SectionId) {
+    scrollingRef.current = true
+    setIsScrolling(true)
+    setActive(id)
+    scrollToTarget(sectionTop(id), () => {
+      scrollingRef.current = false
+      setIsScrolling(false)
+      window.dispatchEvent(new Event('scroll'))
+    })
+  }
+
   return (
     <nav className="site-nav" aria-label="Sections" data-hidden={revealed ? undefined : 'true'}>
-      <div className="glass-nav" inert={revealed ? undefined : true}>
-        {sections.map((section) => (
-          <button
-            key={section.id}
-            type="button"
-            className="glass-button"
-            aria-current={active === section.id ? 'true' : undefined}
-            onPointerEnter={trackLight}
-            onPointerMove={trackLight}
-            onClick={() => scrollToTarget(sectionTop(section.id))}
-          >
-            <span className="glass-button__body" aria-hidden="true">
-              <span className="glass-button__surface">
-                <span className="glass-button__tint" />
-                <span className="glass-button__shoulder" />
-                <span className="glass-button__reflection" />
-                <span className="glass-button__pointer" />
-                <span className="glass-button__caustic" />
-              </span>
-              <span className="glass-button__rim" />
-              <span className="glass-button__bottom" />
-            </span>
-            <span className="glass-button__label">{section.label}</span>
-          </button>
-        ))}
-      </div>
+      <ul className={isScrolling ? 'section-nav is-scrolling' : 'section-nav'} inert={revealed ? undefined : true}>
+        {sections.map((section) => {
+          const isActive = active === section.id
+          return (
+            <li key={section.id}>
+              <button
+                type="button"
+                className="section-nav__link"
+                aria-current={isActive ? 'true' : undefined}
+                onClick={() => goTo(section.id)}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="nav-pill"
+                    className="section-nav__pill"
+                    transition={
+                      reducedMotion
+                        ? { duration: 0 }
+                        : { type: 'spring', stiffness: 100, damping: 22, mass: 1.2 }
+                    }
+                    aria-hidden
+                  />
+                )}
+                <span className="section-nav__label">{section.label}</span>
+              </button>
+            </li>
+          )
+        })}
+      </ul>
     </nav>
   )
 }
