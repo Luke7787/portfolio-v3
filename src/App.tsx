@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { frameUrls } from './animation/frameAssets.ts'
 import { startSmoothScroll } from './animation/smoothScroll.ts'
+import AboutSection from './components/AboutSection.tsx'
 import HeaderDissolve from './components/HeaderDissolve.tsx'
 import HeroChrome from './components/HeroChrome.tsx'
 import { OpeningReveal } from './components/OpeningReveal.tsx'
@@ -9,7 +10,6 @@ import SiteCursor from './components/SiteCursor.tsx'
 import SiteNav from './components/SiteNav.tsx'
 
 const pages = [
-  { id: 'about', title: 'About' },
   { id: 'projects', title: 'Projects' },
   { id: 'skills', title: 'Skills' },
   { id: 'contact', title: 'Contact' },
@@ -22,6 +22,7 @@ function App() {
     <main className="relative">
       <OpeningReveal />
       <ScrollFrameSequence />
+      <AboutSection />
       <HeroChrome />
       <HeaderDissolve />
       <SiteNav />

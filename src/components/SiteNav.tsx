@@ -14,6 +14,7 @@ type SectionId = (typeof sections)[number]['id']
 
 const headerLine = 80
 const narrowQuery = '(max-width: 760px)'
+const homeEvent = 'portfolio-home'
 
 function useNarrowViewport() {
   const [narrow, setNarrow] = useState(() => window.matchMedia(narrowQuery).matches)
@@ -98,6 +99,8 @@ function SiteNav() {
     }
   }, [menuOpen])
 
+  const goToRef = useRef<(id: SectionId) => void>(() => {})
+
   function goTo(id: SectionId) {
     setMenuOpen(false)
     setScrollLocked(false)
@@ -110,6 +113,14 @@ function SiteNav() {
       window.dispatchEvent(new Event('scroll'))
     })
   }
+
+  goToRef.current = goTo
+
+  useEffect(() => {
+    const onHome = () => goToRef.current('home')
+    window.addEventListener(homeEvent, onHome)
+    return () => window.removeEventListener(homeEvent, onHome)
+  }, [])
 
   const linkList = (className: string) => (
     <ul className={className}>

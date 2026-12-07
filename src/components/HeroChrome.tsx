@@ -3,6 +3,8 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { startParticleText } from '../animation/particleText.ts'
 
+const homeEvent = 'portfolio-home'
+
 gsap.registerPlugin(ScrollTrigger)
 
 const heroTitle = 'Luke Zhuang'
@@ -16,6 +18,7 @@ function requireElement<T extends Element>(value: T | null, message: string): T 
 function HeroChrome() {
   const titleRef = useRef<HTMLHeadingElement>(null)
   const labelRef = useRef<HTMLSpanElement>(null)
+  const homeRef = useRef<HTMLButtonElement>(null)
   const fieldRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
@@ -48,11 +51,18 @@ function HeroChrome() {
       placement.y = endCenterY - startCenterY
     }
 
+    const home = homeRef.current
+
     function apply(progress: number) {
       const amount = Math.min(1, Math.max(0, progress))
       const scale = 1 + (placement.scale - 1) * amount
+      const settled = amount >= 0.995
       title.style.transform = `translate(calc(-50% + ${placement.x * amount}px), calc(-50% + ${placement.y * amount}px)) scale(${scale})`
-      title.dataset.settled = amount >= 0.995 ? 'true' : 'false'
+      title.dataset.settled = settled ? 'true' : 'false'
+      if (home) {
+        home.tabIndex = settled ? 0 : -1
+        home.setAttribute('aria-hidden', settled ? 'false' : 'true')
+      }
     }
 
     measure()
@@ -102,6 +112,19 @@ function HeroChrome() {
       <span className="hero-mark__label" ref={labelRef}>
         {heroTitle}
       </span>
+      <button
+        ref={homeRef}
+        type="button"
+        className="hero-mark__home"
+        tabIndex={-1}
+        aria-hidden="true"
+        aria-label="Back to home"
+        onClick={(event) => {
+          if (titleRef.current?.dataset.settled !== 'true') return
+          event.currentTarget.blur()
+          window.dispatchEvent(new Event(homeEvent))
+        }}
+      />
       <canvas className="hero-mark__field" ref={fieldRef} aria-hidden="true" />
     </h1>
   )
