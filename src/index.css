@@ -285,8 +285,61 @@ body {
   transform: translate(-50%, -50%);
   transform-origin: center center;
   white-space: nowrap;
-  pointer-events: none;
+  pointer-events: auto;
+  touch-action: pan-y;
   user-select: none;
+}
+
+.hero-mark[data-settled='true'] {
+  pointer-events: none;
+}
+
+.hero-mark__field {
+  position: absolute;
+  left: -120px;
+  top: -120px;
+  width: calc(100% + 240px);
+  height: calc(100% + 240px);
+  pointer-events: none;
+}
+
+.site-cursor {
+  position: fixed;
+  z-index: 30;
+  top: 0;
+  left: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #1e90ff;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(-100px, -100px, 0) translate(-50%, -50%);
+  transition:
+    width 0.4s cubic-bezier(0.22, 1.25, 0.36, 1),
+    height 0.4s cubic-bezier(0.22, 1.25, 0.36, 1);
+}
+
+.site-cursor[data-visible='true'] {
+  opacity: 1;
+}
+
+.site-cursor[data-hover='true'] {
+  width: 40px;
+  height: 40px;
+}
+
+@media (pointer: fine) {
+  html,
+  html * {
+    cursor: none !important;
+  }
+}
+
+@media (pointer: coarse) {
+  .site-cursor {
+    display: none;
+  }
 }
 
 .opening-reveal {

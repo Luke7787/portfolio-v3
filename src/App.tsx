@@ -5,6 +5,7 @@ import HeaderDissolve from './components/HeaderDissolve.tsx'
 import HeroChrome from './components/HeroChrome.tsx'
 import { OpeningReveal } from './components/OpeningReveal.tsx'
 import ScrollFrameSequence from './components/ScrollFrameSequence.tsx'
+import SiteCursor from './components/SiteCursor.tsx'
 import SiteNav from './components/SiteNav.tsx'
 
 const pages = [
@@ -24,6 +25,7 @@ function App() {
       <HeroChrome />
       <HeaderDissolve />
       <SiteNav />
+      <SiteCursor />
       {pages.map((page) => (
         <section key={page.id} id={page.id} className="page-section" aria-labelledby={`${page.id}-title`}>
           <h2 id={`${page.id}-title`}>{page.title}</h2>

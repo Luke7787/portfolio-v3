@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { startParticleText } from '../animation/particleText.ts'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -14,6 +15,8 @@ function requireElement<T extends Element>(value: T | null, message: string): T 
 
 function HeroChrome() {
   const titleRef = useRef<HTMLHeadingElement>(null)
+  const labelRef = useRef<HTMLSpanElement>(null)
+  const fieldRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
     const title = requireElement(titleRef.current, 'Unable to find the hero title.')
@@ -49,6 +52,7 @@ function HeroChrome() {
       const amount = Math.min(1, Math.max(0, progress))
       const scale = 1 + (placement.scale - 1) * amount
       title.style.transform = `translate(calc(-50% + ${placement.x * amount}px), calc(-50% + ${placement.y * amount}px)) scale(${scale})`
+      title.dataset.settled = amount >= 0.995 ? 'true' : 'false'
     }
 
     measure()
@@ -84,9 +88,21 @@ function HeroChrome() {
     }
   }, [])
 
+  useEffect(() => {
+    const title = titleRef.current
+    const label = labelRef.current
+    const field = fieldRef.current
+    if (!title || !label || !field) return
+    const control = startParticleText(title, label, field)
+    return () => control.stop()
+  }, [])
+
   return (
     <h1 className="hero-mark" ref={titleRef}>
-      {heroTitle}
+      <span className="hero-mark__label" ref={labelRef}>
+        {heroTitle}
+      </span>
+      <canvas className="hero-mark__field" ref={fieldRef} aria-hidden="true" />
     </h1>
   )
 }
