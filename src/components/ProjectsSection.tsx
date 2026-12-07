@@ -51,27 +51,6 @@ const projects = [
       'Waves meet the edge of the land in shifting patterns, revealing the quiet balance of movement and stillness.',
     image: '/projects/coast-study.webp',
   },
-  {
-    category: 'Landscape / Atmosphere',
-    title: 'Morning Mist',
-    description:
-      'Morning mist drifts across the water, softening the mountain edges and letting the landscape slowly come into view.',
-    image: '/projects/morning-mist.webp',
-  },
-  {
-    category: 'Nature / Canopy',
-    title: 'Forest Light',
-    description:
-      'Layers of green follow the mountain slopes, where soft daylight reveals the quiet depth of the forest canopy.',
-    image: '/projects/forest-light.webp',
-  },
-  {
-    category: 'Architecture / Rhythm',
-    title: 'Spiral Study',
-    description:
-      'A staircase curves through an open interior, turning simple lines and warm tones into a quiet study of rhythm.',
-    image: '/projects/spiral-study.webp',
-  },
 ] as const
 
 const slideEase = [0.16, 1, 0.3, 1] as const

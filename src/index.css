@@ -490,15 +490,6 @@ html[data-menu-open] .hero-mark {
   visibility: hidden;
 }
 
-.hero-mark__field {
-  position: absolute;
-  left: -120px;
-  top: -120px;
-  width: calc(100% + 240px);
-  height: calc(100% + 240px);
-  pointer-events: none;
-}
-
 .site-cursor {
   position: fixed;
   z-index: 30;
@@ -864,6 +855,17 @@ html[data-menu-open] .hero-mark {
 @media (min-width: 901px) {
   .project-showcase__layout {
     padding-inline: 48px;
+  }
+
+  .project-thumb {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
+
+  .project-thumb__media {
+    height: auto;
+    aspect-ratio: 134 / 81;
   }
 }
 
