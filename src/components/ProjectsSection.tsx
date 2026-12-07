@@ -1,0 +1,338 @@
+import { useEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+
+const projects = [
+  {
+    category: 'Coast / Rhythm',
+    title: 'Tidal Lines',
+    description:
+      'Lines of surf unfold along the shore, tracing a gentle rhythm between deep blue water and the open sand.',
+    image: '/projects/tidal-lines.webp',
+  },
+  {
+    category: 'Landscape / Light',
+    title: 'Dune Study',
+    description:
+      'Soft dunes and quiet shadows trace the wind across the sand, revealing a landscape shaped by light and time.',
+    image: '/projects/dune-study.webp',
+  },
+  {
+    category: 'Interiors / Space',
+    title: 'Still Space',
+    description:
+      'Natural light and warm materials shape a quiet living space, where simple details leave room to slow down.',
+    image: '/projects/still-space.webp',
+  },
+  {
+    category: 'Landscape / Stillness',
+    title: 'Alpine Air',
+    description:
+      'A lake rests beneath the mountain slopes, where cool air and distant ridges give the landscape room to breathe.',
+    image: '/projects/alpine-air.webp',
+  },
+  {
+    category: 'Architecture / Form',
+    title: 'Open Forms',
+    description:
+      'Clean lines frame a patch of open sky, turning everyday architecture into a study of light, rhythm and space.',
+    image: '/projects/open-forms.webp',
+  },
+  {
+    category: 'Landscape / Distance',
+    title: 'Desert Haze',
+    description:
+      'Low dunes stretch toward the horizon, where soft tones and open skies capture the stillness of the desert.',
+    image: '/projects/desert-haze.webp',
+  },
+  {
+    category: 'Coast / Texture',
+    title: 'Coast Study',
+    description:
+      'Waves meet the edge of the land in shifting patterns, revealing the quiet balance of movement and stillness.',
+    image: '/projects/coast-study.webp',
+  },
+  {
+    category: 'Landscape / Atmosphere',
+    title: 'Morning Mist',
+    description:
+      'Morning mist drifts across the water, softening the mountain edges and letting the landscape slowly come into view.',
+    image: '/projects/morning-mist.webp',
+  },
+  {
+    category: 'Nature / Canopy',
+    title: 'Forest Light',
+    description:
+      'Layers of green follow the mountain slopes, where soft daylight reveals the quiet depth of the forest canopy.',
+    image: '/projects/forest-light.webp',
+  },
+  {
+    category: 'Architecture / Rhythm',
+    title: 'Spiral Study',
+    description:
+      'A staircase curves through an open interior, turning simple lines and warm tones into a quiet study of rhythm.',
+    image: '/projects/spiral-study.webp',
+  },
+] as const
+
+const slideEase = [0.16, 1, 0.3, 1] as const
+
+const photoVariants = {
+  enter: (direction: number) => ({ x: direction > 0 ? '100%' : '-100%' }),
+  center: { x: '0%' },
+  exit: (direction: number) => ({ x: direction > 0 ? '-100%' : '100%' }),
+}
+
+const copyVariants = {
+  enter: { opacity: 0, y: 8 },
+  center: { opacity: 1, y: 0 },
+  exit: { opacity: 0, y: -8 },
+}
+
+function pad(value: number) {
+  return String(value).padStart(2, '0')
+}
+
+function MacBookFrame() {
+  return (
+    <svg className="macbook__frame" viewBox="0 0 1000 650" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="macbook-edge" x1="64" y1="6" x2="936" y2="586" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#FFFFFF" stopOpacity="0.6" />
+          <stop offset="0.13" stopColor="#FFFFFF" stopOpacity="0.13" />
+          <stop offset="0.45" stopColor="#FFFFFF" stopOpacity="0.04" />
+          <stop offset="0.8" stopColor="#000000" stopOpacity="0.3" />
+          <stop offset="1" stopColor="#FFFFFF" stopOpacity="0.3" />
+        </linearGradient>
+        <linearGradient id="macbook-bezel" x1="500" y1="11" x2="500" y2="581" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#FFFFFF" stopOpacity="0.045" />
+          <stop offset="0.15" stopColor="#FFFFFF" stopOpacity="0" />
+          <stop offset="0.94" stopColor="#000000" stopOpacity="0" />
+          <stop offset="1" stopColor="#FFFFFF" stopOpacity="0.035" />
+        </linearGradient>
+        <linearGradient id="macbook-base" x1="500" y1="582" x2="500" y2="630" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#FFFFFF" stopOpacity="0.13" />
+          <stop offset="0.33" stopColor="#FFFFFF" stopOpacity="0.025" />
+          <stop offset="0.38" stopColor="#FFFFFF" stopOpacity="0.21" />
+          <stop offset="0.48" stopColor="#FFFFFF" stopOpacity="0.075" />
+          <stop offset="0.68" stopColor="#000000" stopOpacity="0.15" />
+          <stop offset="1" stopColor="#000000" stopOpacity="0.66" />
+        </linearGradient>
+        <linearGradient id="macbook-front" x1="6" y1="607" x2="994" y2="607" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#000000" stopOpacity="0.65" />
+          <stop offset="0.045" stopColor="#FFFFFF" stopOpacity="0.24" />
+          <stop offset="0.14" stopColor="#FFFFFF" stopOpacity="0.02" />
+          <stop offset="0.5" stopColor="#FFFFFF" stopOpacity="0.1" />
+          <stop offset="0.86" stopColor="#FFFFFF" stopOpacity="0.02" />
+          <stop offset="0.955" stopColor="#FFFFFF" stopOpacity="0.24" />
+          <stop offset="1" stopColor="#000000" stopOpacity="0.65" />
+        </linearGradient>
+        <linearGradient id="macbook-scoop" x1="500" y1="600" x2="500" y2="612" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#000000" stopOpacity="0.72" />
+          <stop offset="0.5" stopColor="#000000" stopOpacity="0.32" />
+          <stop offset="1" stopColor="#FFFFFF" stopOpacity="0.08" />
+        </linearGradient>
+        <linearGradient id="macbook-glass" x1="100" y1="24" x2="780" y2="567" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#FFFFFF" stopOpacity="0.72" />
+          <stop offset="0.42" stopColor="#FFFFFF" stopOpacity="0.1" />
+          <stop offset="0.63" stopColor="#FFFFFF" stopOpacity="0" />
+          <stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
+        </linearGradient>
+        <radialGradient id="macbook-lens">
+          <stop offset="0" stopColor="#234555" />
+          <stop offset="0.48" stopColor="#10212C" />
+          <stop offset="0.8" stopColor="#05080D" />
+          <stop offset="1" stopColor="#1B1E24" />
+        </radialGradient>
+      </defs>
+      <path d="M87 6H913Q936 6 936 29V574Q936 586 924 586H76Q64 586 64 574V29Q64 6 87 6Z M92 24H908Q918 24 918 34V557Q918 567 908 567H92Q82 567 82 557V34Q82 24 92 24Z" fill="rgb(41, 42, 45)" fillRule="evenodd" />
+      <path d="M87 6H913Q936 6 936 29V574Q936 586 924 586H76Q64 586 64 574V29Q64 6 87 6Z M92 24H908Q918 24 918 34V557Q918 567 908 567H92Q82 567 82 557V34Q82 24 92 24Z" fill="url(#macbook-edge)" fillRule="evenodd" />
+      <path d="M88 11H912Q931 11 931 30V575Q931 581 925 581H75Q69 581 69 575V30Q69 11 88 11Z M92 24H908Q918 24 918 34V557Q918 567 908 567H92Q82 567 82 557V34Q82 24 92 24Z" fill="rgb(8, 9, 11)" fillRule="evenodd" />
+      <path d="M88 11H912Q931 11 931 30V575Q931 581 925 581H75Q69 581 69 575V30Q69 11 88 11Z M92 24H908Q918 24 918 34V557Q918 567 908 567H92Q82 567 82 557V34Q82 24 92 24Z" fill="url(#macbook-bezel)" fillRule="evenodd" />
+      <path d="M65 572V29Q65 7 87 7H913Q935 7 935 29V572" fill="none" stroke="#FFFFFF" strokeOpacity="0.22" strokeWidth="0.8" />
+      <path d="M70 571V30Q70 12 88 12H912Q930 12 930 30V571" fill="none" stroke="#000000" strokeOpacity="0.8" strokeWidth="1.2" />
+      <rect x="81.6" y="23.6" width="836.8" height="543.8" rx="10.4" fill="none" stroke="#000000" strokeOpacity="0.9" strokeWidth="0.8" />
+      <rect x="82" y="24" width="836" height="543" rx="10" fill="url(#macbook-glass)" opacity="0.06" />
+      <path d="M448 23H552V35Q552 44 543 44H457Q448 44 448 35Z" fill="rgb(8, 9, 11)" />
+      <circle cx="500" cy="31.5" r="3.6" fill="#030405" />
+      <circle cx="500" cy="31.5" r="2.5" fill="url(#macbook-lens)" />
+      <circle cx="499.4" cy="30.8" r="0.55" fill="#91ACBA" opacity="0.4" />
+      <path d="M64 582H936L990 596Q994 597 994 602V608Q975 628 943 630H57Q25 628 6 608V602Q6 597 10 596Z" fill="rgb(41, 42, 45)" />
+      <path d="M64 582H936L990 596Q994 597 994 602V608Q975 628 943 630H57Q25 628 6 608V602Q6 597 10 596Z" fill="url(#macbook-base)" />
+      <path d="M75 582H925L941 587H59Z" fill="#000000" opacity="0.4" />
+      <path d="M72 584H928" stroke="#FFFFFF" strokeOpacity="0.075" strokeWidth="0.7" />
+      <path d="M6 602H994V608Q975 628 943 630H57Q25 628 6 608Z" fill="url(#macbook-front)" />
+      <path d="M11 600H428M572 600H989" fill="none" stroke="#FFFFFF" strokeOpacity="0.23" strokeWidth="0.9" />
+      <path d="M428 600H572L567 606Q565 612 556 612H444Q435 612 433 606Z" fill="url(#macbook-scoop)" />
+      <path d="M434 607Q436 612 444 612H556Q564 612 566 607" fill="none" stroke="#FFFFFF" strokeOpacity="0.17" strokeWidth="0.7" />
+      <path d="M34 621Q47 627 60 628H940Q953 627 966 621" fill="none" stroke="#000000" strokeOpacity="0.55" strokeWidth="1.2" />
+    </svg>
+  )
+}
+
+function ArrowIcon({ flip = false }: { flip?: boolean }) {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" style={flip ? { transform: 'rotate(180deg)' } : undefined}>
+      <path d="M4 12H20M14 6L20 12L14 18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+function ProjectsSection() {
+  const reducedMotion = useReducedMotion()
+  const railRef = useRef<HTMLDivElement>(null)
+  const [index, setIndex] = useState(0)
+  const [direction, setDirection] = useState(1)
+  const project = projects[index]
+  const count = projects.length
+  const motionDuration = reducedMotion ? 0 : 0.85
+
+  function show(next: number, travel: number) {
+    const normalized = (next + count) % count
+    if (normalized === index) return
+    setDirection(travel)
+    setIndex(normalized)
+  }
+
+  function step(travel: number) {
+    show(index + travel, travel)
+  }
+
+  function choose(next: number) {
+    if (next === index) return
+    const forward = (next - index + count) % count
+    const backward = (index - next + count) % count
+    show(next, forward <= backward ? 1 : -1)
+  }
+
+  useEffect(() => {
+    const rail = railRef.current
+    const button = rail?.querySelector<HTMLButtonElement>('[aria-current="true"]')
+    if (!rail || !button) return
+    const railRect = rail.getBoundingClientRect()
+    const buttonRect = button.getBoundingClientRect()
+    if (buttonRect.left < railRect.left) {
+      rail.scrollBy({ left: buttonRect.left - railRect.left, behavior: reducedMotion ? 'auto' : 'smooth' })
+    } else if (buttonRect.right > railRect.right) {
+      rail.scrollBy({ left: buttonRect.right - railRect.right, behavior: reducedMotion ? 'auto' : 'smooth' })
+    }
+  }, [index, reducedMotion])
+
+  return (
+    <section
+      id="projects"
+      className="project-showcase"
+      aria-roledescription="carousel"
+      aria-label="Projects"
+      tabIndex={0}
+      onKeyDown={(event) => {
+        if (event.key === 'ArrowRight') {
+          event.preventDefault()
+          step(1)
+        } else if (event.key === 'ArrowLeft') {
+          event.preventDefault()
+          step(-1)
+        }
+      }}
+    >
+      <h2 id="projects-title" className="project-showcase__heading">
+        Projects
+      </h2>
+      <div className="project-showcase__layout">
+        <div className="project-showcase__stage">
+          <div className="macbook">
+            <div className="macbook__shadow" aria-hidden="true" />
+            <div className="macbook__screen">
+              <AnimatePresence initial={false} custom={direction}>
+                <motion.img
+                  key={project.image}
+                  className="macbook__photo"
+                  src={project.image}
+                  alt=""
+                  custom={direction}
+                  variants={photoVariants}
+                  initial="enter"
+                  animate="center"
+                  exit="exit"
+                  transition={{ duration: motionDuration, ease: slideEase }}
+                  draggable={false}
+                />
+              </AnimatePresence>
+            </div>
+            <MacBookFrame />
+          </div>
+
+          <div className="project-detail">
+            <div className="project-copy">
+              <AnimatePresence initial={false}>
+                <motion.div
+                  key={project.title}
+                  className="project-copy__slide"
+                  variants={copyVariants}
+                  initial="enter"
+                  animate="center"
+                  exit="exit"
+                  transition={{ duration: reducedMotion ? 0 : 0.55, ease: slideEase }}
+                >
+                  <p className="project-copy__category">{project.category}</p>
+                  <p className="project-copy__title">{project.title}</p>
+                  <p className="project-copy__description">{project.description}</p>
+                </motion.div>
+              </AnimatePresence>
+            </div>
+
+            <div className="project-controls">
+              <div className="project-controls__arrows">
+                <button type="button" className="project-arrow" aria-label="Previous project" onClick={() => step(-1)}>
+                  <ArrowIcon flip />
+                </button>
+                <button type="button" className="project-arrow" aria-label="Next project" onClick={() => step(1)}>
+                  <ArrowIcon />
+                </button>
+              </div>
+              <p className="project-count" aria-hidden="true">
+                <span className="project-count__current">{pad(index + 1)}</span>
+                <span className="project-count__slash">/</span>
+                <span className="project-count__total">{pad(count)}</span>
+              </p>
+            </div>
+            <div className="project-progress" aria-hidden="true">
+              <span className="project-progress__fill" style={{ transform: `scaleX(${(index + 1) / count})` }} />
+            </div>
+          </div>
+
+          <div className="project-rail" ref={railRef} data-thumbnail-rail>
+          {projects.map((item, itemIndex) => {
+            const selected = itemIndex === index
+            return (
+              <button
+                key={item.title}
+                type="button"
+                className="project-thumb"
+                aria-label={`Show project ${itemIndex + 1}: ${item.title}`}
+                aria-current={selected ? 'true' : undefined}
+                onClick={() => choose(itemIndex)}
+              >
+                <span className="project-thumb__media">
+                  <img src={item.image} alt="" draggable={false} />
+                </span>
+                <span className="project-thumb__meta">
+                  <span className="project-thumb__index">{pad(itemIndex + 1)}</span>
+                  <span className="project-thumb__name">{item.title}</span>
+                </span>
+                <span className="project-thumb__track">
+                  <span className="project-thumb__fill" />
+                </span>
+              </button>
+            )
+          })}
+          </div>
+        </div>
+      </div>
+      <p className="project-showcase__status" aria-live="polite">
+        {index + 1} of {count}. {project.title}
+      </p>
+    </section>
+  )
+}
+
+export default ProjectsSection

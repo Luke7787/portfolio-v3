@@ -5,12 +5,12 @@ import AboutSection from './components/AboutSection.tsx'
 import HeaderDissolve from './components/HeaderDissolve.tsx'
 import HeroChrome from './components/HeroChrome.tsx'
 import { OpeningReveal } from './components/OpeningReveal.tsx'
+import ProjectsSection from './components/ProjectsSection.tsx'
 import ScrollFrameSequence from './components/ScrollFrameSequence.tsx'
 import SiteCursor from './components/SiteCursor.tsx'
 import SiteNav from './components/SiteNav.tsx'
 
 const pages = [
-  { id: 'projects', title: 'Projects' },
   { id: 'skills', title: 'Skills' },
   { id: 'contact', title: 'Contact' },
 ]
@@ -23,6 +23,7 @@ function App() {
       <OpeningReveal />
       <ScrollFrameSequence />
       <AboutSection />
+      <ProjectsSection />
       <HeroChrome />
       <HeaderDissolve />
       <SiteNav />
