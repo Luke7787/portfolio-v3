@@ -70,6 +70,25 @@ function SiteNav() {
   }
 
   return (
+    <>
+    <nav className="header-links" aria-label="Profiles">
+      <a
+        className="header-links__link"
+        href="https://www.linkedin.com/in/zhuangluke/"
+        target="_blank"
+        rel="noreferrer"
+      >
+        LinkedIn
+      </a>
+      <a
+        className="header-links__link"
+        href="https://github.com/Luke7787"
+        target="_blank"
+        rel="noreferrer"
+      >
+        GitHub
+      </a>
+    </nav>
     <nav className="site-nav" aria-label="Sections">
       <ul className={isScrolling ? 'section-nav is-scrolling' : 'section-nav'}>
         {sections.map((section) => {
@@ -101,6 +120,7 @@ function SiteNav() {
         })}
       </ul>
     </nav>
+    </>
   )
 }
 
