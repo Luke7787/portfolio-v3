@@ -82,6 +82,15 @@ export function startSmoothScroll(frameCount: number) {
 
 let smoothScroll: Lenis | null = null
 
+export function setScrollLocked(locked: boolean) {
+  if (smoothScroll) {
+    if (locked) smoothScroll.stop()
+    else smoothScroll.start()
+    return
+  }
+  document.documentElement.style.overflow = locked ? 'hidden' : ''
+}
+
 export function scrollToTarget(top: number, onComplete?: () => void) {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const finish = () => onComplete?.()

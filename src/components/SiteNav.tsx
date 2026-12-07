@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
-import { motion, useReducedMotion } from 'framer-motion'
-import { scrollToTarget } from '../animation/smoothScroll.ts'
+import { useEffect, useId, useRef, useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { scrollToTarget, setScrollLocked } from '../animation/smoothScroll.ts'
 
 const sections = [
   { id: 'home', label: 'Home' },
@@ -13,6 +13,21 @@ const sections = [
 type SectionId = (typeof sections)[number]['id']
 
 const headerLine = 80
+const narrowQuery = '(max-width: 760px)'
+
+function useNarrowViewport() {
+  const [narrow, setNarrow] = useState(() => window.matchMedia(narrowQuery).matches)
+
+  useEffect(() => {
+    const media = window.matchMedia(narrowQuery)
+    const onChange = () => setNarrow(media.matches)
+    onChange()
+    media.addEventListener('change', onChange)
+    return () => media.removeEventListener('change', onChange)
+  }, [])
+
+  return narrow
+}
 
 function sectionTop(id: SectionId) {
   if (id === 'home') return 0
@@ -23,9 +38,13 @@ function sectionTop(id: SectionId) {
 
 function SiteNav() {
   const reducedMotion = useReducedMotion()
+  const narrow = useNarrowViewport()
+  const menuId = useId()
+  const toggleRef = useRef<HTMLButtonElement>(null)
   const scrollingRef = useRef(false)
   const [active, setActive] = useState<SectionId>('home')
   const [isScrolling, setIsScrolling] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
 
   useEffect(() => {
     let frame = 0
@@ -58,7 +77,30 @@ function SiteNav() {
     }
   }, [])
 
+  useEffect(() => {
+    if (!narrow) setMenuOpen(false)
+  }, [narrow])
+
+  useEffect(() => {
+    if (!menuOpen) return
+    document.documentElement.dataset.menuOpen = 'true'
+    setScrollLocked(true)
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      setMenuOpen(false)
+      toggleRef.current?.focus()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      delete document.documentElement.dataset.menuOpen
+      setScrollLocked(false)
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [menuOpen])
+
   function goTo(id: SectionId) {
+    setMenuOpen(false)
+    setScrollLocked(false)
     scrollingRef.current = true
     setIsScrolling(true)
     setActive(id)
@@ -68,6 +110,40 @@ function SiteNav() {
       window.dispatchEvent(new Event('scroll'))
     })
   }
+
+  const linkList = (className: string) => (
+    <ul className={className}>
+      {sections.map((section) => {
+        const isActive = active === section.id
+        return (
+          <li key={section.id}>
+            <button
+              type="button"
+              className="section-nav__link"
+              aria-current={isActive ? 'true' : undefined}
+              onClick={() => goTo(section.id)}
+            >
+              {isActive && (
+                <motion.span
+                  layoutId="nav-pill"
+                  className="section-nav__pill"
+                  transition={
+                    reducedMotion
+                      ? { duration: 0 }
+                      : { type: 'spring', stiffness: 100, damping: 22, mass: 1.2 }
+                  }
+                  aria-hidden
+                />
+              )}
+              <span className="section-nav__label">{section.label}</span>
+            </button>
+          </li>
+        )
+      })}
+    </ul>
+  )
+
+  const listClass = isScrolling ? 'section-nav is-scrolling' : 'section-nav'
 
   return (
     <>
@@ -90,36 +166,43 @@ function SiteNav() {
       </a>
     </nav>
     <nav className="site-nav" aria-label="Sections">
-      <ul className={isScrolling ? 'section-nav is-scrolling' : 'section-nav'}>
-        {sections.map((section) => {
-          const isActive = active === section.id
-          return (
-            <li key={section.id}>
-              <button
-                type="button"
-                className="section-nav__link"
-                aria-current={isActive ? 'true' : undefined}
-                onClick={() => goTo(section.id)}
-              >
-                {isActive && (
-                  <motion.span
-                    layoutId="nav-pill"
-                    className="section-nav__pill"
-                    transition={
-                      reducedMotion
-                        ? { duration: 0 }
-                        : { type: 'spring', stiffness: 100, damping: 22, mass: 1.2 }
-                    }
-                    aria-hidden
-                  />
-                )}
-                <span className="section-nav__label">{section.label}</span>
-              </button>
-            </li>
-          )
-        })}
-      </ul>
+      {narrow ? (
+        <button
+          ref={toggleRef}
+          type="button"
+          className="menu-toggle"
+          aria-expanded={menuOpen}
+          aria-controls={menuId}
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          <svg className="menu-toggle__icon" viewBox="0 0 32 32" aria-hidden="true">
+            <path
+              className="menu-toggle__line menu-toggle__line--bars"
+              d="M27 10 13 10C10.8 10 9 8.2 9 6 9 3.5 10.8 2 13 2 15.2 2 17 3.8 17 6L17 26C17 28.2 18.8 30 21 30 23.2 30 25 28.2 25 26 25 23.8 23.2 22 21 22L7 22"
+            />
+            <path className="menu-toggle__line" d="M7 16 27 16" />
+          </svg>
+          <span className="menu-toggle__name">{menuOpen ? 'Close menu' : 'Open menu'}</span>
+        </button>
+      ) : (
+        linkList(listClass)
+      )}
     </nav>
+    <AnimatePresence>
+      {narrow && menuOpen && (
+        <motion.div
+          id={menuId}
+          className="section-menu"
+          initial={reducedMotion ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: reducedMotion ? 0 : 0.35, ease: [0.4, 0, 0.2, 1] }}
+        >
+          <div className="section-menu__backdrop" onClick={() => setMenuOpen(false)} />
+          {linkList(`${listClass} section-nav--menu`)}
+        </motion.div>
+      )}
+    </AnimatePresence>
     </>
   )
 }
