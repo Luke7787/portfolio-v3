@@ -1,4 +1,4 @@
-const frameAssets = import.meta.glob<string>('/video-frames-q90/*.webp', {
+const frameAssets = import.meta.glob<string>('/optimized-optimized-video-frames/*.webp', {
   eager: true,
   import: 'default',
   query: '?url',
@@ -16,7 +16,7 @@ const numberedFrames = Object.entries(frameAssets)
   .sort((a, b) => a.number - b.number)
 
 if (numberedFrames.length === 0) {
-  throw new Error('No video frames were found in video-frames-q90.')
+  throw new Error('No video frames were found in optimized-optimized-video-frames.')
 }
 
 for (let index = 0; index < numberedFrames.length; index += 1) {
