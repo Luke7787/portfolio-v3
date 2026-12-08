@@ -9,9 +9,9 @@ import ProjectsSection from './components/ProjectsSection.tsx'
 import ScrollFrameSequence from './components/ScrollFrameSequence.tsx'
 import SiteCursor from './components/SiteCursor.tsx'
 import SiteNav from './components/SiteNav.tsx'
+import SkillsSection from './components/SkillsSection.tsx'
 
 const pages = [
-  { id: 'skills', title: 'Skills' },
   { id: 'contact', title: 'Contact' },
 ]
 
@@ -24,6 +24,7 @@ function App() {
       <ScrollFrameSequence />
       <AboutSection />
       <ProjectsSection />
+      <SkillsSection />
       <HeroChrome />
       <HeaderDissolve />
       <SiteNav />
