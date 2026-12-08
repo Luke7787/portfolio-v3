@@ -12,7 +12,6 @@ const sections = [
 
 type SectionId = (typeof sections)[number]['id']
 
-const headerLine = 80
 const narrowQuery = '(max-width: 760px)'
 const homeEvent = 'portfolio-home'
 
@@ -53,11 +52,18 @@ function SiteNav() {
     const update = () => {
       frame = 0
       if (scrollingRef.current) return
+      const view = window.innerHeight
       let current: SectionId = 'home'
+      let best = -1
       for (const section of sections) {
         const node = document.getElementById(section.id)
         if (!node) continue
-        if (node.getBoundingClientRect().top <= headerLine) current = section.id
+        const rect = node.getBoundingClientRect()
+        const visible = Math.min(rect.bottom, view) - Math.max(rect.top, 0)
+        if (visible >= best) {
+          best = visible
+          current = section.id
+        }
       }
       setActive((previous) => (previous === current ? previous : current))
     }
