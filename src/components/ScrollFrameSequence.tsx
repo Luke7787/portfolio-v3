@@ -12,9 +12,11 @@ gsap.registerPlugin(ScrollTrigger)
 
 const sourceWidth = 3840
 const sourceHeight = 2160
-const maxDevicePixelRatio = 1.5
+const maxDevicePixelRatio = 2
 const memoryBudgetBytes = 240 * 1024 * 1024
 const maxConcurrentLoads = 3
+const sharpBehind = 4
+const sharpAhead = 8
 
 type CachedFrame = {
   bitmap: ImageBitmap
@@ -58,13 +60,17 @@ function ScrollFrameSequence() {
     let pinProgress = 0
     let decodeWidth = 0
     let decodeHeight = 0
+    let sharpWidth = 0
+    let sharpHeight = 0
     let cacheVersion = 0
     let paintedVersion = -1
     let paintRequest: number | null = null
     let resizeRequest: number | null = null
     const cache = new Map<number, CachedFrame>()
-    const loading = new Map<number, AbortController>()
+    const sharpCache = new Map<number, CachedFrame>()
+    const loading = new Map<string, AbortController>()
     const failed = new Set<number>()
+    const sharpFailed = new Set<number>()
 
     function isFresh(index: number) {
       const entry = cache.get(index)
@@ -77,6 +83,15 @@ function ScrollFrameSequence() {
 
     function canTravelThrough(index: number) {
       return isFresh(index) || failed.has(index)
+    }
+
+    function sizedFrame(width: number) {
+      const frameWidth = Math.min(sourceWidth, Math.max(1, Math.round(width)))
+      const frameHeight = Math.max(
+        1,
+        Math.round((frameWidth * sourceHeight) / sourceWidth),
+      )
+      return { frameWidth, frameHeight }
     }
 
     function layout() {
@@ -94,19 +109,21 @@ function ScrollFrameSequence() {
         640,
         Math.floor(Math.sqrt((budgetPixels * sourceWidth) / sourceHeight)),
       )
-      const frameWidth = Math.min(sourceWidth, coverWidth, budgetWidth)
-      const frameHeight = Math.max(
-        1,
-        Math.round((frameWidth * sourceHeight) / sourceWidth),
-      )
-      const canvasScale = frameWidth / coverWidth
+      const sharp = sizedFrame(coverWidth)
+      const preview = sizedFrame(Math.min(coverWidth, budgetWidth))
 
       return {
-        frameWidth,
-        frameHeight,
-        canvasWidth: Math.max(1, Math.round(pixelWidth * canvasScale)),
-        canvasHeight: Math.max(1, Math.round(pixelHeight * canvasScale)),
+        previewWidth: preview.frameWidth,
+        previewHeight: preview.frameHeight,
+        sharpWidth: sharp.frameWidth,
+        sharpHeight: sharp.frameHeight,
+        canvasWidth: pixelWidth,
+        canvasHeight: pixelHeight,
       }
+    }
+
+    function sharpNeeded() {
+      return sharpWidth > decodeWidth || sharpHeight > decodeHeight
     }
 
     function loadOrder() {
@@ -146,14 +163,62 @@ function ScrollFrameSequence() {
       }
     }
 
+    function sharpKeep() {
+      const origin = Math.floor(shown)
+      const goal = Math.round(target)
+      const direction = goal === origin ? 1 : Math.sign(goal - origin)
+      const keep = new Set<number>()
+
+      const push = (index: number) => {
+        if (index < 0 || index > lastFrame) return
+        keep.add(index)
+      }
+
+      push(origin)
+      push(Math.ceil(shown))
+      for (let step = 1; step <= sharpAhead; step += 1) push(origin + direction * step)
+      for (let step = 1; step <= sharpBehind; step += 1) push(origin - direction * step)
+      return keep
+    }
+
+    function trimSharp() {
+      if (!sharpNeeded()) {
+        if (sharpCache.size === 0) return
+        for (const entry of sharpCache.values()) entry.bitmap.close()
+        sharpCache.clear()
+        cacheVersion += 1
+        return
+      }
+
+      const keep = sharpKeep()
+      for (const [index, entry] of sharpCache) {
+        const stale = entry.width !== sharpWidth || entry.height !== sharpHeight
+        if (!stale && keep.has(index)) continue
+        entry.bitmap.close()
+        sharpCache.delete(index)
+        cacheVersion += 1
+      }
+    }
+
     function drawCover(bitmap: ImageBitmap) {
       const scale = Math.max(canvas.width / bitmap.width, canvas.height / bitmap.height)
-      const cropWidth = canvas.width / scale
-      const cropHeight = canvas.height / scale
+      let cropWidth = canvas.width / scale
+      let cropHeight = canvas.height / scale
+      let originX = (bitmap.width - cropWidth) / 2
+      let originY = (bitmap.height - cropHeight) / 2
+      // A 1:1 crop should land on whole pixels. Fractional source rects
+      // make the browser resample a frame that is already the right size.
+      if (Math.abs(scale - 1) < 0.02) {
+        originX = Math.round(originX)
+        originY = Math.round(originY)
+        cropWidth = Math.min(bitmap.width - originX, Math.round(cropWidth))
+        cropHeight = Math.min(bitmap.height - originY, Math.round(cropHeight))
+      }
+      context.imageSmoothingQuality = bitmap.width >= canvas.width * 0.9 ? 'high' : 'medium'
       context.drawImage(
         bitmap,
-        (bitmap.width - cropWidth) / 2,
-        (bitmap.height - cropHeight) / 2,
+        originX,
+        originY,
         cropWidth,
         cropHeight,
         0,
@@ -163,39 +228,75 @@ function ScrollFrameSequence() {
       )
     }
 
-    function bitmapAt(index: number) {
-      return cache.get(index)?.bitmap
+    function previewBitmap(index: number) {
+      const entry = cache.get(index)
+      if (entry === undefined || entry.width !== decodeWidth || entry.height !== decodeHeight) {
+        return undefined
+      }
+      return entry.bitmap
+    }
+
+    function sharpBitmap(index: number) {
+      const entry = sharpCache.get(index)
+      if (entry === undefined || entry.width !== sharpWidth || entry.height !== sharpHeight) {
+        return undefined
+      }
+      return entry.bitmap
     }
 
     function nearestBitmap(position: number) {
       let best: ImageBitmap | null = null
       let bestDistance = Infinity
-      for (const [index, entry] of cache) {
+      let bestSharp = false
+
+      const consider = (index: number, bitmap: ImageBitmap, sharp: boolean) => {
         const distance = Math.abs(index - position)
-        if (distance < bestDistance) {
-          best = entry.bitmap
+        if (distance < bestDistance || (distance === bestDistance && sharp && !bestSharp)) {
+          best = bitmap
           bestDistance = distance
+          bestSharp = sharp
         }
+      }
+
+      for (const [index, entry] of cache) consider(index, entry.bitmap, false)
+      for (const [index, entry] of sharpCache) {
+        if (entry.width !== sharpWidth || entry.height !== sharpHeight) continue
+        consider(index, entry.bitmap, true)
       }
       return best
     }
 
     function paint() {
-      const lower = Math.floor(shown)
-      const upper = Math.ceil(shown)
-      const lowerBitmap = bitmapAt(lower)
-      const upperBitmap = bitmapAt(upper)
+      // While the picture is catching the scroll, blend the two neighboring
+      // frames. Once it has caught up, draw one frame so a still view is not
+      // a mix of two photos.
+      const position = Math.abs(target - shown) < 0.05 ? Math.round(shown) : shown
+      const lower = Math.floor(position)
+      const upper = Math.ceil(position)
+      const lowerSharp = sharpBitmap(lower)
+      const upperSharp = sharpBitmap(upper)
       context.globalAlpha = 1
 
-      if (lowerBitmap && upperBitmap && lower !== upper) {
-        drawCover(lowerBitmap)
+      if (lower !== upper && lowerSharp && upperSharp) {
+        drawCover(lowerSharp)
         context.globalAlpha = shown - lower
-        drawCover(upperBitmap)
+        drawCover(upperSharp)
         context.globalAlpha = 1
+      } else if (lower === upper && lowerSharp) {
+        drawCover(lowerSharp)
       } else {
-        const bitmap = lowerBitmap ?? upperBitmap ?? nearestBitmap(shown)
-        if (!bitmap) return false
-        drawCover(bitmap)
+        const lowerBitmap = previewBitmap(lower)
+        const upperBitmap = previewBitmap(upper)
+        if (lowerBitmap && upperBitmap && lower !== upper) {
+          drawCover(lowerBitmap)
+          context.globalAlpha = shown - lower
+          drawCover(upperBitmap)
+          context.globalAlpha = 1
+        } else {
+          const bitmap = lowerBitmap ?? upperBitmap ?? lowerSharp ?? upperSharp ?? nearestBitmap(shown)
+          if (!bitmap) return false
+          drawCover(bitmap)
+        }
       }
 
       canvas.classList.add('is-ready')
@@ -228,44 +329,98 @@ function ScrollFrameSequence() {
       }
     }
 
-    function pumpLoads() {
-      if (disposed || decodeWidth === 0) return
+    function loadTasks() {
+      const tasks: { index: number; tier: 'preview' | 'sharp' }[] = []
+      const seen = new Set<string>()
+
+      const push = (index: number, tier: 'preview' | 'sharp') => {
+        if (tier === 'sharp' && !sharpNeeded()) return
+        if (index < 0 || index > lastFrame) return
+        const key = `${tier}:${index}`
+        if (seen.has(key)) return
+        seen.add(key)
+        tasks.push({ index, tier })
+      }
 
       for (const index of loadOrder()) {
+        if (!isFresh(index) && !failed.has(index)) {
+          push(index, 'preview')
+          break
+        }
+      }
+
+      const nearbyReady = loadOrder()
+        .slice(0, 10)
+        .every((index) => isFresh(index) || failed.has(index))
+      const previewComplete = loadOrder().every((index) => isFresh(index) || failed.has(index))
+      const settling = Math.abs(target - shown) < 0.75
+      if (nearbyReady && (settling || previewComplete)) {
+        for (const index of sharpKeep()) push(index, 'sharp')
+      }
+
+      for (const index of loadOrder()) push(index, 'preview')
+      return tasks
+    }
+
+    function pumpLoads() {
+      if (disposed || decodeWidth === 0) return
+      trimSharp()
+
+      const previewComplete = loadOrder().every((index) => isFresh(index) || failed.has(index))
+      let sharpSlotUsed = [...loading.keys()].some((key) => key.startsWith('sharp:'))
+
+      for (const task of loadTasks()) {
         if (loading.size >= maxConcurrentLoads) return
-        if (isFresh(index) || failed.has(index) || loading.has(index)) continue
+        const key = `${task.tier}:${task.index}`
+        const ready = task.tier === 'sharp'
+          ? sharpBitmap(task.index) !== undefined || sharpFailed.has(task.index)
+          : isFresh(task.index) || failed.has(task.index)
+        if (ready || loading.has(key)) continue
+        // One full-size decode at a time until every preview frame is cached,
+        // so the frames that keep scrolling smooth are not stuck behind them.
+        if (task.tier === 'sharp' && !previewComplete) {
+          if (sharpSlotUsed) continue
+          sharpSlotUsed = true
+        }
 
         const controller = new AbortController()
         const loadGeneration = generation
-        const width = decodeWidth
-        const height = decodeHeight
-        loading.set(index, controller)
+        const width = task.tier === 'sharp' ? sharpWidth : decodeWidth
+        const height = task.tier === 'sharp' ? sharpHeight : decodeHeight
+        loading.set(key, controller)
 
-        void loadFrame(index, controller.signal, width, height)
+        void loadFrame(task.index, controller.signal, width, height)
           .then((bitmap) => {
             if (
               disposed ||
               loadGeneration !== generation ||
-              controller.signal.aborted
+              controller.signal.aborted ||
+              width !== (task.tier === 'sharp' ? sharpWidth : decodeWidth) ||
+              height !== (task.tier === 'sharp' ? sharpHeight : decodeHeight)
             ) {
               bitmap.close()
               return
             }
 
-            const previous = cache.get(index)
-            cache.set(index, { bitmap, width, height })
+            const store = task.tier === 'sharp' ? sharpCache : cache
+            const previous = store.get(task.index)
+            store.set(task.index, { bitmap, width, height })
             previous?.bitmap.close()
             cacheVersion += 1
             trimCache()
+            trimSharp()
           })
           .catch((error: unknown) => {
-            if (!controller.signal.aborted && loadGeneration === generation) {
-              failed.add(index)
-              console.error(`Unable to load video frame ${index + 1}.`, error)
+            if (controller.signal.aborted || loadGeneration !== generation) return
+            if (task.tier === 'sharp') {
+              sharpFailed.add(task.index)
+              return
             }
+            failed.add(task.index)
+            console.error(`Unable to load video frame ${task.index + 1}.`, error)
           })
           .finally(() => {
-            if (loading.get(index) === controller) loading.delete(index)
+            if (loading.get(key) === controller) loading.delete(key)
             pumpLoads()
           })
       }
@@ -322,29 +477,35 @@ function ScrollFrameSequence() {
       const next = layout()
       const canvasChanged =
         canvas.width !== next.canvasWidth || canvas.height !== next.canvasHeight
-      const decodeChanged =
-        next.frameWidth !== decodeWidth || next.frameHeight !== decodeHeight
+      const previewChanged =
+        next.previewWidth !== decodeWidth || next.previewHeight !== decodeHeight
+      const sharpChanged =
+        next.sharpWidth !== sharpWidth || next.sharpHeight !== sharpHeight
 
-      if (!canvasChanged && !decodeChanged) return
+      if (!canvasChanged && !previewChanged && !sharpChanged) return
 
       if (canvasChanged) {
         canvas.width = next.canvasWidth
         canvas.height = next.canvasHeight
         context.imageSmoothingEnabled = true
-        context.imageSmoothingQuality = 'medium'
+        context.imageSmoothingQuality = 'high'
       }
 
-      if (decodeChanged) {
+      if (previewChanged || sharpChanged) {
         generation += 1
-        decodeWidth = next.frameWidth
-        decodeHeight = next.frameHeight
+        decodeWidth = next.previewWidth
+        decodeHeight = next.previewHeight
+        sharpWidth = next.sharpWidth
+        sharpHeight = next.sharpHeight
         failed.clear()
+        sharpFailed.clear()
         for (const controller of loading.values()) controller.abort()
         loading.clear()
         pumpLoads()
       }
 
       trimCache()
+      trimSharp()
       paint()
     }
 
@@ -432,7 +593,9 @@ function ScrollFrameSequence() {
       observer.disconnect()
       for (const controller of loading.values()) controller.abort()
       for (const entry of cache.values()) entry.bitmap.close()
+      for (const entry of sharpCache.values()) entry.bitmap.close()
       cache.clear()
+      sharpCache.clear()
       if (paintRequest !== null) window.cancelAnimationFrame(paintRequest)
       if (resizeRequest !== null) window.cancelAnimationFrame(resizeRequest)
     }
