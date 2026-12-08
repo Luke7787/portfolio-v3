@@ -866,18 +866,6 @@ html[data-menu-open] .hero-mark {
   min-width: 0;
 }
 
-.project-copy {
-  position: relative;
-  min-height: 168px;
-}
-
-.project-copy__slide {
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: 0;
-}
-
 .project-copy__category {
   margin: 0;
   color: #737570;

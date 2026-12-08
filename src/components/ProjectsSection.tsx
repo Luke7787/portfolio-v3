@@ -61,12 +61,6 @@ const photoVariants = {
   exit: (direction: number) => ({ x: direction > 0 ? '-100%' : '100%' }),
 }
 
-const copyVariants = {
-  enter: { opacity: 0, y: 8 },
-  center: { opacity: 1, y: 0 },
-  exit: { opacity: 0, y: -8 },
-}
-
 function pad(value: number) {
   return String(value).padStart(2, '0')
 }
@@ -242,21 +236,9 @@ function ProjectsSection() {
 
           <div className="project-detail">
             <div className="project-copy">
-              <AnimatePresence initial={false}>
-                <motion.div
-                  key={project.title}
-                  className="project-copy__slide"
-                  variants={copyVariants}
-                  initial="enter"
-                  animate="center"
-                  exit="exit"
-                  transition={{ duration: reducedMotion ? 0 : 0.55, ease: slideEase }}
-                >
-                  <p className="project-copy__category">{project.category}</p>
-                  <p className="project-copy__title">{project.title}</p>
-                  <p className="project-copy__description">{project.description}</p>
-                </motion.div>
-              </AnimatePresence>
+              <p className="project-copy__category">{project.category}</p>
+              <p className="project-copy__title">{project.title}</p>
+              <p className="project-copy__description">{project.description}</p>
             </div>
 
             <div className="project-controls">
