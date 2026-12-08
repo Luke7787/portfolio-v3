@@ -817,6 +817,7 @@ html[data-menu-open] .hero-mark {
   width: 100%;
   aspect-ratio: 1000 / 650;
   container-type: inline-size;
+  transform-origin: center center;
 }
 
 .macbook__shadow {

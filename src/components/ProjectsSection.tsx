@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+
+gsap.registerPlugin(ScrollTrigger)
 
 const projects = [
   {
@@ -63,6 +67,20 @@ const photoVariants = {
 
 function pad(value: number) {
   return String(value).padStart(2, '0')
+}
+
+function clamp(value: number, min: number, max: number) {
+  return Math.max(min, Math.min(max, value))
+}
+
+function smooth(value: number) {
+  return value * value * (3 - 2 * value)
+}
+
+function sectionPresence(rect: DOMRect, view: number) {
+  const entered = 1 - clamp(rect.top / (view * 0.72), 0, 1)
+  const remaining = clamp(rect.bottom / (view * 0.62), 0, 1)
+  return Math.min(entered, remaining)
 }
 
 function MacBookFrame() {
@@ -152,6 +170,8 @@ function ArrowIcon({ flip = false }: { flip?: boolean }) {
 
 function ProjectsSection() {
   const reducedMotion = useReducedMotion()
+  const sectionRef = useRef<HTMLElement>(null)
+  const macbookRef = useRef<HTMLDivElement>(null)
   const railRef = useRef<HTMLDivElement>(null)
   const [index, setIndex] = useState(0)
   const [direction, setDirection] = useState(1)
@@ -178,6 +198,92 @@ function ProjectsSection() {
   }
 
   useEffect(() => {
+    const section = sectionRef.current
+    const macbook = macbookRef.current
+    if (!section || !macbook) return
+
+    const pieces: { node: HTMLElement; offset: number; rise: number; scale: number }[] = [
+      { node: macbook, offset: 0, rise: 28, scale: 0.9 },
+    ]
+    const detailPieces: Array<[string, number, number]> = [
+      ['.project-copy__category', 0.08, 16],
+      ['.project-copy__title', 0.15, 18],
+      ['.project-copy__description', 0.22, 16],
+      ['.project-count', 0.36, 12],
+      ['.project-progress', 0.42, 10],
+    ]
+    detailPieces.forEach(([selector, offset, rise]) => {
+      const node = section.querySelector<HTMLElement>(selector)
+      if (node) pieces.push({ node, offset, rise, scale: 1 })
+    })
+    section.querySelectorAll<HTMLElement>('.project-arrow').forEach((node, itemIndex) => {
+      pieces.push({ node, offset: 0.28 + itemIndex * 0.04, rise: 12, scale: 1 })
+    })
+    section.querySelectorAll<HTMLElement>('.project-thumb').forEach((node, itemIndex) => {
+      pieces.push({ node, offset: 0.52 + itemIndex * 0.045, rise: 12, scale: 1 })
+    })
+
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let frameRequest = 0
+
+    const apply = () => {
+      frameRequest = 0
+      if (motionQuery.matches) {
+        pieces.forEach((piece) => {
+          piece.node.style.opacity = ''
+          piece.node.style.transform = ''
+        })
+        return
+      }
+
+      const presence = sectionPresence(section.getBoundingClientRect(), window.innerHeight)
+      pieces.forEach((piece) => {
+        const amount = smooth(clamp((presence - piece.offset) / (1 - piece.offset), 0, 1))
+        if (amount > 0.999) {
+          piece.node.style.opacity = ''
+          piece.node.style.transform = ''
+          return
+        }
+
+        const rise = (piece.rise * (1 - amount)).toFixed(2)
+        const scale = piece.scale + (1 - piece.scale) * amount
+        piece.node.style.opacity = amount.toFixed(3)
+        piece.node.style.transform =
+          piece.scale === 1 ? `translate3d(0, ${rise}px, 0)` : `translate3d(0, ${rise}px, 0) scale(${scale.toFixed(4)})`
+      })
+    }
+
+    const onScroll = () => {
+      if (frameRequest !== 0) return
+      frameRequest = window.requestAnimationFrame(apply)
+    }
+
+    const trigger = ScrollTrigger.create({
+      trigger: section,
+      start: 'top bottom',
+      end: 'bottom top',
+      onUpdate: onScroll,
+    })
+
+    apply()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    motionQuery.addEventListener('change', onScroll)
+
+    return () => {
+      trigger.kill()
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+      motionQuery.removeEventListener('change', onScroll)
+      if (frameRequest !== 0) window.cancelAnimationFrame(frameRequest)
+      pieces.forEach((piece) => {
+        piece.node.style.opacity = ''
+        piece.node.style.transform = ''
+      })
+    }
+  }, [])
+
+  useEffect(() => {
     const rail = railRef.current
     const button = rail?.querySelector<HTMLButtonElement>('[aria-current="true"]')
     if (!rail || !button) return
@@ -192,6 +298,7 @@ function ProjectsSection() {
 
   return (
     <section
+      ref={sectionRef}
       id="projects"
       className="project-showcase"
       aria-roledescription="carousel"
@@ -212,7 +319,7 @@ function ProjectsSection() {
       </h2>
       <div className="project-showcase__layout">
         <div className="project-showcase__stage">
-          <div className="macbook">
+          <div className="macbook" ref={macbookRef}>
             <div className="macbook__shadow" aria-hidden="true" />
             <div className="macbook__screen">
               <AnimatePresence initial={false} custom={direction}>
