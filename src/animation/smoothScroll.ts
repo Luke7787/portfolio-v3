@@ -23,7 +23,16 @@ function clamp(value: number, min: number, max: number) {
   return Math.max(min, Math.min(max, value))
 }
 
+export function startAtHome() {
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search)
+  window.scrollTo(0, 0)
+  ScrollTrigger.clearScrollMemory('manual')
+  smoothScroll?.scrollTo(0, { immediate: true, force: true })
+}
+
 export function startSmoothScroll(frameCount: number) {
+  startAtHome()
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
   let framesPerSecond = 60
   const scroll = {
@@ -59,6 +68,7 @@ export function startSmoothScroll(frameCount: number) {
   })
   scroll.lenis = lenis
   smoothScroll = lenis
+  lenis.scrollTo(0, { immediate: true, force: true })
 
   lenis.on('scroll', ScrollTrigger.update)
 
@@ -71,7 +81,15 @@ export function startSmoothScroll(frameCount: number) {
   gsap.ticker.lagSmoothing(0)
   ScrollTrigger.refresh()
 
+  const onPageShow = (event: PageTransitionEvent) => {
+    if (!event.persisted) return
+    startAtHome()
+    window.dispatchEvent(new Event('scroll'))
+  }
+  window.addEventListener('pageshow', onPageShow)
+
   return () => {
+    window.removeEventListener('pageshow', onPageShow)
     gsap.ticker.remove(tick)
     gsap.ticker.lagSmoothing(500, 33)
     lenis.destroy()

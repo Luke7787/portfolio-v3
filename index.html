@@ -11,6 +11,11 @@
       rel="stylesheet"
     />
     <title>Luke Zhuang</title>
+    <script>
+      history.scrollRestoration = 'manual'
+      if (location.hash) history.replaceState(null, '', location.pathname + location.search)
+      scrollTo(0, 0)
+    </script>
   </head>
   <body>
     <div id="root"></div>
