@@ -2,8 +2,8 @@
 
 :root {
   font-family: system-ui, sans-serif;
-  color-scheme: dark;
-  background: #000;
+  color-scheme: light;
+  background: #fff;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -25,6 +25,26 @@ body {
   min-height: 100vh;
   margin: 0;
   overflow-x: hidden;
+  background: #fff;
+}
+
+html {
+  scrollbar-color: #b5b5b5 #fff;
+}
+
+html::-webkit-scrollbar {
+  width: 12px;
+  background: #fff;
+}
+
+html::-webkit-scrollbar-track {
+  background: #fff;
+}
+
+html::-webkit-scrollbar-thumb {
+  background: #b5b5b5;
+  border: 3px solid #fff;
+  border-radius: 8px;
 }
 
 .scroll-sequence {
@@ -33,7 +53,7 @@ body {
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
-  background: #000;
+  background: #fff;
 }
 
 .scroll-sequence canvas {
@@ -54,7 +74,7 @@ body {
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
-  background: #000;
+  background: #fff;
   color: #f7f4ef;
 }
 
@@ -83,7 +103,7 @@ body {
   font-weight: 800;
   letter-spacing: -0.06em;
   line-height: 0.9;
-  text-shadow: 0 1px 18px rgba(0, 0, 0, 0.45);
+  color: #000;
   pointer-events: none;
 }
 
@@ -94,8 +114,8 @@ body {
   align-content: center;
   justify-items: center;
   padding: 6rem 1.5rem;
-  background: #000;
-  color: #f7f4ef;
+  background: #fff;
+  color: #252726;
 }
 
 .page-section h2 {
@@ -555,7 +575,7 @@ html[data-menu-open] .hero-mark {
   align-items: center;
   justify-content: center;
   padding: 6.5rem 0 3.5rem;
-  background: #f3f2ef;
+  background: #fff;
   color: #252726;
   user-select: none;
 }
