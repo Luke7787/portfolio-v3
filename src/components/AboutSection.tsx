@@ -39,9 +39,9 @@ function AboutSection() {
     const detailPieces: Array<[string, number, number]> = [
       ['.about-feature__copy h2', 0.08, 18],
       ['.about-feature__bio', 0.18, 16],
-      ['.about-feature__contact', 0.28, 14],
-      ['.about-feature__link', 0.38, 12],
-      ['.about-feature__social', 0.46, 12],
+      ['.about-feature__link', 0.28, 14],
+      ['.about-feature__social', 0.38, 12],
+      ['.about-feature__contact', 0.46, 12],
     ]
     detailPieces.forEach(([selector, offset, rise]) => {
       const node = section.querySelector<HTMLElement>(selector)
@@ -128,6 +128,25 @@ function AboutSection() {
           <br />
           Always eager to take on new challenges and grow my skills.
         </p>
+        <div className="about-feature__actions">
+          <a
+            className="about-feature__link resume-link"
+            href="/Luke_Zhuang_Resume_2026.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Check out my resume
+          </a>
+          <ul className="about-feature__social">
+            {socialLinks.map(({ href, label, Icon }) => (
+              <li key={href}>
+                <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label}>
+                  <Icon aria-hidden="true" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
         <p className="about-feature__contact">
           <span>
             Email: <a href="mailto:lukewzhuang@gmail.com">lukewzhuang@gmail.com</a>
@@ -136,23 +155,6 @@ function AboutSection() {
             Phone: <a href="tel:+14158378686">(415) 837-8686</a>
           </span>
         </p>
-        <a
-          className="about-feature__link resume-link"
-          href="/Luke_Zhuang_Resume_2026.pdf"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Check out my resume
-        </a>
-        <ul className="about-feature__social">
-          {socialLinks.map(({ href, label, Icon }) => (
-            <li key={href}>
-              <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label}>
-                <Icon aria-hidden="true" />
-              </a>
-            </li>
-          ))}
-        </ul>
       </div>
     </section>
   )

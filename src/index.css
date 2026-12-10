@@ -147,8 +147,17 @@ html::-webkit-scrollbar-thumb {
   text-decoration: none;
 }
 
+.about-feature__actions {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 100%;
+}
+
 .about-feature__link {
   display: inline-block;
+  width: max-content;
+  max-width: 100%;
   color: #1e90ff;
   font-size: 1.125rem;
   font-weight: 500;
@@ -158,7 +167,9 @@ html::-webkit-scrollbar-thumb {
 
 .about-feature__social {
   display: flex;
-  gap: 16px;
+  justify-content: space-between;
+  width: 0;
+  min-width: 100%;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -277,6 +288,10 @@ html::-webkit-scrollbar-thumb {
     max-width: calc((100% - 40px) / 1.55);
     gap: 32px;
     padding: 16px 0;
+  }
+
+  .about-feature__actions {
+    gap: 32px;
   }
 
   .about-feature__copy h2 {
