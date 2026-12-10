@@ -1,4 +1,23 @@
+import { useEffect, useRef } from 'react'
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import type { IconType } from 'react-icons'
+
+gsap.registerPlugin(ScrollTrigger)
+
+function clamp(value: number, min: number, max: number) {
+  return Math.max(min, Math.min(max, value))
+}
+
+function smooth(value: number) {
+  return value * value * (3 - 2 * value)
+}
+
+function sectionPresence(rect: DOMRect, view: number) {
+  const entered = 1 - clamp(rect.top / (view * 0.72), 0, 1)
+  const remaining = clamp(rect.bottom / (view * 0.62), 0, 1)
+  return Math.min(entered, remaining)
+}
 import { FaAws } from 'react-icons/fa'
 import {
   SiAxios,
@@ -109,8 +128,85 @@ function SkillRow({
 }
 
 function SkillsSection() {
+  const sectionRef = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    const section = sectionRef.current
+    if (!section) return
+
+    const pieces: { node: HTMLElement; offset: number; rise: number }[] = []
+    const detailPieces: Array<[string, number, number]> = [
+      ['.skills-section__eyebrow', 0, 16],
+      ['.skills-section__title', 0.1, 18],
+    ]
+    detailPieces.forEach(([selector, offset, rise]) => {
+      const node = section.querySelector<HTMLElement>(selector)
+      if (node) pieces.push({ node, offset, rise })
+    })
+    section.querySelectorAll<HTMLElement>('.skill-row').forEach((node, index) => {
+      pieces.push({ node, offset: 0.18 + index * 0.1, rise: 22 })
+    })
+
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let frameRequest = 0
+
+    const apply = () => {
+      frameRequest = 0
+      if (motionQuery.matches) {
+        pieces.forEach((piece) => {
+          piece.node.style.opacity = ''
+          piece.node.style.transform = ''
+        })
+        return
+      }
+
+      const presence = sectionPresence(section.getBoundingClientRect(), window.innerHeight)
+      pieces.forEach((piece) => {
+        const amount = smooth(clamp((presence - piece.offset) / (1 - piece.offset), 0, 1))
+        if (amount > 0.999) {
+          piece.node.style.opacity = ''
+          piece.node.style.transform = ''
+          return
+        }
+
+        const rise = (piece.rise * (1 - amount)).toFixed(2)
+        piece.node.style.opacity = amount.toFixed(3)
+        piece.node.style.transform = `translate3d(0, ${rise}px, 0)`
+      })
+    }
+
+    const onScroll = () => {
+      if (frameRequest !== 0) return
+      frameRequest = window.requestAnimationFrame(apply)
+    }
+
+    const trigger = ScrollTrigger.create({
+      trigger: section,
+      start: 'top bottom',
+      end: 'bottom top',
+      onUpdate: onScroll,
+    })
+
+    apply()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    motionQuery.addEventListener('change', onScroll)
+
+    return () => {
+      trigger.kill()
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+      motionQuery.removeEventListener('change', onScroll)
+      if (frameRequest !== 0) window.cancelAnimationFrame(frameRequest)
+      pieces.forEach((piece) => {
+        piece.node.style.opacity = ''
+        piece.node.style.transform = ''
+      })
+    }
+  }, [])
+
   return (
-    <section id="skills" className="skills-section" aria-labelledby="skills-title">
+    <section ref={sectionRef} id="skills" className="skills-section" aria-labelledby="skills-title">
       <p className="skills-section__eyebrow">Expertise</p>
       <h2 id="skills-title" className="skills-section__title">
         Technical Skills
