@@ -196,7 +196,8 @@ html::-webkit-scrollbar-thumb {
   list-style: none;
 }
 
-.about-feature__social a {
+.about-feature__social a,
+.contact-section__social a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -212,19 +213,23 @@ html::-webkit-scrollbar-thumb {
     color 300ms ease;
 }
 
-.about-feature__social svg {
+.about-feature__social svg,
+.contact-section__social svg {
   width: 30px;
   height: 30px;
 }
 
-.about-feature__social a[aria-label='Instagram'] svg {
+.about-feature__social a[aria-label='Instagram'] svg,
+.contact-section__social a[aria-label='Instagram'] svg {
   stroke: currentColor;
   stroke-width: 0.65px;
   paint-order: stroke fill;
 }
 
 .about-feature__social a:hover,
-.about-feature__social a:focus-visible {
+.about-feature__social a:focus-visible,
+.contact-section__social a:hover,
+.contact-section__social a:focus-visible {
   background: #1b76d2;
   color: #fff;
   transform: scale(1.1);
@@ -232,7 +237,10 @@ html::-webkit-scrollbar-thumb {
 
 .about-feature__contact a:focus-visible,
 .about-feature__link:focus-visible,
-.about-feature__social a:focus-visible {
+.about-feature__social a:focus-visible,
+.contact-section__email:focus-visible,
+.contact-section__phone:focus-visible,
+.contact-section__social a:focus-visible {
   outline: 2px solid #1e90ff;
   outline-offset: 4px;
 }
@@ -277,15 +285,34 @@ html::-webkit-scrollbar-thumb {
   }
 
   .about-feature__contact a:hover::after,
-  .about-feature__contact a:focus-visible::after {
+  .about-feature__contact a:focus-visible::after,
+  .contact-section__email:hover::after,
+  .contact-section__email:focus-visible::after,
+  .contact-section__phone:hover::after,
+  .contact-section__phone:focus-visible::after {
     width: 100%;
+  }
+
+  .contact-section__email::after,
+  .contact-section__phone::after {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #1e90ff;
+    content: '';
+    transition: width 300ms ease-out;
   }
 }
 
 @media (min-width: 768px) and (hover: hover) and (prefers-reduced-motion: reduce) {
   .resume-link::after,
   .about-feature__contact a::after,
-  .about-feature__social a {
+  .about-feature__social a,
+  .contact-section__email::after,
+  .contact-section__phone::after,
+  .contact-section__social a {
     transition: none;
   }
 }
@@ -364,24 +391,103 @@ html::-webkit-scrollbar-thumb {
   }
 }
 
-.page-section {
-  display: grid;
+.contact-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   min-height: 100vh;
   min-height: 100dvh;
-  align-content: center;
-  justify-items: center;
-  padding: 6rem 1.5rem;
+  padding: 112px clamp(20px, 5vw, 32px) 28px;
   background: #fff;
-  color: #252726;
+  color: #302d29;
 }
 
-.page-section h2 {
+.contact-section__main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  width: min(100%, 40rem);
+  text-align: center;
+}
+
+.contact-section__title {
   margin: 0;
-  font-family: Inter, 'Arial Black', system-ui, sans-serif;
-  font-size: clamp(3rem, 8vw, 6.5rem);
-  font-weight: 800;
-  letter-spacing: -0.06em;
-  line-height: 0.9;
+  color: #1e90ff;
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-size: clamp(48px, 8vw, 84px);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.05;
+}
+
+.contact-section__lede {
+  max-width: 28rem;
+  margin: 20px 0 0;
+}
+
+.contact-section__lede,
+.contact-section__email,
+.contact-section__phone {
+  font-size: clamp(17px, 1.7vw, 20px);
+  line-height: 1.45;
+}
+
+.contact-section__email-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 28px;
+}
+
+.contact-section__email,
+.contact-section__phone {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  padding: 0 0 2px;
+  border: 0;
+  background: none;
+  color: #1e90ff;
+  font: inherit;
+  font-size: clamp(17px, 1.7vw, 20px);
+  font-weight: 500;
+  line-height: 1.45;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.contact-section__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  border: 0;
+}
+
+.contact-section__phone {
+  margin-top: 12px;
+}
+
+.contact-section__social {
+  display: flex;
+  gap: 16px;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contact-section__colophon {
+  margin: 28px 0 0;
+  color: #8a8680;
+  font-size: 13px;
+  letter-spacing: 0.02em;
 }
 
 .skills-section {
