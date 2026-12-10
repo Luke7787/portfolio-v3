@@ -139,27 +139,123 @@ html::-webkit-scrollbar-thumb {
   gap: 0.35rem;
 }
 
-.about-feature__contact a,
-.about-feature__link {
+.about-feature__contact a {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 2px;
   color: #1e90ff;
   text-decoration: none;
 }
 
 .about-feature__link {
-  font-size: 16px;
-  line-height: 1.45;
+  display: inline-block;
+  color: #1e90ff;
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.75;
+  text-decoration: none;
 }
 
-.about-feature__contact a:hover,
-.about-feature__link:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
+.about-feature__social {
+  display: flex;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.about-feature__social a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(27, 118, 210, 0.12);
+  color: #1b76d2;
+  text-decoration: none;
+  transition:
+    transform 300ms ease,
+    background-color 300ms ease,
+    color 300ms ease;
+}
+
+.about-feature__social svg {
+  width: 30px;
+  height: 30px;
+}
+
+.about-feature__social a[aria-label='Instagram'] svg {
+  stroke: currentColor;
+  stroke-width: 0.65px;
+  paint-order: stroke fill;
+}
+
+.about-feature__social a:hover,
+.about-feature__social a:focus-visible {
+  background: #1b76d2;
+  color: #fff;
+  transform: scale(1.1);
 }
 
 .about-feature__contact a:focus-visible,
-.about-feature__link:focus-visible {
+.about-feature__link:focus-visible,
+.about-feature__social a:focus-visible {
   outline: 2px solid #1e90ff;
   outline-offset: 4px;
+}
+
+@media (min-width: 768px) and (hover: hover) {
+  .resume-link {
+    position: relative;
+    padding-bottom: 2px;
+    text-decoration: none;
+  }
+
+  .resume-link::after {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 12px;
+    height: 2px;
+    background-color: #1e90ff;
+    content: '';
+    transition: width 300ms ease-out;
+  }
+
+  .resume-link:hover,
+  .resume-link:focus-visible {
+    text-decoration: none;
+  }
+
+  .resume-link:hover::after,
+  .resume-link:focus-visible::after {
+    width: 100%;
+  }
+
+  .about-feature__contact a::after {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #1e90ff;
+    content: '';
+    transition: width 300ms ease-out;
+  }
+
+  .about-feature__contact a:hover::after,
+  .about-feature__contact a:focus-visible::after {
+    width: 100%;
+  }
+}
+
+@media (min-width: 768px) and (hover: hover) and (prefers-reduced-motion: reduce) {
+  .resume-link::after,
+  .about-feature__contact a::after,
+  .about-feature__social a {
+    transition: none;
+  }
 }
 
 @media (min-width: 810px) {

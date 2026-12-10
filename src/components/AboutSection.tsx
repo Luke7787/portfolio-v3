@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { FaGithub, FaInstagram, FaLinkedin } from 'react-icons/fa'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -11,6 +12,12 @@ function clamp(value: number, min: number, max: number) {
 function smooth(value: number) {
   return value * value * (3 - 2 * value)
 }
+
+const socialLinks = [
+  { href: 'https://github.com/Luke7787', label: 'GitHub', Icon: FaGithub },
+  { href: 'https://www.linkedin.com/in/zhuangluke/', label: 'LinkedIn', Icon: FaLinkedin },
+  { href: 'https://www.instagram.com/lukez7787/', label: 'Instagram', Icon: FaInstagram },
+]
 
 function sectionPresence(rect: DOMRect, view: number) {
   const entered = 1 - clamp(rect.top / (view * 0.72), 0, 1)
@@ -34,6 +41,7 @@ function AboutSection() {
       ['.about-feature__bio', 0.18, 16],
       ['.about-feature__contact', 0.28, 14],
       ['.about-feature__link', 0.38, 12],
+      ['.about-feature__social', 0.46, 12],
     ]
     detailPieces.forEach(([selector, offset, rise]) => {
       const node = section.querySelector<HTMLElement>(selector)
@@ -129,13 +137,22 @@ function AboutSection() {
           </span>
         </p>
         <a
-          className="about-feature__link"
+          className="about-feature__link resume-link"
           href="/Luke_Zhuang_Resume_2026.pdf"
           target="_blank"
           rel="noopener noreferrer"
         >
-          Check out my resume ↗
+          Check out my resume
         </a>
+        <ul className="about-feature__social">
+          {socialLinks.map(({ href, label, Icon }) => (
+            <li key={href}>
+              <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label}>
+                <Icon aria-hidden="true" />
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   )
