@@ -435,11 +435,16 @@ html::-webkit-scrollbar-thumb {
   line-height: 1.45;
 }
 
-.contact-section__email-wrap {
+.contact-section__details {
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 40px;
   margin-top: 28px;
+}
+
+.contact-section__detail {
+  position: relative;
 }
 
 .contact-section__email,
@@ -460,25 +465,35 @@ html::-webkit-scrollbar-thumb {
   cursor: pointer;
 }
 
-.contact-section__status {
+.contact-section__copied {
   position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  border: 0;
+  top: calc(100% + 10px);
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border: 1px solid rgba(30, 144, 255, 0.35);
+  border-radius: 999px;
+  background: rgba(30, 144, 255, 0.12);
+  color: #1e90ff;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
 }
 
-.contact-section__phone {
-  margin-top: 12px;
+.contact-section__copied svg {
+  width: 12px;
+  height: 12px;
 }
 
 .contact-section__social {
   display: flex;
   gap: 16px;
-  margin: 32px 0 0;
+  margin: 52px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -1378,6 +1393,7 @@ html[data-menu-open] .hero-mark {
 .project-thumb__meta {
   display: flex;
   gap: 8px;
+  min-width: 0;
   margin-top: 12px;
   font-size: 10px;
   line-height: 14px;
@@ -1418,7 +1434,10 @@ html[data-menu-open] .hero-mark {
 }
 
 .project-thumb__name {
+  min-width: 0;
+  overflow: hidden;
   color: #737570;
+  text-overflow: ellipsis;
 }
 
 .project-thumb[aria-current='true'] .project-thumb__index,

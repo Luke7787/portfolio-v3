@@ -7,53 +7,55 @@ gsap.registerPlugin(ScrollTrigger)
 
 const projects = [
   {
-    category: 'Coast / Rhythm',
-    title: 'Tidal Lines',
+    category: 'Product / Scheduling',
+    title: 'Showroom Booking',
     description:
-      'Lines of surf unfold along the shore, tracing a gentle rhythm between deep blue water and the open sand.',
-    image: '/projects/tidal-lines.webp',
+      'Book a private showroom visit, choose open times, and manage every appointment from one admin view.',
+    image: '/projects/showroom-booking.webp',
+    position: 'center top',
   },
   {
-    category: 'Landscape / Light',
-    title: 'Dune Study',
+    category: 'Product / Inventory',
+    title: 'Inventory Platform',
     description:
-      'Soft dunes and quiet shadows trace the wind across the sand, revealing a landscape shaped by light and time.',
-    image: '/projects/dune-study.webp',
+      'View, add, and update stock through a responsive app built with React, Node.js, and MongoDB.',
+    image: '/projects/inventory-platform.webp',
   },
   {
-    category: 'Interiors / Space',
-    title: 'Still Space',
+    category: 'Game / Interface',
+    title: 'Blackjack',
     description:
-      'Natural light and warm materials shape a quiet living space, where simple details leave room to slow down.',
-    image: '/projects/still-space.webp',
+      'A browser blackjack table with split, double down, and proper payouts, ready to play on any screen.',
+    image: '/projects/blackjack.webp',
   },
   {
-    category: 'Landscape / Stillness',
-    title: 'Alpine Air',
+    category: 'Web / Business',
+    title: 'Tutoring Site',
     description:
-      'A lake rests beneath the mountain slopes, where cool air and distant ridges give the landscape room to breathe.',
-    image: '/projects/alpine-air.webp',
+      'A clear site for a tutoring practice, covering services, pricing, policies, and how to get in touch.',
+    image: '/projects/tutoring-site.webp',
   },
   {
-    category: 'Architecture / Form',
-    title: 'Open Forms',
+    category: 'Product / Messaging',
+    title: 'Real-Time Chat',
     description:
-      'Clean lines frame a patch of open sky, turning everyday architecture into a study of light, rhythm and space.',
-    image: '/projects/open-forms.webp',
+      'Live messaging with accounts, online status, image sharing, and a history that stays between sessions.',
+    image: '/projects/real-time-chat.webp',
   },
   {
-    category: 'Landscape / Distance',
-    title: 'Desert Haze',
+    category: 'Systems / Network',
+    title: 'Server & Client',
     description:
-      'Low dunes stretch toward the horizon, where soft tones and open skies capture the stillness of the desert.',
-    image: '/projects/desert-haze.webp',
+      'A concurrent web server in C that speaks a subset of HTTP and handles many clients at once.',
+    image: '/projects/server-client.webp',
   },
   {
-    category: 'Coast / Texture',
-    title: 'Coast Study',
+    category: 'Web / Event',
+    title: 'Wedding Site',
     description:
-      'Waves meet the edge of the land in shifting patterns, revealing the quiet balance of movement and stillness.',
-    image: '/projects/coast-study.webp',
+      'A wedding site where guests follow the story, send an RSVP, and receive a note when it is saved.',
+    image: '/projects/wedding-site.webp',
+    position: 'center top',
   },
 ] as const
 
@@ -335,6 +337,7 @@ function ProjectsSection() {
                   exit="exit"
                   transition={{ duration: motionDuration, ease: slideEase }}
                   draggable={false}
+                  style={{ objectPosition: 'position' in project ? project.position : 'center' }}
                 />
               </AnimatePresence>
             </div>
@@ -381,7 +384,12 @@ function ProjectsSection() {
                 onClick={() => choose(itemIndex)}
               >
                 <span className="project-thumb__media">
-                  <img src={item.image} alt="" draggable={false} />
+                  <img
+                    src={item.image}
+                    alt=""
+                    draggable={false}
+                    style={{ objectPosition: 'position' in item ? item.position : 'center' }}
+                  />
                 </span>
                 <span className="project-thumb__meta">
                   <span className="project-thumb__index">{pad(itemIndex + 1)}</span>

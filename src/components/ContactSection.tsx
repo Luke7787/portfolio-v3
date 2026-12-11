@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { FaGithub, FaInstagram, FaLinkedin } from 'react-icons/fa'
+import { FaGithub, FaInstagram, FaLinkedin, FaRegClipboard } from 'react-icons/fa'
 
 gsap.registerPlugin(ScrollTrigger)
 
 const emailAddress = 'lukewzhuang@gmail.com'
+const phoneNumber = '(415) 837-8686'
 
 const socialLinks = [
   { href: 'https://github.com/Luke7787', label: 'GitHub', Icon: FaGithub },
@@ -29,7 +31,8 @@ function sectionPresence(rect: DOMRect, view: number) {
 
 function ContactSection() {
   const sectionRef = useRef<HTMLElement>(null)
-  const [copied, setCopied] = useState(false)
+  const reducedMotion = useReducedMotion()
+  const [copiedField, setCopiedField] = useState<'email' | 'phone' | null>(null)
   const copyTimer = useRef(0)
 
   useEffect(() => {
@@ -44,9 +47,8 @@ function ContactSection() {
     const detailPieces: Array<[string, number, number]> = [
       ['.contact-section__title', 0, 20],
       ['.contact-section__lede', 0.1, 16],
-      ['.contact-section__email-wrap', 0.2, 14],
-      ['.contact-section__phone', 0.3, 12],
-      ['.contact-section__social', 0.4, 12],
+      ['.contact-section__details', 0.2, 14],
+      ['.contact-section__social', 0.34, 12],
       ['.contact-section__colophon', 0.5, 10],
     ]
     detailPieces.forEach(([selector, offset, rise]) => {
@@ -112,31 +114,24 @@ function ContactSection() {
     }
   }, [])
 
-  async function copyEmail() {
-    let didCopy = false
+  async function copyValue(value: string, field: 'email' | 'phone') {
     try {
-      await navigator.clipboard.writeText(emailAddress)
-      didCopy = true
+      await navigator.clipboard.writeText(value)
     } catch {
-      const field = document.createElement('textarea')
-      field.value = emailAddress
-      field.setAttribute('readonly', '')
-      field.style.position = 'fixed'
-      field.style.left = '-9999px'
-      document.body.appendChild(field)
-      field.select()
-      didCopy = document.execCommand('copy')
-      field.remove()
+      const input = document.createElement('textarea')
+      input.value = value
+      input.setAttribute('readonly', '')
+      input.style.position = 'fixed'
+      input.style.left = '-9999px'
+      document.body.appendChild(input)
+      input.select()
+      document.execCommand('copy')
+      input.remove()
     }
 
-    if (!didCopy) {
-      window.location.href = `mailto:${emailAddress}`
-      return
-    }
-
-    setCopied(true)
+    setCopiedField(field)
     window.clearTimeout(copyTimer.current)
-    copyTimer.current = window.setTimeout(() => setCopied(false), 1800)
+    copyTimer.current = window.setTimeout(() => setCopiedField(null), 1600)
   }
 
   return (
@@ -146,22 +141,35 @@ function ContactSection() {
           Let's connect.
         </h2>
         <p className="contact-section__lede">For a role, a collaboration, or a hello.</p>
-        <div className="contact-section__email-wrap">
-          <button
-            type="button"
-            className="contact-section__email"
-            aria-label={copied ? 'Copied to clipboard' : `Copy ${emailAddress}`}
-            onClick={copyEmail}
-          >
-            {emailAddress}
-          </button>
-          <span className="contact-section__status" aria-live="polite">
-            {copied ? 'Copied to clipboard' : ''}
-          </span>
+        <div className="contact-section__details">
+          {([
+            ['email', emailAddress, 'contact-section__email'],
+            ['phone', phoneNumber, 'contact-section__phone'],
+          ] as const).map(([field, value, className]) => (
+            <div key={field} className="contact-section__detail">
+              <button type="button" className={className} onClick={() => copyValue(value, field)}>
+                {value}
+              </button>
+              <AnimatePresence>
+                {copiedField === field ? (
+                  <motion.span
+                    className="contact-section__copied"
+                    role="status"
+                    initial={reducedMotion ? false : { opacity: 0, y: 8, x: '-50%', scale: 0.92 }}
+                    animate={{ opacity: 1, y: 0, x: '-50%', scale: 1 }}
+                    exit={reducedMotion ? undefined : { opacity: 0, y: -4, x: '-50%', scale: 0.98 }}
+                    transition={
+                      reducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 320, damping: 24, mass: 0.75 }
+                    }
+                  >
+                    <FaRegClipboard aria-hidden="true" />
+                    Copied to Clipboard
+                  </motion.span>
+                ) : null}
+              </AnimatePresence>
+            </div>
+          ))}
         </div>
-        <a className="contact-section__phone" href="tel:+14158378686">
-          (415) 837-8686
-        </a>
         <ul className="contact-section__social">
           {socialLinks.map(({ href, label, Icon }) => (
             <li key={href}>
