@@ -180,7 +180,12 @@ function ContactSection() {
           ))}
         </ul>
       </div>
-      <p className="contact-section__colophon">© {new Date().getFullYear()} Luke Zhuang</p>
+      <p className="contact-section__colophon">
+        © {new Date().getFullYear()} All rights reserved <span aria-hidden="true">·</span> This website is made by{' '}
+        <a href="https://github.com/Luke7787/portfolio-v3" target="_blank" rel="noopener noreferrer">
+          Luke Zhuang
+        </a>
+      </p>
     </section>
   )
 }
