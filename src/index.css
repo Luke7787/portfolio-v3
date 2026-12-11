@@ -120,16 +120,21 @@ html::-webkit-scrollbar-thumb {
   line-height: 1.35;
 }
 
-.about-feature__copy h2 {
-  margin: 0;
-  max-width: 100%;
+.about-feature__copy h2,
+.contact-section__title,
+.skills-section__title {
   color: #1e90ff;
   font-family: 'Instrument Serif', Georgia, serif;
-  font-size: clamp(38px, 9vw, 52px);
   font-style: italic;
   font-weight: 400;
   letter-spacing: 0;
   line-height: 1.05;
+}
+
+.about-feature__copy h2 {
+  margin: 0;
+  max-width: 100%;
+  font-size: clamp(38px, 9vw, 52px);
   text-wrap: balance;
 }
 
@@ -414,18 +419,12 @@ html::-webkit-scrollbar-thumb {
 
 .contact-section__title {
   margin: 0;
-  color: #1e90ff;
-  font-family: 'Instrument Serif', Georgia, serif;
   font-size: clamp(48px, 8vw, 84px);
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: 0;
-  line-height: 1.05;
 }
 
 .contact-section__lede {
   max-width: 28rem;
-  margin: 20px 0 0;
+  margin: 16px 0 0;
 }
 
 .contact-section__lede,
@@ -439,8 +438,8 @@ html::-webkit-scrollbar-thumb {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 40px;
-  margin-top: 28px;
+  gap: 12px;
+  margin-top: 32px;
 }
 
 .contact-section__detail {
@@ -493,7 +492,7 @@ html::-webkit-scrollbar-thumb {
 .contact-section__social {
   display: flex;
   gap: 16px;
-  margin: 52px 0 0;
+  margin: 32px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -518,25 +517,22 @@ html::-webkit-scrollbar-thumb {
   color: #141414;
 }
 
-.skills-section__eyebrow {
-  margin: 0 0 0.5rem;
-  color: #6b6b6b;
-  font-size: 20px;
-  letter-spacing: 0.8px;
-  line-height: 1.2;
-  text-align: center;
-  text-transform: uppercase;
-}
-
 .skills-section__title {
   margin: 0;
-  color: #141414;
-  font-family: Inter, system-ui, sans-serif;
-  font-size: 1.875rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  line-height: 1.2;
+  font-size: clamp(38px, 9vw, 52px);
   text-align: center;
+}
+
+@media (min-width: 900px) {
+  .skills-section__title {
+    font-size: clamp(48px, 5.2vw, 64px);
+  }
+}
+
+@media (min-width: 1200px) {
+  .skills-section__title {
+    font-size: 72px;
+  }
 }
 
 .skills-section__rows {
@@ -672,10 +668,6 @@ html::-webkit-scrollbar-thumb {
 }
 
 @media (min-width: 768px) {
-  .skills-section__title {
-    font-size: 2.25rem;
-  }
-
   .skill-marquee__set {
     gap: 16px;
     padding-right: 16px;

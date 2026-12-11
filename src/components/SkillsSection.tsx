@@ -136,8 +136,7 @@ function SkillsSection() {
 
     const pieces: { node: HTMLElement; offset: number; rise: number }[] = []
     const detailPieces: Array<[string, number, number]> = [
-      ['.skills-section__eyebrow', 0, 16],
-      ['.skills-section__title', 0.1, 18],
+      ['.skills-section__title', 0, 18],
     ]
     detailPieces.forEach(([selector, offset, rise]) => {
       const node = section.querySelector<HTMLElement>(selector)
@@ -207,7 +206,6 @@ function SkillsSection() {
 
   return (
     <section ref={sectionRef} id="skills" className="skills-section" aria-labelledby="skills-title">
-      <p className="skills-section__eyebrow">Expertise</p>
       <h2 id="skills-title" className="skills-section__title">
         Technical Skills
       </h2>
