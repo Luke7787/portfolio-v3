@@ -13,6 +13,8 @@ const projects = [
       'Book a private showroom visit, choose open times, and manage every appointment from one admin view.',
     image: '/projects/showroom-booking.webp',
     position: 'center top',
+    liveUrl: 'https://showroom-appointment-scheduler.onrender.com/',
+    githubUrl: 'https://github.com/Luke7787/showroom-appointment-scheduler',
   },
   {
     category: 'Product / Inventory',
@@ -20,6 +22,8 @@ const projects = [
     description:
       'View, add, and update stock through a responsive app built with React, Node.js, and MongoDB.',
     image: '/projects/inventory-platform.webp',
+    liveUrl: 'https://delightful-wave-0026bfa0f.7.azurestaticapps.net',
+    githubUrl: 'https://github.com/Luke7787/ImmaculateInventors',
   },
   {
     category: 'Product / Messaging',
@@ -27,6 +31,8 @@ const projects = [
     description:
       'Live messaging with accounts, online status, image sharing, and a history that stays between sessions.',
     image: '/projects/real-time-chat.webp',
+    liveUrl: 'https://chat-app-7v3r.onrender.com/login',
+    githubUrl: 'https://github.com/Luke7787/chat-app',
   },
   {
     category: 'Systems / Network',
@@ -34,6 +40,7 @@ const projects = [
     description:
       'A concurrent web server in C that speaks a subset of HTTP and handles many clients at once.',
     image: '/projects/server-client.webp',
+    githubUrl: 'https://github.com/Luke7787/Server-and-Client',
   },
   {
     category: 'Web / Event',
@@ -42,6 +49,8 @@ const projects = [
       'A wedding site where guests follow the story, send an RSVP, and receive a note when it is saved.',
     image: '/projects/wedding-site.webp',
     position: 'center top',
+    liveUrl: 'https://luke-and-gizelle-wedding.onrender.com/',
+    githubUrl: 'https://github.com/Luke7787/wedding-website',
   },
   {
     category: 'Game / Interface',
@@ -49,6 +58,8 @@ const projects = [
     description:
       'A browser blackjack table with split, double down, and proper payouts, ready to play on any screen.',
     image: '/projects/blackjack.webp',
+    liveUrl: 'https://luke7787.github.io/Blackjack/',
+    githubUrl: 'https://github.com/Luke7787/Blackjack',
   },
   {
     category: 'In Development',
@@ -168,6 +179,15 @@ function ArrowIcon({ flip = false }: { flip?: boolean }) {
   )
 }
 
+function ExternalLinkIcon() {
+  return (
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path d="M9 3H13V7M13 3L7 9" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M11 9V12.25C11 12.6642 10.6642 13 10.25 13H3.75C3.33579 13 3 12.6642 3 12.25V5.75C3 5.33579 3.33579 5 3.75 5H7" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" />
+    </svg>
+  )
+}
+
 function ProjectsSection() {
   const reducedMotion = useReducedMotion()
   const sectionRef = useRef<HTMLElement>(null)
@@ -176,6 +196,12 @@ function ProjectsSection() {
   const [index, setIndex] = useState(0)
   const [direction, setDirection] = useState(1)
   const project = projects[index]
+  const projectScreenLink =
+    'liveUrl' in project
+      ? { href: project.liveUrl, label: 'Open live site' }
+      : 'githubUrl' in project
+        ? { href: project.githubUrl, label: 'View on GitHub' }
+        : undefined
   const count = projects.length
   const motionDuration = reducedMotion ? 0 : 0.85
 
@@ -324,20 +350,46 @@ function ProjectsSection() {
             <div className="macbook__screen">
               <AnimatePresence initial={false} custom={direction}>
                 {'image' in project ? (
-                  <motion.img
+                  <motion.div
                     key={project.title}
-                    className="macbook__photo"
-                    src={project.image}
-                    alt=""
+                    className="macbook__photo-frame"
                     custom={direction}
                     variants={photoVariants}
                     initial="enter"
                     animate="center"
                     exit="exit"
                     transition={{ duration: motionDuration, ease: slideEase }}
-                    draggable={false}
-                    style={{ objectPosition: 'position' in project ? project.position : 'center' }}
-                  />
+                  >
+                    {projectScreenLink ? (
+                      <a
+                        className="macbook__live-link"
+                        href={projectScreenLink.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${projectScreenLink.label}: ${project.title} (opens in a new tab)`}
+                      >
+                        <img
+                          className="macbook__photo"
+                          src={project.image}
+                          alt=""
+                          draggable={false}
+                          style={{ objectPosition: 'position' in project ? project.position : 'center' }}
+                        />
+                        <span className="macbook__link-hint" aria-hidden="true">
+                          <span>{projectScreenLink.label}</span>
+                          <ExternalLinkIcon />
+                        </span>
+                      </a>
+                    ) : (
+                      <img
+                        className="macbook__photo"
+                        src={project.image}
+                        alt=""
+                        draggable={false}
+                        style={{ objectPosition: 'position' in project ? project.position : 'center' }}
+                      />
+                    )}
+                  </motion.div>
                 ) : (
                   <motion.div
                     key={project.title}
@@ -363,6 +415,20 @@ function ProjectsSection() {
               <p className="project-copy__category">{project.category}</p>
               <p className="project-copy__title">{project.title}</p>
               <p className="project-copy__description">{project.description}</p>
+              {('liveUrl' in project || 'githubUrl' in project) && (
+                <div className="project-copy__links">
+                  {'liveUrl' in project && (
+                    <a href={project.liveUrl} target="_blank" rel="noopener noreferrer">
+                      Live site <ExternalLinkIcon />
+                    </a>
+                  )}
+                  {'githubUrl' in project && (
+                    <a href={project.githubUrl} target="_blank" rel="noopener noreferrer">
+                      GitHub <ExternalLinkIcon />
+                    </a>
+                  )}
+                </div>
+              )}
             </div>
 
             <div className="project-controls">

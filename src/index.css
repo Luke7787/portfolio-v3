@@ -1247,12 +1247,64 @@ html[data-menu-open] .hero-mark {
   background: #050506;
 }
 
+.macbook__photo-frame {
+  position: absolute;
+  inset: 0;
+}
+
+.macbook__live-link {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  color: inherit;
+}
+
 .macbook__photo {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.macbook__live-link .macbook__photo {
+  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.macbook__live-link:hover .macbook__photo,
+.macbook__live-link:focus-visible .macbook__photo {
+  transform: scale(1.035);
+}
+
+.macbook__link-hint {
+  position: absolute;
+  right: 2.2%;
+  bottom: 2.6%;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  background: rgba(15, 17, 15, 0.82);
+  color: #fff;
+  font-size: 9px;
+  letter-spacing: 0.02em;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.macbook__live-link:hover .macbook__link-hint,
+.macbook__live-link:focus-visible .macbook__link-hint {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.macbook__live-link:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 4px #364b3f;
 }
 
 .macbook__placeholder {
@@ -1319,6 +1371,40 @@ html[data-menu-open] .hero-mark {
   font-size: 14px;
   font-weight: 400;
   line-height: 1.65;
+}
+
+.project-copy__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.project-copy__links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 11px;
+  border: 1px solid rgba(37, 39, 38, 0.12);
+  border-radius: 9px;
+  background: #fff;
+  color: #4c554d;
+  font-size: 10px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.project-copy__links a:hover {
+  border-color: rgba(54, 75, 63, 0.36);
+  background: #e7e7e1;
+  color: #252726;
+}
+
+.project-copy__links a:focus-visible {
+  outline: 2px solid #364b3f;
+  outline-offset: 4px;
 }
 
 .project-controls {
@@ -1484,7 +1570,10 @@ html[data-menu-open] .hero-mark {
 
 @media (prefers-reduced-motion: reduce) {
   .project-progress__fill,
-  .project-thumb__fill {
+  .project-thumb__fill,
+  .project-copy__links a,
+  .macbook__live-link .macbook__photo,
+  .macbook__link-hint {
     transition: none;
   }
 }
