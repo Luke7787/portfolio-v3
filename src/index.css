@@ -1255,6 +1255,31 @@ html[data-menu-open] .hero-mark {
   object-fit: cover;
 }
 
+.macbook__placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 24px;
+  background: radial-gradient(ellipse at 50% 42%, #17201a 0, #090b09 68%);
+  color: #d7d9d3;
+  text-align: center;
+}
+
+.macbook__placeholder span {
+  color: #9aa394;
+  font-size: 9px;
+  letter-spacing: 0.2em;
+}
+
+.macbook__placeholder strong {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-size: clamp(18px, 2.6cqi, 30px);
+  font-weight: 400;
+}
+
 .macbook__frame {
   position: absolute;
   z-index: 2;
@@ -1413,6 +1438,17 @@ html[data-menu-open] .hero-mark {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.project-thumb__placeholder {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  background: radial-gradient(ellipse at 50% 42%, #17201a 0, #090b09 68%);
+  color: #a0a698;
+  font-size: 8px;
+  letter-spacing: 0.14em;
 }
 
 .project-thumb__meta {

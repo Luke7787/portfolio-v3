@@ -22,20 +22,6 @@ const projects = [
     image: '/projects/inventory-platform.webp',
   },
   {
-    category: 'Game / Interface',
-    title: 'Blackjack',
-    description:
-      'A browser blackjack table with split, double down, and proper payouts, ready to play on any screen.',
-    image: '/projects/blackjack.webp',
-  },
-  {
-    category: 'Web / Business',
-    title: 'Tutoring Site',
-    description:
-      'A clear site for a tutoring practice, covering services, pricing, policies, and how to get in touch.',
-    image: '/projects/tutoring-site.webp',
-  },
-  {
     category: 'Product / Messaging',
     title: 'Real-Time Chat',
     description:
@@ -56,6 +42,18 @@ const projects = [
       'A wedding site where guests follow the story, send an RSVP, and receive a note when it is saved.',
     image: '/projects/wedding-site.webp',
     position: 'center top',
+  },
+  {
+    category: 'Game / Interface',
+    title: 'Blackjack',
+    description:
+      'A browser blackjack table with split, double down, and proper payouts, ready to play on any screen.',
+    image: '/projects/blackjack.webp',
+  },
+  {
+    category: 'In Development',
+    title: 'Coming Soon',
+    description: 'A new project is in progress. Check back soon.',
   },
 ] as const
 
@@ -325,20 +323,36 @@ function ProjectsSection() {
             <div className="macbook__shadow" aria-hidden="true" />
             <div className="macbook__screen">
               <AnimatePresence initial={false} custom={direction}>
-                <motion.img
-                  key={project.image}
-                  className="macbook__photo"
-                  src={project.image}
-                  alt=""
-                  custom={direction}
-                  variants={photoVariants}
-                  initial="enter"
-                  animate="center"
-                  exit="exit"
-                  transition={{ duration: motionDuration, ease: slideEase }}
-                  draggable={false}
-                  style={{ objectPosition: 'position' in project ? project.position : 'center' }}
-                />
+                {'image' in project ? (
+                  <motion.img
+                    key={project.title}
+                    className="macbook__photo"
+                    src={project.image}
+                    alt=""
+                    custom={direction}
+                    variants={photoVariants}
+                    initial="enter"
+                    animate="center"
+                    exit="exit"
+                    transition={{ duration: motionDuration, ease: slideEase }}
+                    draggable={false}
+                    style={{ objectPosition: 'position' in project ? project.position : 'center' }}
+                  />
+                ) : (
+                  <motion.div
+                    key={project.title}
+                    className="macbook__placeholder"
+                    custom={direction}
+                    variants={photoVariants}
+                    initial="enter"
+                    animate="center"
+                    exit="exit"
+                    transition={{ duration: motionDuration, ease: slideEase }}
+                  >
+                    <span>IN DEVELOPMENT</span>
+                    <strong>A new project is taking shape.</strong>
+                  </motion.div>
+                )}
               </AnimatePresence>
             </div>
             <MacBookFrame />
@@ -384,12 +398,16 @@ function ProjectsSection() {
                 onClick={() => choose(itemIndex)}
               >
                 <span className="project-thumb__media">
-                  <img
-                    src={item.image}
-                    alt=""
-                    draggable={false}
-                    style={{ objectPosition: 'position' in item ? item.position : 'center' }}
-                  />
+                  {'image' in item ? (
+                    <img
+                      src={item.image}
+                      alt=""
+                      draggable={false}
+                      style={{ objectPosition: 'position' in item ? item.position : 'center' }}
+                    />
+                  ) : (
+                    <span className="project-thumb__placeholder">IN PROGRESS</span>
+                  )}
                 </span>
                 <span className="project-thumb__meta">
                   <span className="project-thumb__index">{pad(itemIndex + 1)}</span>
