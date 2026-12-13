@@ -6,6 +6,8 @@ gsap.registerPlugin(ScrollTrigger)
 
 const profileUrl = 'https://github.com/Luke7787'
 const contributionsUrl = 'https://github-contributions-api.jogruber.de/v4/Luke7787?y=last'
+const githubProfileApiUrl = 'https://api.github.com/users/Luke7787'
+const latestReposApiUrl = 'https://api.github.com/users/Luke7787/repos?sort=pushed&per_page=1'
 const dayFormatter = new Intl.DateTimeFormat('en-US', {
   month: 'long',
   day: 'numeric',
@@ -16,6 +18,7 @@ const monthFormatter = new Intl.DateTimeFormat('en-US', {
   month: 'short',
   timeZone: 'UTC',
 })
+const relativeTimeFormatter = new Intl.RelativeTimeFormat('en', { numeric: 'auto' })
 
 type Contribution = {
   date: string
@@ -28,9 +31,19 @@ type ActivityData = {
   contributions: Contribution[]
 }
 
+type GitHubMetrics = {
+  publicRepos: number
+  lastPushAt: string | null
+}
+
 type ActivityState =
   | { status: 'loading' }
   | { status: 'loaded'; data: ActivityData }
+  | { status: 'error' }
+
+type GitHubMetricsState =
+  | { status: 'loading' }
+  | { status: 'loaded'; data: GitHubMetrics }
   | { status: 'error' }
 
 function clamp(value: number, min: number, max: number) {
@@ -94,6 +107,37 @@ function parseActivityData(value: unknown): ActivityData {
   return { total: value.total.lastYear, contributions }
 }
 
+function parseGitHubMetrics(profile: unknown, repositories: unknown): GitHubMetrics {
+  if (
+    !isRecord(profile) ||
+    typeof profile.public_repos !== 'number' ||
+    !Number.isInteger(profile.public_repos) ||
+    profile.public_repos < 0 ||
+    !Array.isArray(repositories)
+  ) {
+    throw new Error('GitHub returned an unexpected public repository response.')
+  }
+
+  const latestRepository = repositories[0]
+  if (latestRepository === undefined) {
+    return { publicRepos: profile.public_repos, lastPushAt: null }
+  }
+
+  if (
+    !isRecord(latestRepository) ||
+    (latestRepository.pushed_at !== null && typeof latestRepository.pushed_at !== 'string')
+  ) {
+    throw new Error('GitHub returned an invalid repository push date.')
+  }
+
+  const lastPushAt = latestRepository.pushed_at
+  if (typeof lastPushAt === 'string' && Number.isNaN(Date.parse(lastPushAt))) {
+    throw new Error('GitHub returned an invalid repository push date.')
+  }
+
+  return { publicRepos: profile.public_repos, lastPushAt }
+}
+
 function buildWeeks(contributions: Contribution[]) {
   const firstDate = new Date(`${contributions[0].date}T00:00:00Z`)
   const cells: Array<Contribution | null> = [
@@ -108,6 +152,45 @@ function buildWeeks(contributions: Contribution[]) {
     weeks.push(cells.slice(index, index + 7))
   }
   return weeks
+}
+
+function currentStreak(contributions: Contribution[]) {
+  const counts = new Map(contributions.map(({ date, count }) => [date, count]))
+  const currentDate = new Date(`${new Date().toISOString().slice(0, 10)}T00:00:00Z`)
+  let dateKey = currentDate.toISOString().slice(0, 10)
+
+  if ((counts.get(dateKey) ?? 0) === 0) {
+    currentDate.setUTCDate(currentDate.getUTCDate() - 1)
+    dateKey = currentDate.toISOString().slice(0, 10)
+  }
+
+  let streak = 0
+  while ((counts.get(dateKey) ?? 0) > 0) {
+    streak += 1
+    currentDate.setUTCDate(currentDate.getUTCDate() - 1)
+    dateKey = currentDate.toISOString().slice(0, 10)
+  }
+  return streak
+}
+
+function formatRelativeTime(timestamp: string | null) {
+  if (!timestamp) return 'No public pushes yet'
+
+  const elapsedSeconds = Math.max(0, (Date.now() - Date.parse(timestamp)) / 1000)
+  const units: Array<[Intl.RelativeTimeFormatUnit, number]> = [
+    ['year', 60 * 60 * 24 * 365],
+    ['month', 60 * 60 * 24 * 30],
+    ['day', 60 * 60 * 24],
+    ['hour', 60 * 60],
+    ['minute', 60],
+    ['second', 1],
+  ]
+  const [unit, secondsPerUnit] = units.find(([, seconds]) => elapsedSeconds >= seconds) ?? [
+    'second',
+    1,
+  ]
+  const value = Math.floor(elapsedSeconds / secondsPerUnit)
+  return relativeTimeFormatter.format(-value, unit)
 }
 
 function contributionTitle(contribution: Contribution) {
@@ -228,6 +311,7 @@ function ContributionCalendar({ data }: { data: ActivityData }) {
 function GithubActivity() {
   const sectionRef = useRef<HTMLElement>(null)
   const [activity, setActivity] = useState<ActivityState>({ status: 'loading' })
+  const [githubMetrics, setGitHubMetrics] = useState<GitHubMetricsState>({ status: 'loading' })
 
   useEffect(() => {
     const section = sectionRef.current
@@ -325,6 +409,45 @@ function GithubActivity() {
     return () => controller.abort()
   }, [])
 
+  useEffect(() => {
+    const controller = new AbortController()
+
+    async function loadGitHubMetrics() {
+      try {
+        const options = {
+          signal: controller.signal,
+          headers: { Accept: 'application/vnd.github+json' },
+        }
+        const [profileResponse, repositoriesResponse] = await Promise.all([
+          fetch(githubProfileApiUrl, options),
+          fetch(latestReposApiUrl, options),
+        ])
+        if (!profileResponse.ok || !repositoriesResponse.ok) {
+          throw new Error(
+            `GitHub metrics request failed with statuses ${profileResponse.status} and ${repositoriesResponse.status}.`,
+          )
+        }
+
+        const [profile, repositories] = await Promise.all([
+          profileResponse.json(),
+          repositoriesResponse.json(),
+        ])
+        const data = parseGitHubMetrics(profile, repositories)
+        if (!controller.signal.aborted) setGitHubMetrics({ status: 'loaded', data })
+      } catch (error) {
+        if (controller.signal.aborted) return
+        console.error('Unable to load public GitHub metrics.', error)
+        setGitHubMetrics({ status: 'error' })
+      }
+    }
+
+    void loadGitHubMetrics()
+    return () => controller.abort()
+  }, [])
+
+  const streak =
+    activity.status === 'loaded' ? currentStreak(activity.data.contributions) : 0
+
   return (
     <section
       ref={sectionRef}
@@ -369,7 +492,46 @@ function GithubActivity() {
               </svg>
             </a>
           </div>
-          {activity.status === 'loaded' && <ContributionCalendar data={activity.data} />}
+          {activity.status === 'loaded' && (
+            <>
+              <ContributionCalendar data={activity.data} />
+              <dl className="github-activity__metrics" aria-busy={githubMetrics.status === 'loading'}>
+                <div className="github-activity__metric">
+                  <dt className="github-activity__metric-label">Current streak</dt>
+                  <dd className="github-activity__metric-value">
+                    <strong>{streak}</strong>
+                    <span>
+                      {streak === 1 ? 'consecutive day' : 'consecutive days'}
+                    </span>
+                  </dd>
+                </div>
+                <div className="github-activity__metric">
+                  <dt className="github-activity__metric-label">Public repos</dt>
+                  <dd className="github-activity__metric-value">
+                    <strong>
+                      {githubMetrics.status === 'loaded'
+                        ? githubMetrics.data.publicRepos
+                        : githubMetrics.status === 'loading'
+                          ? '…'
+                          : 'Unavailable'}
+                    </strong>
+                  </dd>
+                </div>
+                <div className="github-activity__metric">
+                  <dt className="github-activity__metric-label">Last push</dt>
+                  <dd className="github-activity__metric-value">
+                    <strong>
+                      {githubMetrics.status === 'loaded'
+                        ? formatRelativeTime(githubMetrics.data.lastPushAt)
+                        : githubMetrics.status === 'loading'
+                          ? 'Loading'
+                          : 'Unavailable'}
+                    </strong>
+                  </dd>
+                </div>
+              </dl>
+            </>
+          )}
         </div>
       </div>
     </section>
