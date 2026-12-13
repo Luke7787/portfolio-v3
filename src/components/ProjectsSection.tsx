@@ -10,7 +10,7 @@ const projects = [
     category: 'Product / Scheduling',
     title: 'Showroom Booking',
     description:
-      'Book a private showroom visit, choose open times, and manage every appointment from one admin view.',
+      'Book a private showroom visit, choose open times, and manage every appointment from the admin dashboard.',
     image: '/projects/showroom-booking.webp',
     position: 'center top',
     liveUrl: 'https://showroom-appointment-scheduler.onrender.com/',
@@ -20,7 +20,7 @@ const projects = [
     category: 'Product / Inventory',
     title: 'Inventory Platform',
     description:
-      'View, add, and update stock through a responsive app built with React, Node.js, and MongoDB.',
+      'View, add, and edit inventory items through a responsive app built with React, Node.js, and MongoDB.',
     image: '/projects/inventory-platform.webp',
     liveUrl: 'https://delightful-wave-0026bfa0f.7.azurestaticapps.net',
     githubUrl: 'https://github.com/Luke7787/ImmaculateInventors',
@@ -29,7 +29,7 @@ const projects = [
     category: 'Product / Messaging',
     title: 'Real-Time Chat',
     description:
-      'Live messaging with accounts, online status, image sharing, and a history that stays between sessions.',
+      'Live messaging with accounts, online status, image sharing, and conversation history that persists across sessions.',
     image: '/projects/real-time-chat.webp',
     liveUrl: 'https://chat-app-7v3r.onrender.com/login',
     githubUrl: 'https://github.com/Luke7787/chat-app',
@@ -38,7 +38,7 @@ const projects = [
     category: 'Systems / Network',
     title: 'Server & Client',
     description:
-      'A concurrent web server in C that speaks a subset of HTTP and handles many clients at once.',
+      'A concurrent web server in C that implements a subset of HTTP and handles multiple clients at once.',
     image: '/projects/server-client.webp',
     githubUrl: 'https://github.com/Luke7787/Server-and-Client',
   },
@@ -46,7 +46,7 @@ const projects = [
     category: 'Web / Event',
     title: 'Wedding Site',
     description:
-      'A wedding site where guests follow the story, send an RSVP, and receive a note when it is saved.',
+      'A wedding site where guests can follow the story and RSVP with their email, with responses saved to the database.',
     image: '/projects/wedding-site.webp',
     position: 'center top',
     liveUrl: 'https://luke-and-gizelle-wedding.onrender.com/',
@@ -56,7 +56,7 @@ const projects = [
     category: 'Game / Interface',
     title: 'Blackjack',
     description:
-      'A browser blackjack table with split, double down, and proper payouts, ready to play on any screen.',
+      'A JavaScript blackjack game with traditional rules, split and double-down options, accurate payouts, and a responsive interface.',
     image: '/projects/blackjack.webp',
     liveUrl: 'https://luke7787.github.io/Blackjack/',
     githubUrl: 'https://github.com/Luke7787/Blackjack',
