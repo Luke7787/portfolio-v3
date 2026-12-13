@@ -3,6 +3,7 @@ import { frameUrls } from './animation/frameAssets.ts'
 import { startSmoothScroll } from './animation/smoothScroll.ts'
 import AboutSection from './components/AboutSection.tsx'
 import ContactSection from './components/ContactSection.tsx'
+import GithubActivity from './components/GithubActivity.tsx'
 import HeaderDissolve from './components/HeaderDissolve.tsx'
 import HeroChrome from './components/HeroChrome.tsx'
 import { OpeningReveal } from './components/OpeningReveal.tsx'
@@ -21,6 +22,7 @@ function App() {
       <ScrollFrameSequence />
       <AboutSection />
       <ProjectsSection />
+      <GithubActivity />
       <SkillsSection />
       <ContactSection />
       <HeroChrome />

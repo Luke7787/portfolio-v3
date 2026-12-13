@@ -1,0 +1,379 @@
+import { useEffect, useRef, useState } from 'react'
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+
+gsap.registerPlugin(ScrollTrigger)
+
+const profileUrl = 'https://github.com/Luke7787'
+const contributionsUrl = 'https://github-contributions-api.jogruber.de/v4/Luke7787?y=last'
+const dayFormatter = new Intl.DateTimeFormat('en-US', {
+  month: 'long',
+  day: 'numeric',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
+const monthFormatter = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  timeZone: 'UTC',
+})
+
+type Contribution = {
+  date: string
+  count: number
+  level: number
+}
+
+type ActivityData = {
+  total: number
+  contributions: Contribution[]
+}
+
+type ActivityState =
+  | { status: 'loading' }
+  | { status: 'loaded'; data: ActivityData }
+  | { status: 'error' }
+
+function clamp(value: number, min: number, max: number) {
+  return Math.max(min, Math.min(max, value))
+}
+
+function smooth(value: number) {
+  return value * value * (3 - 2 * value)
+}
+
+function sectionPresence(rect: DOMRect, view: number) {
+  const entered = 1 - clamp(rect.top / (view * 0.72), 0, 1)
+  const remaining = clamp(rect.bottom / (view * 0.62), 0, 1)
+  return Math.min(entered, remaining)
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
+}
+
+function parseActivityData(value: unknown): ActivityData {
+  if (
+    !isRecord(value) ||
+    !isRecord(value.total) ||
+    typeof value.total.lastYear !== 'number' ||
+    !Number.isInteger(value.total.lastYear) ||
+    value.total.lastYear < 0 ||
+    !Array.isArray(value.contributions)
+  ) {
+    throw new Error('GitHub returned an unexpected contribution response.')
+  }
+
+  const contributions = value.contributions.map((item): Contribution => {
+    if (
+      !isRecord(item) ||
+      typeof item.date !== 'string' ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(item.date) ||
+      typeof item.count !== 'number' ||
+      !Number.isInteger(item.count) ||
+      item.count < 0 ||
+      typeof item.level !== 'number' ||
+      !Number.isInteger(item.level) ||
+      item.level < 0 ||
+      item.level > 4
+    ) {
+      throw new Error('GitHub returned an invalid contribution entry.')
+    }
+
+    const date = new Date(`${item.date}T00:00:00Z`)
+    if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== item.date) {
+      throw new Error('GitHub returned an invalid contribution date.')
+    }
+
+    return { date: item.date, count: item.count, level: item.level }
+  })
+
+  if (contributions.length === 0) {
+    throw new Error('GitHub returned no contribution entries.')
+  }
+
+  return { total: value.total.lastYear, contributions }
+}
+
+function buildWeeks(contributions: Contribution[]) {
+  const firstDate = new Date(`${contributions[0].date}T00:00:00Z`)
+  const cells: Array<Contribution | null> = [
+    ...Array.from({ length: firstDate.getUTCDay() }, () => null),
+    ...contributions,
+  ]
+
+  while (cells.length % 7 !== 0) cells.push(null)
+
+  const weeks: Array<Array<Contribution | null>> = []
+  for (let index = 0; index < cells.length; index += 7) {
+    weeks.push(cells.slice(index, index + 7))
+  }
+  return weeks
+}
+
+function contributionTitle(contribution: Contribution) {
+  const date = new Date(`${contribution.date}T00:00:00Z`)
+  const label = contribution.count === 1 ? 'contribution' : 'contributions'
+  return `${dayFormatter.format(date)}: ${contribution.count} ${label}`
+}
+
+function ContributionCalendar({ data }: { data: ActivityData }) {
+  const [tooltip, setTooltip] = useState<{
+    label: string
+    left: number
+    top: number
+    below: boolean
+  } | null>(null)
+  const weeks = buildWeeks(data.contributions)
+  const weekColumns = `repeat(${weeks.length}, var(--github-cell-size))`
+  const months = weeks.flatMap((week, weekIndex) => {
+    const dates = week.filter((contribution): contribution is Contribution => contribution !== null)
+    if (dates.length === 0) return []
+
+    const firstOfMonth = dates.find(
+      (contribution) => new Date(`${contribution.date}T00:00:00Z`).getUTCDate() === 1,
+    )
+    const labelDate = weekIndex === 0 ? dates[0] : firstOfMonth
+    if (!labelDate) return []
+
+    return [{
+      label: monthFormatter.format(new Date(`${labelDate.date}T00:00:00Z`)),
+      weekIndex,
+    }]
+  })
+  return (
+    <div
+      className="github-activity__calendar-scroll"
+      role="region"
+      aria-label="GitHub contribution calendar"
+      tabIndex={0}
+    >
+      <div
+        className="github-activity__calendar"
+        role="img"
+        aria-label={`${data.total.toLocaleString()} GitHub contributions in the last year`}
+      >
+        <div
+          className="github-activity__months"
+          aria-hidden="true"
+          style={{ gridTemplateColumns: weekColumns }}
+        >
+          {months.map(({ label, weekIndex }) => (
+            <span
+              key={`${label}-${weekIndex}`}
+              style={{ gridColumn: `${weekIndex + 1}`, gridRow: 1 }}
+            >
+              {label}
+            </span>
+          ))}
+        </div>
+        <div className="github-activity__weekdays" aria-hidden="true">
+          <span />
+          <span>Mon</span>
+          <span />
+          <span>Wed</span>
+          <span />
+          <span>Fri</span>
+          <span />
+        </div>
+        <div
+          className="github-activity__weeks"
+          aria-hidden="true"
+          style={{ gridTemplateColumns: weekColumns }}
+        >
+          {weeks.map((week, weekIndex) => (
+            <div className="github-activity__week" key={weekIndex}>
+              {week.map((contribution, dayIndex) => (
+                <span
+                  className="github-activity__day"
+                  data-level={contribution?.level ?? 0}
+                  key={contribution?.date ?? `empty-${weekIndex}-${dayIndex}`}
+                  onPointerEnter={(event) => {
+                    if (!contribution) return
+                    const rect = event.currentTarget.getBoundingClientRect()
+                    const halfWidth = Math.min(130, window.innerWidth / 2 - 12)
+                    const center = rect.left + rect.width / 2
+                    const left = Math.min(
+                      Math.max(center, halfWidth + 12),
+                      window.innerWidth - halfWidth - 12,
+                    )
+                    const below = rect.top < 56
+                    setTooltip({
+                      label: contributionTitle(contribution),
+                      left,
+                      top: below ? rect.bottom + 8 : rect.top - 8,
+                      below,
+                    })
+                  }}
+                  onPointerLeave={() => setTooltip(null)}
+                />
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+      {tooltip && (
+        <span
+          className={`github-activity__tooltip${tooltip.below ? ' github-activity__tooltip--below' : ''}`}
+          role="tooltip"
+          aria-hidden="true"
+          style={{ left: tooltip.left, top: tooltip.top }}
+        >
+          {tooltip.label}
+        </span>
+      )}
+    </div>
+  )
+}
+
+function GithubActivity() {
+  const sectionRef = useRef<HTMLElement>(null)
+  const [activity, setActivity] = useState<ActivityState>({ status: 'loading' })
+
+  useEffect(() => {
+    const section = sectionRef.current
+    if (!section) return
+
+    const pieces: { node: HTMLElement; offset: number; rise: number }[] = []
+    const revealPieces: Array<[string, number, number]> = [
+      ['.github-activity__eyebrow', 0, 14],
+      ['.github-activity__title', 0.08, 18],
+      ['.github-activity__card', 0.2, 22],
+    ]
+    revealPieces.forEach(([selector, offset, rise]) => {
+      const node = section.querySelector<HTMLElement>(selector)
+      if (node) pieces.push({ node, offset, rise })
+    })
+
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let frameRequest = 0
+
+    const apply = () => {
+      frameRequest = 0
+      if (motionQuery.matches) {
+        pieces.forEach((piece) => {
+          piece.node.style.opacity = ''
+          piece.node.style.transform = ''
+        })
+        return
+      }
+
+      const presence = sectionPresence(section.getBoundingClientRect(), window.innerHeight)
+      pieces.forEach((piece) => {
+        const amount = smooth(clamp((presence - piece.offset) / (1 - piece.offset), 0, 1))
+        if (amount > 0.999) {
+          piece.node.style.opacity = ''
+          piece.node.style.transform = ''
+          return
+        }
+
+        const rise = (piece.rise * (1 - amount)).toFixed(2)
+        piece.node.style.opacity = amount.toFixed(3)
+        piece.node.style.transform = `translate3d(0, ${rise}px, 0)`
+      })
+    }
+
+    const onScroll = () => {
+      if (frameRequest !== 0) return
+      frameRequest = window.requestAnimationFrame(apply)
+    }
+
+    const trigger = ScrollTrigger.create({
+      trigger: section,
+      start: 'top bottom',
+      end: 'bottom top',
+      onUpdate: onScroll,
+    })
+
+    apply()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    motionQuery.addEventListener('change', onScroll)
+
+    return () => {
+      trigger.kill()
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+      motionQuery.removeEventListener('change', onScroll)
+      if (frameRequest !== 0) window.cancelAnimationFrame(frameRequest)
+      pieces.forEach((piece) => {
+        piece.node.style.opacity = ''
+        piece.node.style.transform = ''
+      })
+    }
+  }, [])
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    async function loadActivity() {
+      try {
+        const response = await fetch(contributionsUrl, { signal: controller.signal })
+        if (!response.ok) {
+          throw new Error(`GitHub contribution request failed with status ${response.status}.`)
+        }
+
+        const data = parseActivityData(await response.json())
+        if (!controller.signal.aborted) setActivity({ status: 'loaded', data })
+      } catch (error) {
+        if (controller.signal.aborted) return
+        console.error('Unable to load GitHub contributions.', error)
+        setActivity({ status: 'error' })
+      }
+    }
+
+    void loadActivity()
+    return () => controller.abort()
+  }, [])
+
+  return (
+    <section
+      ref={sectionRef}
+      id="activity"
+      className="github-activity"
+      aria-labelledby="github-activity-title"
+    >
+      <div className="github-activity__inner">
+        <div className="github-activity__header">
+          <div>
+            <p className="github-activity__eyebrow">Last 12 months</p>
+            <h2 id="github-activity-title" className="github-activity__title">
+              Building, day by day.
+            </h2>
+          </div>
+        </div>
+        <div className="github-activity__card">
+          <div className="github-activity__card-head">
+            {activity.status === 'loaded' ? (
+              <p className="github-activity__summary">
+                <strong>{activity.data.total.toLocaleString()}</strong>
+                <span>contributions in the last year</span>
+              </p>
+            ) : activity.status === 'loading' ? (
+              <p className="github-activity__message" role="status">
+                Loading contribution history…
+              </p>
+            ) : (
+              <p className="github-activity__message" role="alert">
+                Contribution data is unavailable right now.
+              </p>
+            )}
+            <a
+              className="github-activity__link"
+              href={profileUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              View GitHub
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M4 12 12 4M5 4h7v7" />
+              </svg>
+            </a>
+          </div>
+          {activity.status === 'loaded' && <ContributionCalendar data={activity.data} />}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export default GithubActivity

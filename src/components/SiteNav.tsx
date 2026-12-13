@@ -6,13 +6,14 @@ const sections = [
   { id: 'home', label: 'Home' },
   { id: 'about', label: 'About' },
   { id: 'projects', label: 'Projects' },
+  { id: 'activity', label: 'Activity' },
   { id: 'skills', label: 'Skills' },
   { id: 'contact', label: 'Contact' },
 ] as const
 
 type SectionId = (typeof sections)[number]['id']
 
-const narrowQuery = '(max-width: 980px)'
+const narrowQuery = '(max-width: 1140px)'
 const homeEvent = 'portfolio-home'
 
 function useNarrowViewport() {
