@@ -12,7 +12,7 @@ const sections = [
 
 type SectionId = (typeof sections)[number]['id']
 
-const narrowQuery = '(max-width: 760px)'
+const narrowQuery = '(max-width: 980px)'
 const homeEvent = 'portfolio-home'
 
 function useNarrowViewport() {
