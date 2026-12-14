@@ -162,8 +162,6 @@ function buildWeeks(contributions: Contribution[]) {
     ...contributions,
   ]
 
-  while (cells.length % 7 !== 0) cells.push(null)
-
   const weeks: Array<Array<Contribution | null>> = []
   for (let index = 0; index < cells.length; index += 7) {
     weeks.push(cells.slice(index, index + 7))
