@@ -6,6 +6,8 @@ gsap.registerPlugin(ScrollTrigger)
 
 const profileUrl = 'https://github.com/Luke7787'
 const contributionsUrl = 'https://github-contributions-api.jogruber.de/v4/Luke7787?y=last'
+const currentYearContributionsUrl =
+  `https://github-contributions-api.jogruber.de/v4/Luke7787?y=${new Date().getFullYear()}`
 const githubProfileApiUrl = 'https://api.github.com/users/Luke7787'
 const latestReposApiUrl = 'https://api.github.com/users/Luke7787/repos?sort=pushed&per_page=1'
 const dayFormatter = new Intl.DateTimeFormat('en-US', {
@@ -64,19 +66,12 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
 
-function parseActivityData(value: unknown): ActivityData {
-  if (
-    !isRecord(value) ||
-    !isRecord(value.total) ||
-    typeof value.total.lastYear !== 'number' ||
-    !Number.isInteger(value.total.lastYear) ||
-    value.total.lastYear < 0 ||
-    !Array.isArray(value.contributions)
-  ) {
+function parseContributions(value: unknown): Contribution[] {
+  if (!Array.isArray(value)) {
     throw new Error('GitHub returned an unexpected contribution response.')
   }
 
-  const contributions = value.contributions.map((item): Contribution => {
+  const contributions = value.map((item): Contribution => {
     if (
       !isRecord(item) ||
       typeof item.date !== 'string' ||
@@ -104,7 +99,29 @@ function parseActivityData(value: unknown): ActivityData {
     throw new Error('GitHub returned no contribution entries.')
   }
 
+  return contributions
+}
+
+function parseActivityData(value: unknown): ActivityData {
+  if (
+    !isRecord(value) ||
+    !isRecord(value.total) ||
+    typeof value.total.lastYear !== 'number' ||
+    !Number.isInteger(value.total.lastYear) ||
+    value.total.lastYear < 0
+  ) {
+    throw new Error('GitHub returned an unexpected contribution response.')
+  }
+
+  const contributions = parseContributions(value.contributions)
   return { total: value.total.lastYear, contributions }
+}
+
+function parseCurrentYearContributions(value: unknown): Contribution[] {
+  if (!isRecord(value)) {
+    throw new Error('GitHub returned an unexpected contribution response.')
+  }
+  return parseContributions(value.contributions)
 }
 
 function parseGitHubMetrics(profile: unknown, repositories: unknown): GitHubMetrics {
@@ -154,21 +171,29 @@ function buildWeeks(contributions: Contribution[]) {
   return weeks
 }
 
+function localDateKey(date: Date) {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
+
 function currentStreak(contributions: Contribution[]) {
   const counts = new Map(contributions.map(({ date, count }) => [date, count]))
-  const currentDate = new Date(`${new Date().toISOString().slice(0, 10)}T00:00:00Z`)
-  let dateKey = currentDate.toISOString().slice(0, 10)
+  const currentDate = new Date()
+  currentDate.setHours(0, 0, 0, 0)
+  let dateKey = localDateKey(currentDate)
 
   if ((counts.get(dateKey) ?? 0) === 0) {
-    currentDate.setUTCDate(currentDate.getUTCDate() - 1)
-    dateKey = currentDate.toISOString().slice(0, 10)
+    currentDate.setDate(currentDate.getDate() - 1)
+    dateKey = localDateKey(currentDate)
   }
 
   let streak = 0
   while ((counts.get(dateKey) ?? 0) > 0) {
     streak += 1
-    currentDate.setUTCDate(currentDate.getUTCDate() - 1)
-    dateKey = currentDate.toISOString().slice(0, 10)
+    currentDate.setDate(currentDate.getDate() - 1)
+    dateKey = localDateKey(currentDate)
   }
   return streak
 }
@@ -391,13 +416,30 @@ function GithubActivity() {
 
     async function loadActivity() {
       try {
-        const response = await fetch(contributionsUrl, { signal: controller.signal })
-        if (!response.ok) {
-          throw new Error(`GitHub contribution request failed with status ${response.status}.`)
+        const [response, currentYearResponse] = await Promise.all([
+          fetch(contributionsUrl, { signal: controller.signal }),
+          fetch(currentYearContributionsUrl, { signal: controller.signal }),
+        ])
+        if (!response.ok || !currentYearResponse.ok) {
+          const status = !response.ok ? response.status : currentYearResponse.status
+          throw new Error(`GitHub contribution request failed with status ${status}.`)
         }
 
-        const data = parseActivityData(await response.json())
-        if (!controller.signal.aborted) setActivity({ status: 'loaded', data })
+        const [data, currentYearData] = await Promise.all([
+          response.json(),
+          currentYearResponse.json(),
+        ])
+        const activity = parseActivityData(data)
+        const currentYear = parseCurrentYearContributions(currentYearData)
+        const currentYearByDate = new Map(
+          currentYear.map((contribution) => [contribution.date, contribution]),
+        )
+        const contributions = activity.contributions.map(
+          (contribution) => currentYearByDate.get(contribution.date) ?? contribution,
+        )
+        if (!controller.signal.aborted) {
+          setActivity({ status: 'loaded', data: { ...activity, contributions } })
+        }
       } catch (error) {
         if (controller.signal.aborted) return
         console.error('Unable to load GitHub contributions.', error)
