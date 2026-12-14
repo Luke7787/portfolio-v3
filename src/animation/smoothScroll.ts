@@ -4,7 +4,7 @@ import Lenis from 'lenis'
 
 gsap.registerPlugin(ScrollTrigger)
 
-export const pinScreens = 2.5
+export const pinScreens = 1.25
 export const maxScrubFramesPerSecond = 72
 const scrollLerp = 0.1
 

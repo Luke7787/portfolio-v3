@@ -13,7 +13,6 @@ gsap.registerPlugin(ScrollTrigger)
 const sourceWidth = 3840
 const sourceHeight = 2160
 const maxDevicePixelRatio = 2
-const memoryBudgetBytes = 240 * 1024 * 1024
 const maxConcurrentLoads = 3
 const sharpBehind = 4
 const sharpAhead = 8
@@ -100,23 +99,13 @@ function ScrollFrameSequence() {
       const pixelRatio = Math.min(window.devicePixelRatio || 1, maxDevicePixelRatio)
       const pixelWidth = Math.max(1, Math.round(viewWidth * pixelRatio))
       const pixelHeight = Math.max(1, Math.round(viewHeight * pixelRatio))
-      const coverWidth = Math.max(
-        pixelWidth,
-        Math.ceil((pixelHeight * sourceWidth) / sourceHeight),
-      )
-      const budgetPixels = Math.floor(memoryBudgetBytes / (4 * frameUrls.length))
-      const budgetWidth = Math.max(
-        640,
-        Math.floor(Math.sqrt((budgetPixels * sourceWidth) / sourceHeight)),
-      )
-      const sharp = sizedFrame(coverWidth)
-      const preview = sizedFrame(Math.min(coverWidth, budgetWidth))
+      const fullResolution = sizedFrame(sourceWidth)
 
       return {
-        previewWidth: preview.frameWidth,
-        previewHeight: preview.frameHeight,
-        sharpWidth: sharp.frameWidth,
-        sharpHeight: sharp.frameHeight,
+        previewWidth: fullResolution.frameWidth,
+        previewHeight: fullResolution.frameHeight,
+        sharpWidth: fullResolution.frameWidth,
+        sharpHeight: fullResolution.frameHeight,
         canvasWidth: pixelWidth,
         canvasHeight: pixelHeight,
       }
