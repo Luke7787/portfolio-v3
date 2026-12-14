@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
@@ -47,6 +48,81 @@ type GitHubMetricsState =
   | { status: 'loading' }
   | { status: 'loaded'; data: GitHubMetrics }
   | { status: 'error' }
+
+function AnimatedNumber({
+  value,
+  suffix = '',
+  label,
+}: {
+  value: number
+  suffix?: string
+  label?: string
+}) {
+  const elementRef = useRef<HTMLElement>(null)
+  const formattedValue = value.toLocaleString()
+  const accessibleLabel = label ?? `${formattedValue}${suffix}`
+
+  useEffect(() => {
+    const element = elementRef.current
+    if (!element) return
+
+    let animationFrame = 0
+    let observer: IntersectionObserver | null = null
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+
+    const showValue = () => {
+      element.textContent = `${formattedValue}${suffix}`
+    }
+
+    const animate = () => {
+      if (reducedMotion.matches || value === 0) {
+        showValue()
+        return
+      }
+
+      const duration = 1100
+      const start = performance.now()
+      element.textContent = '0'
+
+      const tick = (now: number) => {
+        const progress = Math.min(1, (now - start) / duration)
+        const eased = 1 - (1 - progress) ** 3
+        element.textContent = `${Math.round(value * eased).toLocaleString()}${suffix}`
+
+        if (progress < 1) {
+          animationFrame = window.requestAnimationFrame(tick)
+        }
+      }
+
+      animationFrame = window.requestAnimationFrame(tick)
+    }
+
+    if (!('IntersectionObserver' in window)) {
+      animate()
+    } else {
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((entry) => entry.isIntersecting)) return
+          observer?.disconnect()
+          animate()
+        },
+        { threshold: 0.35 },
+      )
+      observer.observe(element)
+    }
+
+    return () => {
+      observer?.disconnect()
+      if (animationFrame !== 0) window.cancelAnimationFrame(animationFrame)
+    }
+  }, [formattedValue, suffix, value])
+
+  return (
+    <strong ref={elementRef} aria-label={accessibleLabel}>
+      0
+    </strong>
+  )
+}
 
 function clamp(value: number, min: number, max: number) {
   return Math.max(min, Math.min(max, value))
@@ -197,7 +273,11 @@ function currentStreak(contributions: Contribution[]) {
 }
 
 function formatRelativeTime(timestamp: string | null) {
-  if (!timestamp) return 'No public pushes yet'
+  return relativeTimeDetails(timestamp)?.label ?? 'No public pushes yet'
+}
+
+function relativeTimeDetails(timestamp: string | null) {
+  if (!timestamp) return null
 
   const elapsedSeconds = Math.max(0, (Date.now() - Date.parse(timestamp)) / 1000)
   const units: Array<[Intl.RelativeTimeFormatUnit, number]> = [
@@ -213,7 +293,14 @@ function formatRelativeTime(timestamp: string | null) {
     1,
   ]
   const value = Math.floor(elapsedSeconds / secondsPerUnit)
-  return relativeTimeFormatter.format(-value, unit)
+  const label = relativeTimeFormatter.format(-value, unit)
+  if (value === 0) return { value, suffix: '', label }
+
+  const numberText = value.toLocaleString()
+  const numberIndex = label.indexOf(numberText)
+  const suffix =
+    numberIndex === -1 ? '' : label.slice(numberIndex + numberText.length)
+  return { value, suffix, label }
 }
 
 function contributionTitle(contribution: Contribution) {
@@ -317,16 +404,18 @@ function ContributionCalendar({ data }: { data: ActivityData }) {
           ))}
         </div>
       </div>
-      {tooltip && (
-        <span
-          className={`github-activity__tooltip${tooltip.below ? ' github-activity__tooltip--below' : ''}`}
-          role="tooltip"
-          aria-hidden="true"
-          style={{ left: tooltip.left, top: tooltip.top }}
-        >
-          {tooltip.label}
-        </span>
-      )}
+      {tooltip &&
+        createPortal(
+          <span
+            className={`github-activity__tooltip${tooltip.below ? ' github-activity__tooltip--below' : ''}`}
+            role="tooltip"
+            aria-hidden="true"
+            style={{ left: tooltip.left, top: tooltip.top }}
+          >
+            {tooltip.label}
+          </span>,
+          document.body,
+        )}
     </div>
   )
 }
@@ -487,6 +576,10 @@ function GithubActivity() {
 
   const streak =
     activity.status === 'loaded' ? currentStreak(activity.data.contributions) : 0
+  const lastPushDetails =
+    githubMetrics.status === 'loaded'
+      ? relativeTimeDetails(githubMetrics.data.lastPushAt)
+      : null
 
   return (
     <section
@@ -508,7 +601,7 @@ function GithubActivity() {
           <div className="github-activity__card-head">
             {activity.status === 'loaded' ? (
               <p className="github-activity__summary">
-                <strong>{activity.data.total.toLocaleString()}</strong>
+                <AnimatedNumber value={activity.data.total} />
                 <span>contributions in the last year</span>
               </p>
             ) : activity.status === 'loading' ? (
@@ -539,7 +632,7 @@ function GithubActivity() {
                 <div className="github-activity__metric">
                   <dt className="github-activity__metric-label">Current streak</dt>
                   <dd className="github-activity__metric-value">
-                    <strong>{streak}</strong>
+                    <AnimatedNumber value={streak} />
                     <span>
                       {streak === 1 ? 'consecutive day' : 'consecutive days'}
                     </span>
@@ -548,25 +641,35 @@ function GithubActivity() {
                 <div className="github-activity__metric">
                   <dt className="github-activity__metric-label">Public repos</dt>
                   <dd className="github-activity__metric-value">
-                    <strong>
-                      {githubMetrics.status === 'loaded'
-                        ? githubMetrics.data.publicRepos
-                        : githubMetrics.status === 'loading'
-                          ? '…'
-                          : 'Unavailable'}
-                    </strong>
+                    {githubMetrics.status === 'loaded' ? (
+                      <AnimatedNumber value={githubMetrics.data.publicRepos} />
+                    ) : (
+                      <strong>
+                        {githubMetrics.status === 'loading' ? '…' : 'Unavailable'}
+                      </strong>
+                    )}
                   </dd>
                 </div>
                 <div className="github-activity__metric">
                   <dt className="github-activity__metric-label">Last push</dt>
                   <dd className="github-activity__metric-value">
-                    <strong>
-                      {githubMetrics.status === 'loaded'
-                        ? formatRelativeTime(githubMetrics.data.lastPushAt)
-                        : githubMetrics.status === 'loading'
-                          ? 'Loading'
-                          : 'Unavailable'}
-                    </strong>
+                    {githubMetrics.status === 'loaded' &&
+                    lastPushDetails &&
+                    lastPushDetails.value > 0 ? (
+                      <AnimatedNumber
+                        value={lastPushDetails.value}
+                        suffix={lastPushDetails.suffix}
+                        label={lastPushDetails.label}
+                      />
+                    ) : (
+                      <strong>
+                        {githubMetrics.status === 'loaded'
+                          ? formatRelativeTime(githubMetrics.data.lastPushAt)
+                          : githubMetrics.status === 'loading'
+                            ? 'Loading'
+                            : 'Unavailable'}
+                      </strong>
+                    )}
                   </dd>
                 </div>
               </dl>
