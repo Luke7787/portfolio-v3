@@ -170,18 +170,13 @@ function parseContributions(value: unknown): Contribution[] {
 }
 
 function parseActivityData(value: unknown): ActivityData {
-  if (
-    !isRecord(value) ||
-    !isRecord(value.total) ||
-    typeof value.total.lastYear !== 'number' ||
-    !Number.isInteger(value.total.lastYear) ||
-    value.total.lastYear < 0
-  ) {
+  if (!isRecord(value)) {
     throw new Error('GitHub returned an unexpected contribution response.')
   }
 
   const contributions = parseContributions(value.contributions)
-  return { total: value.total.lastYear, contributions }
+  const total = contributions.reduce((sum, contribution) => sum + contribution.count, 0)
+  return { total, contributions }
 }
 
 function parseCurrentYearContributions(value: unknown): Contribution[] {
@@ -471,13 +466,20 @@ function GithubActivity() {
   }, [])
 
   useEffect(() => {
-    const controller = new AbortController()
+    let controller: AbortController | null = null
 
     async function loadActivity() {
+      controller?.abort()
+      const requestController = new AbortController()
+      controller = requestController
+
       try {
         const [response, currentYearResponse] = await Promise.all([
-          fetch(contributionsUrl, { signal: controller.signal }),
-          fetch(currentYearContributionsUrl, { signal: controller.signal }),
+          fetch(contributionsUrl, { signal: requestController.signal, cache: 'no-store' }),
+          fetch(currentYearContributionsUrl, {
+            signal: requestController.signal,
+            cache: 'no-store',
+          }),
         ])
         if (!response.ok || !currentYearResponse.ok) {
           const status = !response.ok ? response.status : currentYearResponse.status
@@ -493,21 +495,38 @@ function GithubActivity() {
         const currentYearByDate = new Map(
           currentYear.map((contribution) => [contribution.date, contribution]),
         )
-        const contributions = activity.contributions.map(
-          (contribution) => currentYearByDate.get(contribution.date) ?? contribution,
-        )
-        if (!controller.signal.aborted) {
-          setActivity({ status: 'loaded', data: { ...activity, contributions } })
+        const contributions = activity.contributions.map((contribution) => {
+          const currentYearContribution = currentYearByDate.get(contribution.date)
+          return currentYearContribution
+            ? { ...contribution, count: currentYearContribution.count }
+            : contribution
+        })
+        const total = contributions.reduce((sum, contribution) => sum + contribution.count, 0)
+        if (!requestController.signal.aborted) {
+          setActivity({ status: 'loaded', data: { total, contributions } })
         }
       } catch (error) {
-        if (controller.signal.aborted) return
+        if (requestController.signal.aborted) return
         console.error('Unable to load GitHub contributions.', error)
-        setActivity({ status: 'error' })
+        setActivity((current) =>
+          current.status === 'loaded' ? current : { status: 'error' },
+        )
       }
     }
 
     void loadActivity()
-    return () => controller.abort()
+
+    const refreshActivity = () => {
+      if (document.visibilityState === 'visible') void loadActivity()
+    }
+    const refreshInterval = window.setInterval(refreshActivity, 5 * 60 * 1000)
+    document.addEventListener('visibilitychange', refreshActivity)
+
+    return () => {
+      window.clearInterval(refreshInterval)
+      document.removeEventListener('visibilitychange', refreshActivity)
+      controller?.abort()
+    }
   }, [])
 
   useEffect(() => {
