@@ -49,18 +49,9 @@ type GitHubMetricsState =
   | { status: 'loaded'; data: GitHubMetrics }
   | { status: 'error' }
 
-function AnimatedNumber({
-  value,
-  suffix = '',
-  label,
-}: {
-  value: number
-  suffix?: string
-  label?: string
-}) {
+function AnimatedNumber({ value }: { value: number }) {
   const elementRef = useRef<HTMLElement>(null)
   const formattedValue = value.toLocaleString()
-  const accessibleLabel = label ?? `${formattedValue}${suffix}`
 
   useEffect(() => {
     const element = elementRef.current
@@ -71,7 +62,7 @@ function AnimatedNumber({
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 
     const showValue = () => {
-      element.textContent = `${formattedValue}${suffix}`
+      element.textContent = formattedValue
     }
 
     const animate = () => {
@@ -87,7 +78,7 @@ function AnimatedNumber({
       const tick = (now: number) => {
         const progress = Math.min(1, (now - start) / duration)
         const eased = 1 - (1 - progress) ** 3
-        element.textContent = `${Math.round(value * eased).toLocaleString()}${suffix}`
+        element.textContent = Math.round(value * eased).toLocaleString()
 
         if (progress < 1) {
           animationFrame = window.requestAnimationFrame(tick)
@@ -115,10 +106,10 @@ function AnimatedNumber({
       observer?.disconnect()
       if (animationFrame !== 0) window.cancelAnimationFrame(animationFrame)
     }
-  }, [formattedValue, suffix, value])
+  }, [formattedValue, value])
 
   return (
-    <strong ref={elementRef} aria-label={accessibleLabel}>
+    <strong ref={elementRef}>
       0
     </strong>
   )
@@ -245,35 +236,23 @@ function buildWeeks(contributions: Contribution[]) {
   return weeks
 }
 
-function localDateKey(date: Date) {
-  const year = date.getFullYear()
-  const month = String(date.getMonth() + 1).padStart(2, '0')
-  const day = String(date.getDate()).padStart(2, '0')
-  return `${year}-${month}-${day}`
-}
-
 function currentStreak(contributions: Contribution[]) {
   const counts = new Map(contributions.map(({ date, count }) => [date, count]))
   const currentDate = new Date()
   currentDate.setHours(0, 0, 0, 0)
-  let dateKey = localDateKey(currentDate)
+  const dateKey = () =>
+    `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}-${String(currentDate.getDate()).padStart(2, '0')}`
 
-  if ((counts.get(dateKey) ?? 0) === 0) {
+  if ((counts.get(dateKey()) ?? 0) === 0) {
     currentDate.setDate(currentDate.getDate() - 1)
-    dateKey = localDateKey(currentDate)
   }
 
   let streak = 0
-  while ((counts.get(dateKey) ?? 0) > 0) {
+  while ((counts.get(dateKey()) ?? 0) > 0) {
     streak += 1
     currentDate.setDate(currentDate.getDate() - 1)
-    dateKey = localDateKey(currentDate)
   }
   return streak
-}
-
-function formatRelativeTime(timestamp: string | null) {
-  return relativeTimeDetails(timestamp)?.label ?? 'No public pushes yet'
 }
 
 function relativeTimeDetails(timestamp: string | null) {
@@ -293,14 +272,7 @@ function relativeTimeDetails(timestamp: string | null) {
     1,
   ]
   const value = Math.floor(elapsedSeconds / secondsPerUnit)
-  const label = relativeTimeFormatter.format(-value, unit)
-  if (value === 0) return { value, suffix: '', label }
-
-  const numberText = value.toLocaleString()
-  const numberIndex = label.indexOf(numberText)
-  const suffix =
-    numberIndex === -1 ? '' : label.slice(numberIndex + numberText.length)
-  return { value, suffix, label }
+  return relativeTimeFormatter.format(-value, unit)
 }
 
 function contributionTitle(contribution: Contribution) {
@@ -576,7 +548,7 @@ function GithubActivity() {
 
   const streak =
     activity.status === 'loaded' ? currentStreak(activity.data.contributions) : 0
-  const lastPushDetails =
+  const lastPush =
     githubMetrics.status === 'loaded'
       ? relativeTimeDetails(githubMetrics.data.lastPushAt)
       : null
@@ -628,14 +600,19 @@ function GithubActivity() {
           {activity.status === 'loaded' && (
             <>
               <ContributionCalendar data={activity.data} />
-              <dl className="github-activity__metrics" aria-busy={githubMetrics.status === 'loading'}>
+              <dl
+                className="github-activity__metrics"
+                aria-busy={githubMetrics.status === 'loading'}
+              >
                 <div className="github-activity__metric">
                   <dt className="github-activity__metric-label">Current streak</dt>
                   <dd className="github-activity__metric-value">
-                    <AnimatedNumber value={streak} />
-                    <span>
-                      {streak === 1 ? 'consecutive day' : 'consecutive days'}
-                    </span>
+                    {streak > 0 ? (
+                      <AnimatedNumber value={streak} />
+                    ) : (
+                      <strong aria-label="No active streak">—</strong>
+                    )}
+                    <span>{streak === 1 ? 'consecutive day' : 'consecutive days'}</span>
                   </dd>
                 </div>
                 <div className="github-activity__metric">
@@ -648,26 +625,17 @@ function GithubActivity() {
                         {githubMetrics.status === 'loading' ? '…' : 'Unavailable'}
                       </strong>
                     )}
+                    {githubMetrics.status === 'loaded' && <span>public repos</span>}
                   </dd>
                 </div>
                 <div className="github-activity__metric">
                   <dt className="github-activity__metric-label">Last push</dt>
                   <dd className="github-activity__metric-value">
-                    {githubMetrics.status === 'loaded' &&
-                    lastPushDetails &&
-                    lastPushDetails.value > 0 ? (
-                      <AnimatedNumber
-                        value={lastPushDetails.value}
-                        suffix={lastPushDetails.suffix}
-                        label={lastPushDetails.label}
-                      />
+                    {githubMetrics.status === 'loaded' ? (
+                      <strong>{lastPush ?? 'No public pushes yet'}</strong>
                     ) : (
                       <strong>
-                        {githubMetrics.status === 'loaded'
-                          ? formatRelativeTime(githubMetrics.data.lastPushAt)
-                          : githubMetrics.status === 'loading'
-                            ? 'Loading'
-                            : 'Unavailable'}
+                        {githubMetrics.status === 'loading' ? 'Loading' : 'Unavailable'}
                       </strong>
                     )}
                   </dd>
