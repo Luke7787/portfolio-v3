@@ -418,12 +418,22 @@ function ProjectsSection() {
               {('liveUrl' in project || 'githubUrl' in project) && (
                 <div className="project-copy__links">
                   {'liveUrl' in project && (
-                    <a href={project.liveUrl} target="_blank" rel="noopener noreferrer">
+                    <a
+                      className="project-copy__link project-copy__link--live"
+                      href={project.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
                       Live site <ExternalLinkIcon />
                     </a>
                   )}
                   {'githubUrl' in project && (
-                    <a href={project.githubUrl} target="_blank" rel="noopener noreferrer">
+                    <a
+                      className="project-copy__link"
+                      href={project.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
                       GitHub <ExternalLinkIcon />
                     </a>
                   )}

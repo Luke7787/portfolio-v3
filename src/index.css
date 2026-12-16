@@ -1580,8 +1580,7 @@ html[data-menu-open] .hero-mark {
 }
 
 .project-showcase:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: -8px;
+  outline: none;
 }
 
 .project-showcase__heading,
@@ -1770,35 +1769,48 @@ html[data-menu-open] .hero-mark {
 .project-copy__links {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 20px;
+  align-items: center;
+  gap: 10px;
+  margin-top: 24px;
 }
 
 .project-copy__links a {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  min-height: 36px;
-  padding: 0 11px;
-  border: 1px solid rgba(37, 39, 38, 0.12);
-  border-radius: 9px;
+  justify-content: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid rgba(37, 39, 38, 0.18);
+  border-radius: 7px;
   background: #fff;
-  color: #4c554d;
-  font-size: 10px;
-  font-weight: 500;
+  color: #252726;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   text-decoration: none;
   transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
-.project-copy__links a:hover {
-  border-color: rgba(54, 75, 63, 0.36);
-  background: #e7e7e1;
-  color: #252726;
+.project-copy__link--live {
+  width: 7rem;
+}
+
+.project-copy__links a:hover,
+.project-copy__links a:focus-visible {
+  border-color: #1e90ff;
+  background: #1e90ff;
+  color: #fff;
+}
+
+.project-copy__links svg {
+  width: 14px;
+  height: 14px;
 }
 
 .project-copy__links a:focus-visible {
-  outline: 2px solid #364b3f;
-  outline-offset: 4px;
+  outline: 2px solid #1e90ff;
+  outline-offset: 3px;
 }
 
 .project-controls {
@@ -1811,13 +1823,15 @@ html[data-menu-open] .hero-mark {
 .project-controls__arrows {
   display: flex;
   gap: 6px;
+  width: 7rem;
 }
 
 .project-arrow {
   display: grid;
   place-items: center;
-  width: 44px;
+  width: auto;
   height: 44px;
+  flex: 1;
   margin: 0;
   padding: 0;
   border: 1px solid rgba(37, 39, 38, 0.1);
@@ -1834,8 +1848,7 @@ html[data-menu-open] .hero-mark {
 
 .project-arrow:focus-visible,
 .project-thumb:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 4px;
+  outline: none;
 }
 
 .project-count {
