@@ -15,7 +15,10 @@ import SkillsSection from './components/SkillsSection.tsx'
 
 function App() {
   const [isHomeImageReady, setIsHomeImageReady] = useState(false)
-  const markHomeImageReady = useCallback(() => setIsHomeImageReady(true), [])
+  const markHomeImageReady = useCallback(() => {
+    document.documentElement.classList.remove('is-loading')
+    setIsHomeImageReady(true)
+  }, [])
 
   useEffect(() => startSmoothScroll(frameUrls.length), [])
 
