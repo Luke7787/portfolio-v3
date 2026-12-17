@@ -5,7 +5,11 @@ const introBaseViewportWidth = 1440
 const introSliceCount = 10
 const introSliceWidth = introBaseViewportWidth / introSliceCount
 
-export function OpeningReveal() {
+type OpeningRevealProps = {
+  isReady: boolean
+}
+
+export function OpeningReveal({ isReady }: OpeningRevealProps) {
   const [isComplete, setIsComplete] = useState(false)
   const [sliceLayout, setSliceLayout] = useState({
     count: introSliceCount,
@@ -30,7 +34,8 @@ export function OpeningReveal() {
     return () => window.removeEventListener('resize', updateSliceCount)
   }, [])
 
-  if (isComplete || prefersReducedMotion) return null
+  if (isComplete || (isReady && prefersReducedMotion)) return null
+  const shouldAnimate = isReady && !prefersReducedMotion
 
   return (
     <div className="opening-reveal" aria-hidden="true">
@@ -39,15 +44,17 @@ export function OpeningReveal() {
           key={index}
           className="opening-reveal__slice"
           initial={{ y: '0%' }}
-          animate={{ y: '-100%' }}
+          animate={{ y: shouldAnimate ? '-100%' : '0%' }}
           transition={{
             type: 'spring',
             duration: 1.5,
             bounce: 0,
-            delay: index * 0.1,
+            delay: shouldAnimate ? index * 0.1 : 0,
           }}
           onAnimationComplete={() => {
-            if (index === sliceLayout.count - 1) setIsComplete(true)
+            if (shouldAnimate && index === sliceLayout.count - 1) {
+              setIsComplete(true)
+            }
           }}
           style={{
             width: sliceLayout.width,

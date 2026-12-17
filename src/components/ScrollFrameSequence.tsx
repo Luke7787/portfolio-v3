@@ -32,7 +32,11 @@ function clamp(value: number, min: number, max: number) {
   return Math.max(min, Math.min(max, value))
 }
 
-function ScrollFrameSequence() {
+type ScrollFrameSequenceProps = {
+  onFirstFrameReady: () => void
+}
+
+function ScrollFrameSequence({ onFirstFrameReady }: ScrollFrameSequenceProps) {
   const sectionRef = useRef<HTMLElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
@@ -63,6 +67,7 @@ function ScrollFrameSequence() {
     let sharpHeight = 0
     let cacheVersion = 0
     let paintedVersion = -1
+    let hasReportedFirstFrame = false
     let paintRequest: number | null = null
     let resizeRequest: number | null = null
     const cache = new Map<number, CachedFrame>()
@@ -290,6 +295,10 @@ function ScrollFrameSequence() {
 
       canvas.classList.add('is-ready')
       paintedVersion = cacheVersion
+      if (!hasReportedFirstFrame) {
+        hasReportedFirstFrame = true
+        onFirstFrameReady()
+      }
       return true
     }
 
@@ -588,7 +597,7 @@ function ScrollFrameSequence() {
       if (paintRequest !== null) window.cancelAnimationFrame(paintRequest)
       if (resizeRequest !== null) window.cancelAnimationFrame(resizeRequest)
     }
-  }, [])
+  }, [onFirstFrameReady])
 
   return (
     <section

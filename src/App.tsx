@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { frameUrls } from './animation/frameAssets.ts'
 import { startSmoothScroll } from './animation/smoothScroll.ts'
 import AboutSection from './components/AboutSection.tsx'
@@ -14,12 +14,15 @@ import SiteNav from './components/SiteNav.tsx'
 import SkillsSection from './components/SkillsSection.tsx'
 
 function App() {
+  const [isHomeImageReady, setIsHomeImageReady] = useState(false)
+  const markHomeImageReady = useCallback(() => setIsHomeImageReady(true), [])
+
   useEffect(() => startSmoothScroll(frameUrls.length), [])
 
   return (
     <main className="relative">
-      <OpeningReveal />
-      <ScrollFrameSequence />
+      <OpeningReveal isReady={isHomeImageReady} />
+      <ScrollFrameSequence onFirstFrameReady={markHomeImageReady} />
       <AboutSection />
       <ProjectsSection />
       <GithubActivity />
