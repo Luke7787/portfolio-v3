@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { frameUrls } from '../animation/frameAssets.ts'
+import { compactSequence, frameSource, frameUrls } from '../animation/frameAssets.ts'
 import {
   maxScrubFramesPerSecond,
   pinDistance,
@@ -10,15 +10,14 @@ import {
 
 gsap.registerPlugin(ScrollTrigger)
 
-const sourceWidth = 1920
-const sourceHeight = 1080
-const maxDevicePixelRatio = 1.5
-const compactSequence = window.matchMedia('(max-width: 768px), (pointer: coarse)').matches
-const maxConcurrentLoads = compactSequence ? 3 : 4
+const sourceWidth = frameSource.width
+const sourceHeight = frameSource.height
+const maxDevicePixelRatio = frameSource.maxPixelRatio
+const maxConcurrentLoads = compactSequence ? 2 : 4
 const sharpBehind = 2
 const sharpAhead = 3
-const previewBehind = compactSequence ? 4 : 8
-const previewAhead = compactSequence ? 10 : 16
+const previewBehind = compactSequence ? frameUrls.length : 8
+const previewAhead = compactSequence ? frameUrls.length : 16
 
 type CachedFrame = {
   bitmap: ImageBitmap
@@ -190,7 +189,7 @@ function ScrollFrameSequence({ onFirstFrameReady }: ScrollFrameSequenceProps) {
       }
     }
 
-    function drawCover(bitmap: ImageBitmap, quality: 'low' | 'medium') {
+    function drawCover(bitmap: ImageBitmap, quality: 'low' | 'medium' | 'high') {
       const scale = Math.max(canvas.width / bitmap.width, canvas.height / bitmap.height)
       let cropWidth = canvas.width / scale
       let cropHeight = canvas.height / scale
@@ -257,41 +256,36 @@ function ScrollFrameSequence({ onFirstFrameReady }: ScrollFrameSequenceProps) {
     }
 
     function paint() {
-      // While the picture is catching the scroll, blend the two neighboring
-      // frames. Once it has caught up, draw one frame so a still view is not
-      // a mix of two photos.
+      // Scrolling draws one frame. A still desktop view can blend the two
+      // neighboring frames; phones always draw one so the canvas stays cheap.
       const position = Math.abs(target - shown) < 0.05 ? Math.round(shown) : shown
       const lower = Math.floor(position)
       const upper = Math.ceil(position)
-      const lowerSharp = sharpBitmap(lower)
-      const upperSharp = sharpBitmap(upper)
+      const restingQuality = compactSequence ? 'medium' : 'high'
       context.globalAlpha = 1
 
-      if (!isScrolling && lower !== upper && lowerSharp && upperSharp) {
-        drawCover(lowerSharp, 'medium')
-        context.globalAlpha = shown - lower
-        drawCover(upperSharp, 'medium')
-        context.globalAlpha = 1
-      } else if (!isScrolling && lower === upper && lowerSharp) {
-        drawCover(lowerSharp, 'medium')
-      } else if (isScrolling) {
+      if (compactSequence || isScrolling) {
         const index = clamp(Math.round(position), 0, lastFrame)
         const bitmap = previewBitmap(index) ?? sharpBitmap(index) ?? nearestBitmap(shown)
         if (!bitmap) return false
-        drawCover(bitmap, 'medium')
-      } else {
-        const lowerBitmap = previewBitmap(lower)
-        const upperBitmap = previewBitmap(upper)
-        if (lowerBitmap && upperBitmap && lower !== upper) {
-          drawCover(lowerBitmap, 'medium')
+        drawCover(bitmap, compactSequence && isScrolling ? 'low' : isScrolling ? 'medium' : restingQuality)
+      } else if (lower !== upper) {
+        const lowerBitmap = sharpBitmap(lower) ?? previewBitmap(lower)
+        const upperBitmap = sharpBitmap(upper) ?? previewBitmap(upper)
+        if (lowerBitmap && upperBitmap) {
+          drawCover(lowerBitmap, restingQuality)
           context.globalAlpha = shown - lower
-          drawCover(upperBitmap, 'medium')
+          drawCover(upperBitmap, restingQuality)
           context.globalAlpha = 1
         } else {
-          const bitmap = lowerBitmap ?? upperBitmap ?? lowerSharp ?? upperSharp ?? nearestBitmap(shown)
+          const bitmap = lowerBitmap ?? upperBitmap ?? nearestBitmap(shown)
           if (!bitmap) return false
-          drawCover(bitmap, 'medium')
+          drawCover(bitmap, restingQuality)
         }
+      } else {
+        const bitmap = sharpBitmap(lower) ?? previewBitmap(lower) ?? nearestBitmap(shown)
+        if (!bitmap) return false
+        drawCover(bitmap, restingQuality)
       }
 
       canvas.classList.add('is-ready')
