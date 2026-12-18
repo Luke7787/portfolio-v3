@@ -6,7 +6,11 @@ gsap.registerPlugin(ScrollTrigger)
 
 export const pinScreens = 1.25
 export const maxScrubFramesPerSecond = 72
-const scrollLerp = 0.1
+const scrollLerp = 0.2
+// The lead cap stays at the distance tuned for the slower lerp, so a flick
+// still travels far enough for the sequence to play. The higher lerp only
+// shortens how long the page takes to catch that target.
+const leadLerp = 0.1
 
 export function pinDistance() {
   return Math.round(window.innerHeight * pinScreens)
@@ -54,7 +58,7 @@ export function startSmoothScroll(frameCount: number) {
       const refreshRate = clamp(framesPerSecond, 30, 160)
       const peakPixelsPerSecond =
         (maxScrubFramesPerSecond / Math.max(1, frameCount - 1)) * frameScrubDistance()
-      const maxLead = peakPixelsPerSecond / (scrollLerp * refreshRate)
+      const maxLead = peakPixelsPerSecond / (leadLerp * refreshRate)
       const cappedLead = clamp(
         current.targetScroll + data.deltaY - current.animatedScroll,
         -maxLead,
@@ -78,7 +82,6 @@ export function startSmoothScroll(frameCount: number) {
   }
 
   gsap.ticker.add(tick, false, true)
-  gsap.ticker.lagSmoothing(0)
   ScrollTrigger.refresh()
 
   const onPageShow = (event: PageTransitionEvent) => {
@@ -91,7 +94,6 @@ export function startSmoothScroll(frameCount: number) {
   return () => {
     window.removeEventListener('pageshow', onPageShow)
     gsap.ticker.remove(tick)
-    gsap.ticker.lagSmoothing(500, 33)
     lenis.destroy()
     scroll.lenis = null
     smoothScroll = null

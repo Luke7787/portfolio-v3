@@ -10,14 +10,15 @@ import {
 
 gsap.registerPlugin(ScrollTrigger)
 
-const sourceWidth = 3840
-const sourceHeight = 2160
-const maxDevicePixelRatio = 2
-const maxConcurrentLoads = 3
+const sourceWidth = 1920
+const sourceHeight = 1080
+const maxDevicePixelRatio = 1.5
+const compactSequence = window.matchMedia('(max-width: 768px), (pointer: coarse)').matches
+const maxConcurrentLoads = compactSequence ? 3 : 4
 const sharpBehind = 2
 const sharpAhead = 3
-const previewBehind = 4
-const previewAhead = 6
+const previewBehind = compactSequence ? 4 : 8
+const previewAhead = compactSequence ? 10 : 16
 
 type CachedFrame = {
   bitmap: ImageBitmap
@@ -91,40 +92,19 @@ function ScrollFrameSequence({ onFirstFrameReady }: ScrollFrameSequenceProps) {
       return isFresh(index) || failed.has(index)
     }
 
-    function sizedFrame(width: number) {
-      const frameWidth = Math.min(sourceWidth, Math.max(1, Math.round(width)))
-      const frameHeight = Math.max(
-        1,
-        Math.round((frameWidth * sourceHeight) / sourceWidth),
-      )
-      return { frameWidth, frameHeight }
-    }
-
     function layout() {
       const viewWidth = Math.max(1, section.clientWidth)
       const viewHeight = Math.max(1, section.clientHeight)
-      const compactDevice =
-        window.matchMedia('(max-width: 768px), (pointer: coarse)').matches
-      const pixelRatio = Math.min(
-        window.devicePixelRatio || 1,
-        compactDevice ? 1.5 : maxDevicePixelRatio,
-      )
-      const pixelWidth = Math.max(1, Math.round(viewWidth * pixelRatio))
-      const pixelHeight = Math.max(1, Math.round(viewHeight * pixelRatio))
-      const coverWidth = Math.max(
-        pixelWidth,
-        Math.ceil((pixelHeight * sourceWidth) / sourceHeight),
-      )
-      const sharp = sizedFrame(coverWidth)
-      const preview = sizedFrame(Math.max(960, Math.floor(coverWidth * 0.7)))
-
+      const pixelRatio = Math.min(window.devicePixelRatio || 1, maxDevicePixelRatio)
+      // Decode at the file's own size. The canvas scales it, so the mobile
+      // toolbar changing the viewport does not throw the decoded frames away.
       return {
-        previewWidth: preview.frameWidth,
-        previewHeight: preview.frameHeight,
-        sharpWidth: sharp.frameWidth,
-        sharpHeight: sharp.frameHeight,
-        canvasWidth: pixelWidth,
-        canvasHeight: pixelHeight,
+        previewWidth: sourceWidth,
+        previewHeight: sourceHeight,
+        sharpWidth: sourceWidth,
+        sharpHeight: sourceHeight,
+        canvasWidth: Math.max(1, Math.round(viewWidth * pixelRatio)),
+        canvasHeight: Math.max(1, Math.round(viewHeight * pixelRatio)),
       }
     }
 
@@ -210,7 +190,7 @@ function ScrollFrameSequence({ onFirstFrameReady }: ScrollFrameSequenceProps) {
       }
     }
 
-    function drawCover(bitmap: ImageBitmap) {
+    function drawCover(bitmap: ImageBitmap, quality: 'low' | 'medium') {
       const scale = Math.max(canvas.width / bitmap.width, canvas.height / bitmap.height)
       let cropWidth = canvas.width / scale
       let cropHeight = canvas.height / scale
@@ -224,7 +204,7 @@ function ScrollFrameSequence({ onFirstFrameReady }: ScrollFrameSequenceProps) {
         cropWidth = Math.min(bitmap.width - originX, Math.round(cropWidth))
         cropHeight = Math.min(bitmap.height - originY, Math.round(cropHeight))
       }
-      context.imageSmoothingQuality = bitmap.width >= canvas.width * 0.9 ? 'high' : 'medium'
+      context.imageSmoothingQuality = quality
       context.drawImage(
         bitmap,
         originX,
@@ -288,24 +268,29 @@ function ScrollFrameSequence({ onFirstFrameReady }: ScrollFrameSequenceProps) {
       context.globalAlpha = 1
 
       if (!isScrolling && lower !== upper && lowerSharp && upperSharp) {
-        drawCover(lowerSharp)
+        drawCover(lowerSharp, 'medium')
         context.globalAlpha = shown - lower
-        drawCover(upperSharp)
+        drawCover(upperSharp, 'medium')
         context.globalAlpha = 1
       } else if (!isScrolling && lower === upper && lowerSharp) {
-        drawCover(lowerSharp)
+        drawCover(lowerSharp, 'medium')
+      } else if (isScrolling) {
+        const index = clamp(Math.round(position), 0, lastFrame)
+        const bitmap = previewBitmap(index) ?? sharpBitmap(index) ?? nearestBitmap(shown)
+        if (!bitmap) return false
+        drawCover(bitmap, 'medium')
       } else {
         const lowerBitmap = previewBitmap(lower)
         const upperBitmap = previewBitmap(upper)
         if (lowerBitmap && upperBitmap && lower !== upper) {
-          drawCover(lowerBitmap)
+          drawCover(lowerBitmap, 'medium')
           context.globalAlpha = shown - lower
-          drawCover(upperBitmap)
+          drawCover(upperBitmap, 'medium')
           context.globalAlpha = 1
         } else {
           const bitmap = lowerBitmap ?? upperBitmap ?? lowerSharp ?? upperSharp ?? nearestBitmap(shown)
           if (!bitmap) return false
-          drawCover(bitmap)
+          drawCover(bitmap, 'medium')
         }
       }
 
@@ -332,11 +317,15 @@ function ScrollFrameSequence({ onFirstFrameReady }: ScrollFrameSequenceProps) {
       const blob = await response.blob()
       if (signal.aborted) throw new DOMException('Aborted', 'AbortError')
 
+      if (width === sourceWidth && height === sourceHeight) {
+        return await createImageBitmap(blob)
+      }
+
       try {
         return await createImageBitmap(blob, {
           resizeWidth: width,
           resizeHeight: height,
-          resizeQuality: 'high',
+          resizeQuality: 'medium',
         })
       } catch {
         return await createImageBitmap(blob)
@@ -425,6 +414,7 @@ function ScrollFrameSequence({ onFirstFrameReady }: ScrollFrameSequenceProps) {
             cacheVersion += 1
             trimCache()
             trimSharp()
+            scheduleFrame()
           })
           .catch((error: unknown) => {
             if (controller.signal.aborted || loadGeneration !== generation) return
@@ -492,7 +482,8 @@ function ScrollFrameSequence({ onFirstFrameReady }: ScrollFrameSequenceProps) {
     function resize() {
       const next = layout()
       const canvasChanged =
-        canvas.width !== next.canvasWidth || canvas.height !== next.canvasHeight
+        Math.abs(canvas.width - next.canvasWidth) > 4 ||
+        Math.abs(canvas.height - next.canvasHeight) > 4
       const previewChanged =
         next.previewWidth !== decodeWidth || next.previewHeight !== decodeHeight
       const sharpChanged =
@@ -548,70 +539,108 @@ function ScrollFrameSequence({ onFirstFrameReady }: ScrollFrameSequenceProps) {
     let isScrolling = false
     let lastTarget = target
     let lastScrollActivity = lastFrameTime
-    const onFrame = (now: number) => {
-      if (disposed) return
+    let loopRunning = false
+    let pinTrigger: ScrollTrigger | null = null
+
+    function applyPose(pose: { lifted: number; scale: number }) {
+      if (pose.lifted < 1) {
+        if (canvas.style.transform) {
+          canvas.style.transform = ''
+          canvas.style.opacity = ''
+        }
+        return
+      }
+      canvas.style.transform = `scale(${pose.scale})`
+      canvas.style.opacity = String(pose.scale)
+    }
+
+    function scheduleFrame() {
+      if (disposed || loopRunning) return
+      loopRunning = true
+      lastFrameTime = performance.now()
       paintRequest = window.requestAnimationFrame(onFrame)
-      if (motionAllowed) {
-        const pose = playhead()
-        target = pose.frame
-        if (Math.abs(target - lastTarget) > 0.0001) {
-          isScrolling = true
-          lastScrollActivity = now
-          lastTarget = target
-        }
-        if (isScrolling && now - lastScrollActivity > 140) {
-          isScrolling = false
-          pumpLoads()
-        }
-        if (pose.lifted < 1) {
-          if (canvas.style.transform) {
-            canvas.style.transform = ''
-            canvas.style.opacity = ''
-          }
-        } else {
-          canvas.style.transform = `scale(${pose.scale})`
-          canvas.style.opacity = String(pose.scale)
-        }
+    }
+
+    function syncPlayhead() {
+      if (disposed || !motionAllowed || pinTrigger === null) return
+      pinProgress = pinTrigger.progress
+      const pose = playhead()
+      target = pose.frame
+      applyPose(pose)
+      if (Math.abs(target - lastTarget) > 0.0001) {
+        isScrolling = true
+        lastScrollActivity = performance.now()
+        lastTarget = target
+      }
+      scheduleFrame()
+    }
+
+    function onFrame(now: number) {
+      if (disposed) return
+      let settled = false
+      if (isScrolling && now - lastScrollActivity > 140) {
+        isScrolling = false
+        settled = true
+        pumpLoads()
       }
       const previous = shown
       const previousFrame = Math.floor(previous)
       advance(Math.min(Math.max(now - lastFrameTime, 0) / 1000, 0.05))
       lastFrameTime = now
       if (Math.floor(shown) !== previousFrame) pumpLoads()
-      if (shown !== previous || cacheVersion !== paintedVersion) paint()
+      if (settled || shown !== previous || cacheVersion !== paintedVersion) paint()
+
+      const canAdvance = Math.abs(furthestReachable(shown, target) - shown) > 0.001
+      if (canAdvance || isScrolling) {
+        paintRequest = window.requestAnimationFrame(onFrame)
+        return
+      }
+      loopRunning = false
+      paintRequest = null
     }
 
     resize()
     const observer = new ResizeObserver(scheduleResize)
     observer.observe(section)
-    paintRequest = window.requestAnimationFrame(onFrame)
 
     const media = gsap.matchMedia()
     media.add('(prefers-reduced-motion: no-preference)', () => {
       motionAllowed = true
-      const trigger = ScrollTrigger.create({
+      pinTrigger = ScrollTrigger.create({
         trigger: section,
         start: 'top top',
         end: () => `+=${pinDistance()}`,
         pin: section,
         invalidateOnRefresh: true,
-        onUpdate: (self) => {
-          pinProgress = self.progress
-        },
       })
-      pinProgress = trigger.progress
+      const spacer = section.parentElement
+      const scrubTrigger = ScrollTrigger.create({
+        trigger: spacer instanceof HTMLElement ? spacer : section,
+        start: 'top top',
+        end: () => `+=${pinDistance() + window.innerHeight}`,
+        invalidateOnRefresh: true,
+        onRefresh: syncPlayhead,
+        onUpdate: syncPlayhead,
+      })
+      pinProgress = pinTrigger.progress
       target = playhead().frame
       shown = target
+      lastTarget = target
+      applyPose(playhead())
       pumpLoads()
+      scheduleFrame()
 
       return () => {
         motionAllowed = false
         pinProgress = 0
         target = 0
         shown = 0
+        isScrolling = false
         canvas.style.transform = ''
         canvas.style.opacity = ''
-        trigger.kill()
+        scrubTrigger.kill()
+        pinTrigger?.kill()
+        pinTrigger = null
       }
     })
 
