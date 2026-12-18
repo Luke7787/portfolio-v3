@@ -70,6 +70,8 @@ html::-webkit-scrollbar-thumb {
   .scroll-sequence {
     height: 100vh;
     height: 100lvh;
+    height: var(--hero-screen, 100lvh);
+    min-height: var(--hero-screen, 100lvh);
   }
 }
 
@@ -1375,14 +1377,6 @@ html::-webkit-scrollbar-thumb {
   .menu-toggle__icon {
     width: 18px;
     height: 18px;
-  }
-}
-
-@media (max-width: 768px), (pointer: coarse) {
-  .hero-mark {
-    transition:
-      top 420ms cubic-bezier(0.22, 1, 0.36, 1),
-      transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
