@@ -63,14 +63,14 @@ function setFrame(section: HTMLElement, top: string, height: string) {
   section.style.minHeight = height
 }
 
-// The phone frame is taller than the visible page so it can continue under
-// Safari's toolbar. A fixed pin cannot do that: Safari clips it and paints
-// the leftover strip with the page background.
+// Safari pins the hero to the layout viewport. On a phone the visible
+// screen moves when the bars show, and the pin's max-height can lock the
+// frame to a short first measurement. Keep the frame on the visible screen
+// and tall enough to cover it, including after the bars come back.
 function syncHeroFrame() {
   const section = document.querySelector('.scroll-sequence')
   if (!isCompact()) {
     document.documentElement.style.removeProperty('--hero-screen')
-    document.documentElement.classList.remove('hero-covering')
     if (section instanceof HTMLElement) clearFrame(section)
     return
   }
@@ -82,32 +82,22 @@ function syncHeroFrame() {
   const fixed = getComputedStyle(section).position === 'fixed'
   if (!fixed) {
     setFrame(section, '', `${box.cover}px`)
-  } else {
-    const rect = section.getBoundingClientRect()
-    const top = rect.top < -1 || box.offset > 0 ? box.offset : 0
-    const height = Math.ceil(Math.max(box.cover - top, box.visual))
-    setFrame(section, `${top}px`, `${height}px`)
+    return
   }
 
   const rect = section.getBoundingClientRect()
-  const coversBottom = rect.top < box.visual && rect.bottom > box.visual - 2
-  document.documentElement.classList.toggle('hero-covering', coversBottom)
-}
-
-let tickerOrdered = false
-function syncHeroFrameLast() {
-  if (!tickerOrdered && document.querySelector('.scroll-sequence')) {
-    tickerOrdered = true
-    // ScrollTrigger registers its ticker after this module. Move ours to
-    // the end so the tall frame is applied after the pin writes its styles.
-    gsap.ticker.remove(syncHeroFrameLast)
-    gsap.ticker.add(syncHeroFrameLast)
-  }
-  syncHeroFrame()
+  // A negative top while pinned means the frame slid up with the visual
+  // viewport. Put it back on the screen the user can see. Height stays at
+  // the large cover so the bottom still reaches past the toolbar.
+  const top = rect.top < -1 || box.offset > 0 ? box.offset : 0
+  const height = Math.ceil(Math.max(box.cover - top, box.visual, rect.height))
+  setFrame(section, `${top}px`, `${height}px`)
 }
 
 syncHeroFrame()
-gsap.ticker.add(syncHeroFrameLast)
+// ScrollTrigger writes the pin styles during scroll. Running after that
+// keeps the cover from being clamped back to the short measurement.
+gsap.ticker.add(syncHeroFrame)
 
 window.addEventListener('resize', syncHeroFrame)
 window.addEventListener('orientationchange', syncHeroFrame)

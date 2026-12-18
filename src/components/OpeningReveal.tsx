@@ -16,6 +16,17 @@ export function OpeningReveal({ isReady }: OpeningRevealProps) {
     width: introSliceWidth,
   })
   const prefersReducedMotion = useReducedMotion()
+  const showOverlay = !(isComplete || (isReady && prefersReducedMotion))
+
+  useLayoutEffect(() => {
+    const root = document.documentElement
+    if (!showOverlay) {
+      root.classList.remove('opening-reveal-lock')
+      return
+    }
+    root.classList.add('opening-reveal-lock')
+    return () => root.classList.remove('opening-reveal-lock')
+  }, [showOverlay])
 
   useLayoutEffect(() => {
     const updateSliceCount = () => {
@@ -34,7 +45,7 @@ export function OpeningReveal({ isReady }: OpeningRevealProps) {
     return () => window.removeEventListener('resize', updateSliceCount)
   }, [])
 
-  if (isComplete || (isReady && prefersReducedMotion)) return null
+  if (!showOverlay) return null
   const shouldAnimate = isReady && !prefersReducedMotion
 
   return (

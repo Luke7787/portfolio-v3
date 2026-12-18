@@ -611,10 +611,6 @@ function ScrollFrameSequence({ onFirstFrameReady }: ScrollFrameSequenceProps) {
         start: 'top top',
         end: () => `+=${pinDistance()}`,
         pin: section,
-        // Safari clips a position:fixed hero at the toolbar and fills the
-        // rest with the page background. A transform pin stays in normal
-        // flow, which Safari will paint under that bar.
-        pinType: compactSequence ? 'transform' : 'fixed',
         invalidateOnRefresh: true,
       })
       const spacer = section.parentElement

@@ -80,11 +80,6 @@ html::-webkit-scrollbar-thumb {
   }
 }
 
-html.hero-covering,
-html.hero-covering body {
-  background: #000;
-}
-
 .scroll-sequence canvas.is-ready {
   opacity: 1;
 }
@@ -1580,6 +1575,29 @@ html[data-menu-open] .hero-mark {
   background: #000;
   will-change: transform;
   backface-visibility: hidden;
+}
+
+@media (max-width: 768px), (pointer: coarse) {
+  /* The phone frame runs to the bottom of the screen. A fixed overlay is
+     clipped to the shorter page viewport, so the bars would start above
+     that bottom edge. Paint them with the page, at the frame's height. */
+  main {
+    position: relative;
+  }
+
+  .opening-reveal {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: auto;
+    left: 0;
+    height: var(--hero-screen, 100lvh);
+  }
+
+  html.opening-reveal-lock,
+  html.opening-reveal-lock body {
+    overflow: hidden;
+  }
 }
 
 .project-showcase {
