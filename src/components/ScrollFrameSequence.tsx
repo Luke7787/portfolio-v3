@@ -603,14 +603,28 @@ function ScrollFrameSequence({ onFirstFrameReady }: ScrollFrameSequenceProps) {
     const observer = new ResizeObserver(scheduleResize)
     observer.observe(section)
 
+    // Safari stops a fixed pin at the top of its bottom toolbar and fills
+    // the rest with a flat color. On a phone the section sticks inside a
+    // taller track instead, so Safari paints the frame under the toolbar.
+    const track = compactSequence ? section.parentElement : null
+    function sizeTrack() {
+      if (!(track instanceof HTMLElement)) return
+      const height = `${section.offsetHeight + pinDistance()}px`
+      if (track.style.height !== height) track.style.height = height
+    }
+    sizeTrack()
+    ScrollTrigger.addEventListener('refreshInit', sizeTrack)
+    const trackObserver = new ResizeObserver(sizeTrack)
+    if (track instanceof HTMLElement) trackObserver.observe(section)
+
     const media = gsap.matchMedia()
     media.add('(prefers-reduced-motion: no-preference)', () => {
       motionAllowed = true
       pinTrigger = ScrollTrigger.create({
-        trigger: section,
+        trigger: track instanceof HTMLElement ? track : section,
         start: 'top top',
         end: () => `+=${pinDistance()}`,
-        pin: section,
+        pin: track instanceof HTMLElement ? false : section,
         invalidateOnRefresh: true,
       })
       const spacer = section.parentElement
@@ -648,6 +662,8 @@ function ScrollFrameSequence({ onFirstFrameReady }: ScrollFrameSequenceProps) {
       disposed = true
       media.revert()
       observer.disconnect()
+      trackObserver.disconnect()
+      ScrollTrigger.removeEventListener('refreshInit', sizeTrack)
       for (const controller of loading.values()) controller.abort()
       for (const entry of cache.values()) entry.bitmap.close()
       for (const entry of sharpCache.values()) entry.bitmap.close()
@@ -658,7 +674,7 @@ function ScrollFrameSequence({ onFirstFrameReady }: ScrollFrameSequenceProps) {
     }
   }, [onFirstFrameReady])
 
-  return (
+  const sequence = (
     <section
       ref={sectionRef}
       id="home"
@@ -668,6 +684,9 @@ function ScrollFrameSequence({ onFirstFrameReady }: ScrollFrameSequenceProps) {
       <canvas ref={canvasRef} aria-hidden="true" />
     </section>
   )
+
+  if (!compactSequence) return sequence
+  return <div className="scroll-sequence-track">{sequence}</div>
 }
 
 export default ScrollFrameSequence

@@ -78,6 +78,18 @@ html::-webkit-scrollbar-thumb {
     min-height: var(--hero-screen, 100lvh);
     background: #000;
   }
+
+  .scroll-sequence-track {
+    position: relative;
+  }
+
+  /* Safari tints its toolbar with the background of a sticky element at the
+     screen edge. Without one, the frame itself shows through the toolbar. */
+  .scroll-sequence-track > .scroll-sequence {
+    position: sticky;
+    top: 0;
+    background: transparent;
+  }
 }
 
 html.hero-covering,
