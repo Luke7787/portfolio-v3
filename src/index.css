@@ -80,6 +80,11 @@ html::-webkit-scrollbar-thumb {
   }
 }
 
+html.hero-covering,
+html.hero-covering body {
+  background: #000;
+}
+
 .scroll-sequence canvas.is-ready {
   opacity: 1;
 }

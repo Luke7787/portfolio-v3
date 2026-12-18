@@ -1,4 +1,5 @@
 import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
 const compactQuery = '(max-width: 768px), (pointer: coarse)'
 
@@ -63,6 +64,18 @@ function setFrame(section: HTMLElement, top: string, height: string) {
   section.style.minHeight = height
 }
 
+// Safari stops a fixed element at the top of its bottom toolbar and fills
+// the strip below with the page background. While the home frame reaches
+// the bottom of the screen, paint that background black instead of white.
+function syncCovering(section: Element | null, visual: number) {
+  let covering = false
+  if (section instanceof HTMLElement) {
+    const rect = section.getBoundingClientRect()
+    covering = rect.top < visual && rect.bottom >= visual - 2
+  }
+  document.documentElement.classList.toggle('hero-covering', covering)
+}
+
 // Safari pins the hero to the layout viewport. On a phone the visible
 // screen moves when the bars show, and the pin's max-height can lock the
 // frame to a short first measurement. Keep the frame on the visible screen
@@ -71,6 +84,7 @@ function syncHeroFrame() {
   const section = document.querySelector('.scroll-sequence')
   if (!isCompact()) {
     document.documentElement.style.removeProperty('--hero-screen')
+    document.documentElement.classList.remove('hero-covering')
     if (section instanceof HTMLElement) clearFrame(section)
     return
   }
@@ -82,26 +96,36 @@ function syncHeroFrame() {
   const fixed = getComputedStyle(section).position === 'fixed'
   if (!fixed) {
     setFrame(section, '', `${box.cover}px`)
-    return
+  } else {
+    const rect = section.getBoundingClientRect()
+    // A negative top while pinned means the frame slid up with the visual
+    // viewport. Put it back on the screen the user can see.
+    const top = rect.top < -1 || box.offset > 0 ? box.offset : 0
+    const height = Math.ceil(Math.max(box.cover - top, box.visual, rect.height))
+    setFrame(section, `${top}px`, `${height}px`)
   }
+  syncCovering(section, box.visual)
+}
 
-  const rect = section.getBoundingClientRect()
-  // A negative top while pinned means the frame slid up with the visual
-  // viewport. Put it back on the screen the user can see. Height stays at
-  // the large cover so the bottom still reaches past the toolbar.
-  const top = rect.top < -1 || box.offset > 0 ? box.offset : 0
-  const height = Math.ceil(Math.max(box.cover - top, box.visual, rect.height))
-  setFrame(section, `${top}px`, `${height}px`)
+// Measuring forces a layout, so run at most once per frame and only when
+// the scroll position or viewport actually changed.
+let frame = 0
+function scheduleSync() {
+  if (frame !== 0) return
+  frame = window.requestAnimationFrame(() => {
+    frame = 0
+    syncHeroFrame()
+  })
 }
 
 syncHeroFrame()
-// ScrollTrigger writes the pin styles during scroll. Running after that
-// keeps the cover from being clamped back to the short measurement.
-gsap.ticker.add(syncHeroFrame)
+gsap.registerPlugin(ScrollTrigger)
+// A refresh rewrites the pin's inline height, so reapply the cover after it.
+ScrollTrigger.addEventListener('refresh', scheduleSync)
 
-window.addEventListener('resize', syncHeroFrame)
-window.addEventListener('orientationchange', syncHeroFrame)
-window.addEventListener('scroll', syncHeroFrame, { passive: true })
-window.visualViewport?.addEventListener('resize', syncHeroFrame)
-window.visualViewport?.addEventListener('scroll', syncHeroFrame)
-window.matchMedia(compactQuery).addEventListener('change', syncHeroFrame)
+window.addEventListener('resize', scheduleSync)
+window.addEventListener('orientationchange', scheduleSync)
+window.addEventListener('scroll', scheduleSync, { passive: true })
+window.visualViewport?.addEventListener('resize', scheduleSync)
+window.visualViewport?.addEventListener('scroll', scheduleSync)
+window.matchMedia(compactQuery).addEventListener('change', scheduleSync)
