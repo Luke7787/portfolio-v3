@@ -1,80 +1,107 @@
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { gsap } from 'gsap'
 
 const compactQuery = '(max-width: 768px), (pointer: coarse)'
 
-// iPhone lays the page out short on the first paint, then grows the viewport
-// when the browser bars hide. Measuring once from the full screen, and never
-// shrinking it when those bars move, keeps the frame full-bleed from load.
+// 100lvh is the tallest CSS viewport. iOS often reports it late, and it
+// does not move when the bars slide, so it is only one of the measurements.
 const probe = document.createElement('div')
 probe.style.cssText =
   'position:fixed;top:0;left:0;height:100lvh;width:0;pointer-events:none;visibility:hidden'
 document.documentElement.appendChild(probe)
 
-let lockedHeight = 0
-
-function readScreenHeight() {
-  const visual = window.visualViewport?.height ?? 0
-  const layout = Math.max(window.innerHeight, document.documentElement.clientHeight, visual, probe.offsetHeight)
-  const display = window.screen?.height ?? 0
-  const fullDisplay = display > layout && display < layout * 1.6 ? display : 0
-  return Math.ceil(Math.max(layout, fullDisplay))
+function isCompact() {
+  return window.matchMedia(compactQuery).matches
 }
 
-// Scrolling back up shows the browser bars and can leave the pinned frame
-// short of the visible bottom. Extend it to that bottom without rebuilding
-// the pin, which would jump the scroll.
-function coverPinnedHero() {
-  if (!window.matchMedia(compactQuery).matches) return
+function displayHeight() {
+  const screen = window.screen
+  if (!screen) return 0
+  // screen.height can stay at the portrait size after a rotation.
+  return window.innerHeight >= window.innerWidth ? screen.height : screen.width
+}
+
+function viewportBox() {
+  const viewport = window.visualViewport
+  const visual = viewport?.height ?? window.innerHeight
+  const offset = Math.max(0, viewport?.offsetTop ?? 0)
+  const layout = Math.max(
+    window.innerHeight,
+    document.documentElement.clientHeight,
+    visual,
+    probe.offsetHeight,
+  )
+  const display = displayHeight()
+  // A phone screen is taller than the page viewport. A desktop monitor is not.
+  const fullDisplay = display > layout && display < layout * 1.6 ? display : 0
+  const cover = Math.ceil(Math.max(layout, fullDisplay, offset + visual))
+  return { visual: Math.ceil(visual), offset, cover }
+}
+
+function clearFrame(section: HTMLElement) {
+  if (section.dataset.viewportFrame !== 'true') return
+  section.style.top = ''
+  section.style.height = ''
+  section.style.minHeight = ''
+  section.style.maxHeight = ''
+  delete section.dataset.viewportFrame
+}
+
+function setFrame(section: HTMLElement, top: string, height: string) {
+  if (
+    section.dataset.viewportFrame === 'true' &&
+    section.style.top === top &&
+    section.style.height === height &&
+    section.style.minHeight === height &&
+    section.style.maxHeight === 'none'
+  ) {
+    return
+  }
+  section.dataset.viewportFrame = 'true'
+  section.style.top = top
+  section.style.maxHeight = 'none'
+  section.style.height = height
+  section.style.minHeight = height
+}
+
+// Safari pins the hero to the layout viewport. On a phone the visible
+// screen moves when the bars show, and the pin's max-height can lock the
+// frame to a short first measurement. Keep the frame on the visible screen
+// and tall enough to cover it, including after the bars come back.
+function syncHeroFrame() {
   const section = document.querySelector('.scroll-sequence')
+  if (!isCompact()) {
+    document.documentElement.style.removeProperty('--hero-screen')
+    if (section instanceof HTMLElement) clearFrame(section)
+    return
+  }
+
+  const box = viewportBox()
+  document.documentElement.style.setProperty('--hero-screen', `${box.cover}px`)
   if (!(section instanceof HTMLElement)) return
-  if (getComputedStyle(section).position !== 'fixed') {
-    section.style.minHeight = ''
+
+  const fixed = getComputedStyle(section).position === 'fixed'
+  if (!fixed) {
+    setFrame(section, '', `${box.cover}px`)
     return
   }
 
   const rect = section.getBoundingClientRect()
-  const viewHeight = window.visualViewport?.height ?? window.innerHeight
-  const gap = viewHeight - rect.bottom
-  if (gap <= 1) return
-
-  const next = Math.ceil(rect.height + gap)
-  section.style.maxHeight = 'none'
-  section.style.height = `${next}px`
-  section.style.minHeight = `${next}px`
+  // A negative top while pinned means the frame slid up with the visual
+  // viewport. Put it back on the screen the user can see. Height stays at
+  // the large cover so the bottom still reaches past the toolbar.
+  const top = rect.top < -1 || box.offset > 0 ? box.offset : 0
+  const height = Math.ceil(Math.max(box.cover - top, box.visual, rect.height))
+  setFrame(section, `${top}px`, `${height}px`)
 }
 
-let coverFrame = 0
-function scheduleCover() {
-  if (coverFrame !== 0) return
-  coverFrame = window.requestAnimationFrame(() => {
-    coverFrame = 0
-    coverPinnedHero()
-  })
-}
+syncHeroFrame()
+// ScrollTrigger writes the pin styles during scroll. Running after that
+// keeps the cover from being clamped back to the short measurement.
+gsap.ticker.add(syncHeroFrame)
 
-function applyHeroScreen(allowShrink: boolean) {
-  const compact = window.matchMedia(compactQuery).matches
-  if (!compact) {
-    lockedHeight = 0
-    document.documentElement.style.removeProperty('--hero-screen')
-    return
-  }
-
-  const next = readScreenHeight()
-  if (!allowShrink && lockedHeight > 0 && next <= lockedHeight + 1) return
-  if (next < 1 || next === lockedHeight) return
-  lockedHeight = next
-  document.documentElement.style.setProperty('--hero-screen', `${next}px`)
-  window.requestAnimationFrame(() => ScrollTrigger.refresh())
-}
-
-applyHeroScreen(true)
-window.addEventListener('resize', () => {
-  applyHeroScreen(false)
-  scheduleCover()
-})
-window.addEventListener('orientationchange', () => applyHeroScreen(true))
-window.addEventListener('scroll', scheduleCover, { passive: true })
-window.visualViewport?.addEventListener('resize', scheduleCover)
-window.visualViewport?.addEventListener('scroll', scheduleCover)
-window.matchMedia(compactQuery).addEventListener('change', () => applyHeroScreen(true))
+window.addEventListener('resize', syncHeroFrame)
+window.addEventListener('orientationchange', syncHeroFrame)
+window.addEventListener('scroll', syncHeroFrame, { passive: true })
+window.visualViewport?.addEventListener('resize', syncHeroFrame)
+window.visualViewport?.addEventListener('scroll', syncHeroFrame)
+window.matchMedia(compactQuery).addEventListener('change', syncHeroFrame)

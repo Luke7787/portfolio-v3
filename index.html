@@ -21,6 +21,17 @@
       history.scrollRestoration = 'manual'
       if (location.hash) history.replaceState(null, '', location.pathname + location.search)
       scrollTo(0, 0)
+      if (matchMedia('(max-width: 768px), (pointer: coarse)').matches) {
+        var viewport = window.visualViewport
+        var visual = viewport ? viewport.height : window.innerHeight
+        var offset = viewport ? Math.max(0, viewport.offsetTop) : 0
+        var layout = Math.max(window.innerHeight || 0, visual || 0)
+        var portrait = window.innerHeight >= window.innerWidth
+        var displaySize = window.screen ? (portrait ? screen.height : screen.width) : 0
+        var display = displaySize > layout && displaySize < layout * 1.6 ? displaySize : 0
+        var cover = Math.ceil(Math.max(layout, display, offset + visual))
+        if (cover > 0) document.documentElement.style.setProperty('--hero-screen', cover + 'px')
+      }
     </script>
   </head>
   <body>
