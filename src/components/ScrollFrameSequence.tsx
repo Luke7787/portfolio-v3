@@ -604,13 +604,17 @@ function ScrollFrameSequence({ onFirstFrameReady }: ScrollFrameSequenceProps) {
     observer.observe(section)
 
     // Safari stops a fixed pin at the top of its bottom toolbar and fills
-    // the rest with a flat color. On a phone the section sticks inside a
+    // the rest with a flat color. On a phone the section is held inside a
     // taller track instead, so Safari paints the frame under the toolbar.
     const track = compactSequence ? section.parentElement : null
     function sizeTrack() {
       if (!(track instanceof HTMLElement)) return
+      const pin = `${pinDistance()}px`
       const height = `${section.offsetHeight + pinDistance()}px`
       if (track.style.height !== height) track.style.height = height
+      if (track.style.getPropertyValue('--hero-pin') !== pin) {
+        track.style.setProperty('--hero-pin', pin)
+      }
     }
     sizeTrack()
     ScrollTrigger.addEventListener('refreshInit', sizeTrack)

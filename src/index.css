@@ -90,6 +90,30 @@ html::-webkit-scrollbar-thumb {
     top: 0;
     background: transparent;
   }
+
+  /* Safari also fills its toolbar with a flat color under a sticky element
+     at the screen edge. Holding the frame with a scroll-driven transform
+     keeps it ordinary page content, which Safari shows under the toolbar. */
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .scroll-sequence-track > .scroll-sequence {
+        position: relative;
+        animation: hero-hold linear both;
+        animation-timeline: scroll(root block);
+        animation-range: 0px var(--hero-pin, 0px);
+      }
+    }
+  }
+}
+
+@keyframes hero-hold {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: translate3d(0, var(--hero-pin, 0px), 0);
+  }
 }
 
 html.hero-covering,
