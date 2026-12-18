@@ -1,6 +1,7 @@
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
+import { compactSequence } from './frameAssets'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -70,6 +71,19 @@ export function startSmoothScroll(frameCount: number) {
       return true
     },
   })
+  // On a phone Lenis only animates menu jumps. Its idle timer otherwise
+  // flips a class on <html> as a flick comes to rest, and Safari restyles
+  // the page right then, nudging the held hero frame.
+  if (compactSequence) {
+    const root = document.documentElement
+    root.classList.remove('lenis-scrolling', 'lenis-smooth')
+    Object.assign(lenis, {
+      updateClassName() {
+        root.classList.toggle('lenis', true)
+        root.classList.toggle('lenis-stopped', lenis.isStopped)
+      },
+    })
+  }
   scroll.lenis = lenis
   smoothScroll = lenis
   lenis.scrollTo(0, { immediate: true, force: true })

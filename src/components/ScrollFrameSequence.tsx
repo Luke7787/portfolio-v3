@@ -293,7 +293,7 @@ function ScrollFrameSequence({ onFirstFrameReady }: ScrollFrameSequenceProps) {
         drawCover(bitmap, restingQuality)
       }
 
-      canvas.classList.add('is-ready')
+      canvas.classList.toggle('is-ready', true)
       paintedVersion = cacheVersion
       if (!hasReportedFirstFrame) {
         hasReportedFirstFrame = true
