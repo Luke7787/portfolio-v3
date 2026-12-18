@@ -13,12 +13,43 @@ document.documentElement.appendChild(probe)
 let lockedHeight = 0
 
 function readScreenHeight() {
-  const viewport = window.visualViewport
-  const visual = viewport ? viewport.height + viewport.offsetTop : 0
+  const visual = window.visualViewport?.height ?? 0
   const layout = Math.max(window.innerHeight, document.documentElement.clientHeight, visual, probe.offsetHeight)
   const display = window.screen?.height ?? 0
   const fullDisplay = display > layout && display < layout * 1.6 ? display : 0
   return Math.ceil(Math.max(layout, fullDisplay))
+}
+
+// Scrolling back up shows the browser bars and can leave the pinned frame
+// short of the visible bottom. Extend it to that bottom without rebuilding
+// the pin, which would jump the scroll.
+function coverPinnedHero() {
+  if (!window.matchMedia(compactQuery).matches) return
+  const section = document.querySelector('.scroll-sequence')
+  if (!(section instanceof HTMLElement)) return
+  if (getComputedStyle(section).position !== 'fixed') {
+    section.style.minHeight = ''
+    return
+  }
+
+  const rect = section.getBoundingClientRect()
+  const viewHeight = window.visualViewport?.height ?? window.innerHeight
+  const gap = viewHeight - rect.bottom
+  if (gap <= 1) return
+
+  const next = Math.ceil(rect.height + gap)
+  section.style.maxHeight = 'none'
+  section.style.height = `${next}px`
+  section.style.minHeight = `${next}px`
+}
+
+let coverFrame = 0
+function scheduleCover() {
+  if (coverFrame !== 0) return
+  coverFrame = window.requestAnimationFrame(() => {
+    coverFrame = 0
+    coverPinnedHero()
+  })
 }
 
 function applyHeroScreen(allowShrink: boolean) {
@@ -38,7 +69,12 @@ function applyHeroScreen(allowShrink: boolean) {
 }
 
 applyHeroScreen(true)
-window.addEventListener('resize', () => applyHeroScreen(false))
+window.addEventListener('resize', () => {
+  applyHeroScreen(false)
+  scheduleCover()
+})
 window.addEventListener('orientationchange', () => applyHeroScreen(true))
-window.visualViewport?.addEventListener('resize', () => applyHeroScreen(false))
+window.addEventListener('scroll', scheduleCover, { passive: true })
+window.visualViewport?.addEventListener('resize', scheduleCover)
+window.visualViewport?.addEventListener('scroll', scheduleCover)
 window.matchMedia(compactQuery).addEventListener('change', () => applyHeroScreen(true))

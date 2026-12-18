@@ -112,7 +112,8 @@ function HeroChrome() {
       // Frozen when the page opens. A later toolbar resize must not drag
       // the name down while the home frame is still on screen.
       const homeY = (window.visualViewport?.height ?? window.innerHeight) / 2
-      let shownProgress = 0
+      let shown = 0
+      let followId = 0
 
       function measure() {
         const previous = title.style.transform
@@ -125,7 +126,7 @@ function HeroChrome() {
 
       function apply(progress: number) {
         const amount = Math.min(1, Math.max(0, progress))
-        shownProgress = amount
+        shown = amount
         const scale = 1 + (placement.scale - 1) * amount
         const y = homeY + (headerBandHeight / 2 - homeY) * amount
         title.style.transition = 'none'
@@ -134,35 +135,48 @@ function HeroChrome() {
         setSettled(amount >= 0.995)
       }
 
+      // Same deceleration desktop uses. Phone scroll positions arrive in
+      // jumps, so the name glides toward that curve instead of snapping.
+      function easeOut(progress: number) {
+        const amount = Math.min(1, Math.max(0, progress))
+        return 1 - (1 - amount) ** 3
+      }
+
       // The name stays put through the pinned frames. It travels to the
       // header only while the home section itself is leaving, then holds.
       function exitProgress() {
-        if (!(section instanceof HTMLElement)) return shownProgress
+        if (!(section instanceof HTMLElement)) return shown
         const height = section.offsetHeight || window.innerHeight
         const lifted = Math.max(0, -section.getBoundingClientRect().top)
         return Math.min(1, lifted / height)
       }
 
-      function sync() {
-        const next = exitProgress()
-        if (Math.abs(next - shownProgress) < 0.001) return
-        apply(next)
+      function follow() {
+        followId = 0
+        const target = easeOut(exitProgress())
+        const delta = target - shown
+        if (Math.abs(delta) < 0.0008) {
+          if (shown !== target) apply(target)
+          return
+        }
+        // Phone scroll ticks jump. Cap the name so one tick cannot throw it
+        // across the screen; small movements still stay with the finger.
+        const maxStep = 0.04
+        const step = Math.abs(delta) > maxStep ? Math.sign(delta) * maxStep : delta
+        apply(shown + step)
+        followId = window.requestAnimationFrame(follow)
+      }
+
+      function onScroll() {
+        if (followId === 0) followId = window.requestAnimationFrame(follow)
       }
 
       measure()
-      apply(exitProgress())
+      apply(easeOut(exitProgress()))
 
-      let scheduled = 0
-      const onScroll = () => {
-        if (scheduled !== 0) return
-        scheduled = window.requestAnimationFrame(() => {
-          scheduled = 0
-          sync()
-        })
-      }
       const onResize = () => {
         measure()
-        apply(shownProgress)
+        apply(shown)
       }
 
       window.addEventListener('scroll', onScroll, { passive: true })
@@ -170,13 +184,13 @@ function HeroChrome() {
 
       const fontsReady = document.fonts?.ready.then(() => {
         measure()
-        apply(shownProgress)
+        apply(shown)
       })
 
       return () => {
         window.removeEventListener('scroll', onScroll)
         window.removeEventListener('resize', onResize)
-        if (scheduled !== 0) window.cancelAnimationFrame(scheduled)
+        if (followId !== 0) window.cancelAnimationFrame(followId)
         title.style.transition = ''
         title.style.transform = ''
         title.style.top = ''
