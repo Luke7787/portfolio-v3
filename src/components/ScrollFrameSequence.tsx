@@ -607,17 +607,31 @@ function ScrollFrameSequence({ onFirstFrameReady }: ScrollFrameSequenceProps) {
     // the rest with a flat color. On a phone the section is held inside a
     // taller track instead, so Safari paints the frame under the toolbar.
     const track = compactSequence ? section.parentElement : null
+    // Safari runs the hold on its scrolling thread only while the keyframes
+    // stay fixed numbers. Rewriting them mid-scroll drops it back to the
+    // main thread, where a busy frame decode lets the picture slip.
+    const holdStyle = track instanceof HTMLElement ? document.createElement('style') : null
+    if (holdStyle) document.head.appendChild(holdStyle)
+    let holdDistance = 0
     function sizeTrack() {
       if (!(track instanceof HTMLElement)) return
-      const pin = `${pinDistance()}px`
-      const height = `${section.offsetHeight + pinDistance()}px`
+      const height = `${section.offsetHeight + holdDistance}px`
       if (track.style.height !== height) track.style.height = height
-      if (track.style.getPropertyValue('--hero-pin') !== pin) {
-        track.style.setProperty('--hero-pin', pin)
-      }
     }
-    sizeTrack()
-    ScrollTrigger.addEventListener('refreshInit', sizeTrack)
+    function measureHold() {
+      if (!(track instanceof HTMLElement) || !holdStyle) return
+      const distance = pinDistance()
+      if (distance !== holdDistance) {
+        holdDistance = distance
+        track.style.setProperty('--hero-pin', `${distance}px`)
+        holdStyle.textContent =
+          `@keyframes hero-hold{from{transform:translate3d(0,0,0)}` +
+          `to{transform:translate3d(0,${distance}px,0)}}`
+      }
+      sizeTrack()
+    }
+    measureHold()
+    ScrollTrigger.addEventListener('refreshInit', measureHold)
     const trackObserver = new ResizeObserver(sizeTrack)
     if (track instanceof HTMLElement) trackObserver.observe(section)
 
@@ -667,7 +681,8 @@ function ScrollFrameSequence({ onFirstFrameReady }: ScrollFrameSequenceProps) {
       media.revert()
       observer.disconnect()
       trackObserver.disconnect()
-      ScrollTrigger.removeEventListener('refreshInit', sizeTrack)
+      ScrollTrigger.removeEventListener('refreshInit', measureHold)
+      holdStyle?.remove()
       for (const controller of loading.values()) controller.abort()
       for (const entry of cache.values()) entry.bitmap.close()
       for (const entry of sharpCache.values()) entry.bitmap.close()

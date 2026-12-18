@@ -90,7 +90,11 @@ function syncHeroFrame() {
   }
 
   const box = viewportBox()
-  document.documentElement.style.setProperty('--hero-screen', `${box.cover}px`)
+  const root = document.documentElement.style
+  const screenHeight = `${box.cover}px`
+  if (root.getPropertyValue('--hero-screen') !== screenHeight) {
+    root.setProperty('--hero-screen', screenHeight)
+  }
   if (!(section instanceof HTMLElement)) return
 
   const fixed = getComputedStyle(section).position === 'fixed'

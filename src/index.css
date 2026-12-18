@@ -94,6 +94,8 @@ html::-webkit-scrollbar-thumb {
   /* Safari also fills its toolbar with a flat color under a sticky element
      at the screen edge. Holding the frame with a scroll-driven transform
      keeps it ordinary page content, which Safari shows under the toolbar. */
+  /* The hero-hold keyframes are written by ScrollFrameSequence with the
+     measured hold distance. */
   @supports (animation-timeline: scroll()) {
     @media (prefers-reduced-motion: no-preference) {
       .scroll-sequence-track > .scroll-sequence {
@@ -103,16 +105,6 @@ html::-webkit-scrollbar-thumb {
         animation-range: 0px var(--hero-pin, 0px);
       }
     }
-  }
-}
-
-@keyframes hero-hold {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-
-  to {
-    transform: translate3d(0, var(--hero-pin, 0px), 0);
   }
 }
 
