@@ -135,6 +135,7 @@ function HeroChrome() {
       // leaves, the name moves to the header and stays there until home
       // is back, instead of following the scroll position.
       function pastHome() {
+        if (!(section instanceof HTMLElement)) return false
         const top = section.getBoundingClientRect().top
         return atHeader ? top < -8 : top < -72
       }
