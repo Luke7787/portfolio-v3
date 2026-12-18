@@ -41,7 +41,7 @@ const mobileFrameUrls = readFrames(mobileAssets, 'optimized-video-frames-mobile'
 export const compactSequence = window.matchMedia('(max-width: 768px), (pointer: coarse)').matches
 
 export const frameSource = compactSequence
-  ? { width: 960, height: 540, maxPixelRatio: 1 }
+  ? { width: 1600, height: 900, maxPixelRatio: 2 }
   : { width: 1920, height: 1080, maxPixelRatio: 1.5 }
 
 export const frameUrls = compactSequence ? mobileFrameUrls : desktopFrameUrls

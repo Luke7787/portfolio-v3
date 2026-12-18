@@ -16,8 +16,11 @@ const maxDevicePixelRatio = frameSource.maxPixelRatio
 const maxConcurrentLoads = compactSequence ? 2 : 4
 const sharpBehind = 2
 const sharpAhead = 3
-const previewBehind = compactSequence ? frameUrls.length : 8
-const previewAhead = compactSequence ? frameUrls.length : 16
+const previewBehind = compactSequence ? 4 : 8
+const previewAhead = compactSequence ? 12 : 16
+// Portrait cover-crop is a narrow slice. On a phone the middle of the
+// frame is mostly river and rooftops, so the slice sits toward the pagoda.
+const coverFocusX = compactSequence ? 0.82 : 0.5
 
 type CachedFrame = {
   bitmap: ImageBitmap
@@ -193,8 +196,10 @@ function ScrollFrameSequence({ onFirstFrameReady }: ScrollFrameSequenceProps) {
       const scale = Math.max(canvas.width / bitmap.width, canvas.height / bitmap.height)
       let cropWidth = canvas.width / scale
       let cropHeight = canvas.height / scale
-      let originX = (bitmap.width - cropWidth) / 2
-      let originY = (bitmap.height - cropHeight) / 2
+      const slackX = Math.max(0, bitmap.width - cropWidth)
+      const slackY = Math.max(0, bitmap.height - cropHeight)
+      let originX = slackX * coverFocusX
+      let originY = slackY / 2
       // A 1:1 crop should land on whole pixels. Fractional source rects
       // make the browser resample a frame that is already the right size.
       if (Math.abs(scale - 1) < 0.02) {
@@ -268,7 +273,7 @@ function ScrollFrameSequence({ onFirstFrameReady }: ScrollFrameSequenceProps) {
         const index = clamp(Math.round(position), 0, lastFrame)
         const bitmap = previewBitmap(index) ?? sharpBitmap(index) ?? nearestBitmap(shown)
         if (!bitmap) return false
-        drawCover(bitmap, compactSequence && isScrolling ? 'low' : isScrolling ? 'medium' : restingQuality)
+        drawCover(bitmap, isScrolling ? 'medium' : restingQuality)
       } else if (lower !== upper) {
         const lowerBitmap = sharpBitmap(lower) ?? previewBitmap(lower)
         const upperBitmap = sharpBitmap(upper) ?? previewBitmap(upper)
@@ -537,7 +542,8 @@ function ScrollFrameSequence({ onFirstFrameReady }: ScrollFrameSequenceProps) {
     let pinTrigger: ScrollTrigger | null = null
 
     function applyPose(pose: { lifted: number; scale: number }) {
-      if (pose.lifted < 1) {
+      // Shrinking the picture on a phone uncovers the white section behind it.
+      if (compactSequence || pose.lifted < 1) {
         if (canvas.style.transform) {
           canvas.style.transform = ''
           canvas.style.opacity = ''
