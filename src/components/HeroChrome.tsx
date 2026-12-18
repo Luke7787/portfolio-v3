@@ -146,7 +146,10 @@ function HeroChrome() {
       // header only while the home section itself is leaving, then holds.
       function exitProgress() {
         if (!(section instanceof HTMLElement)) return shown
-        const height = section.offsetHeight || window.innerHeight
+        const view = window.visualViewport?.height ?? window.innerHeight
+        // The phone frame is taller than the screen so it can run under the
+        // toolbar. The name still finishes over the visible height.
+        const height = Math.min(section.offsetHeight || view, view) || view
         const lifted = Math.max(0, -section.getBoundingClientRect().top)
         return Math.min(1, lifted / height)
       }
