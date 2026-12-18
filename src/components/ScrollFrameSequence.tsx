@@ -14,8 +14,10 @@ const sourceWidth = 3840
 const sourceHeight = 2160
 const maxDevicePixelRatio = 2
 const maxConcurrentLoads = 3
-const sharpBehind = 4
-const sharpAhead = 8
+const sharpBehind = 2
+const sharpAhead = 3
+const previewBehind = 4
+const previewAhead = 6
 
 type CachedFrame = {
   bitmap: ImageBitmap
@@ -101,16 +103,26 @@ function ScrollFrameSequence({ onFirstFrameReady }: ScrollFrameSequenceProps) {
     function layout() {
       const viewWidth = Math.max(1, section.clientWidth)
       const viewHeight = Math.max(1, section.clientHeight)
-      const pixelRatio = Math.min(window.devicePixelRatio || 1, maxDevicePixelRatio)
+      const compactDevice =
+        window.matchMedia('(max-width: 768px), (pointer: coarse)').matches
+      const pixelRatio = Math.min(
+        window.devicePixelRatio || 1,
+        compactDevice ? 1.5 : maxDevicePixelRatio,
+      )
       const pixelWidth = Math.max(1, Math.round(viewWidth * pixelRatio))
       const pixelHeight = Math.max(1, Math.round(viewHeight * pixelRatio))
-      const fullResolution = sizedFrame(sourceWidth)
+      const coverWidth = Math.max(
+        pixelWidth,
+        Math.ceil((pixelHeight * sourceWidth) / sourceHeight),
+      )
+      const sharp = sizedFrame(coverWidth)
+      const preview = sizedFrame(Math.max(960, Math.floor(coverWidth * 0.7)))
 
       return {
-        previewWidth: fullResolution.frameWidth,
-        previewHeight: fullResolution.frameHeight,
-        sharpWidth: fullResolution.frameWidth,
-        sharpHeight: fullResolution.frameHeight,
+        previewWidth: preview.frameWidth,
+        previewHeight: preview.frameHeight,
+        sharpWidth: sharp.frameWidth,
+        sharpHeight: sharp.frameHeight,
         canvasWidth: pixelWidth,
         canvasHeight: pixelHeight,
       }
@@ -147,10 +159,14 @@ function ScrollFrameSequence({ onFirstFrameReady }: ScrollFrameSequenceProps) {
     }
 
     function trimCache() {
-      const visible = new Set([Math.floor(shown), Math.ceil(shown)])
+      const keep = new Set<number>()
+      const origin = Math.floor(shown)
+      for (let index = origin - previewBehind; index <= origin + previewAhead; index += 1) {
+        if (index >= 0 && index <= lastFrame) keep.add(index)
+      }
       for (const [index, entry] of cache) {
         const stale = entry.width !== decodeWidth || entry.height !== decodeHeight
-        if (!stale || visible.has(index)) continue
+        if (!stale && keep.has(index)) continue
         entry.bitmap.close()
         cache.delete(index)
         cacheVersion += 1
@@ -271,12 +287,12 @@ function ScrollFrameSequence({ onFirstFrameReady }: ScrollFrameSequenceProps) {
       const upperSharp = sharpBitmap(upper)
       context.globalAlpha = 1
 
-      if (lower !== upper && lowerSharp && upperSharp) {
+      if (!isScrolling && lower !== upper && lowerSharp && upperSharp) {
         drawCover(lowerSharp)
         context.globalAlpha = shown - lower
         drawCover(upperSharp)
         context.globalAlpha = 1
-      } else if (lower === upper && lowerSharp) {
+      } else if (!isScrolling && lower === upper && lowerSharp) {
         drawCover(lowerSharp)
       } else {
         const lowerBitmap = previewBitmap(lower)
@@ -351,12 +367,14 @@ function ScrollFrameSequence({ onFirstFrameReady }: ScrollFrameSequenceProps) {
         .slice(0, 10)
         .every((index) => isFresh(index) || failed.has(index))
       const previewComplete = loadOrder().every((index) => isFresh(index) || failed.has(index))
-      const settling = Math.abs(target - shown) < 0.75
+      const settling = !isScrolling && Math.abs(target - shown) < 0.75
       if (nearbyReady && (settling || previewComplete)) {
         for (const index of sharpKeep()) push(index, 'sharp')
       }
 
-      for (const index of loadOrder()) push(index, 'preview')
+      for (const index of loadOrder().slice(0, previewBehind + previewAhead + 1)) {
+        push(index, 'preview')
+      }
       return tasks
     }
 
@@ -527,12 +545,24 @@ function ScrollFrameSequence({ onFirstFrameReady }: ScrollFrameSequenceProps) {
     }
 
     let lastFrameTime = performance.now()
+    let isScrolling = false
+    let lastTarget = target
+    let lastScrollActivity = lastFrameTime
     const onFrame = (now: number) => {
       if (disposed) return
       paintRequest = window.requestAnimationFrame(onFrame)
       if (motionAllowed) {
         const pose = playhead()
         target = pose.frame
+        if (Math.abs(target - lastTarget) > 0.0001) {
+          isScrolling = true
+          lastScrollActivity = now
+          lastTarget = target
+        }
+        if (isScrolling && now - lastScrollActivity > 140) {
+          isScrolling = false
+          pumpLoads()
+        }
         if (pose.lifted < 1) {
           if (canvas.style.transform) {
             canvas.style.transform = ''
