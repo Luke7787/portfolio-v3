@@ -1378,11 +1378,20 @@ html::-webkit-scrollbar-thumb {
   }
 }
 
+@media (max-width: 768px), (pointer: coarse) {
+  .hero-mark {
+    transition:
+      top 420ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .section-nav__link,
   .header-links__link,
   .menu-toggle__icon,
-  .menu-toggle__line {
+  .menu-toggle__line,
+  .hero-mark {
     transition: none;
   }
 }
