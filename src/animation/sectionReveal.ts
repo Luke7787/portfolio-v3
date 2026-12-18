@@ -1,3 +1,5 @@
+import { onPageScroll } from './pageScroll'
+
 type RevealPiece = {
   node: HTMLElement
   offset: number
@@ -22,6 +24,7 @@ const entries = new Set<RevealEntry>()
 const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
 let frameRequest = 0
 let listening = false
+let stopScroll = () => {}
 
 function clamp(value: number, min: number, max: number) {
   return Math.max(min, Math.min(max, value))
@@ -102,7 +105,7 @@ function onMotionChange() {
 function ensureListening() {
   if (listening) return
   listening = true
-  window.addEventListener('scroll', requestApply, { passive: true })
+  stopScroll = onPageScroll(requestApply)
   window.addEventListener('resize', requestApply)
   motionQuery.addEventListener('change', onMotionChange)
 }
@@ -110,7 +113,7 @@ function ensureListening() {
 function stopListening() {
   if (!listening) return
   listening = false
-  window.removeEventListener('scroll', requestApply)
+  stopScroll()
   window.removeEventListener('resize', requestApply)
   motionQuery.removeEventListener('change', onMotionChange)
   if (frameRequest !== 0) {

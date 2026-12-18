@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { scrollToTarget, setScrollLocked } from '../animation/smoothScroll.ts'
+import { notifyPageScroll, onPageScroll, pageScrollTop } from '../animation/pageScroll.ts'
 
 const sections = [
   { id: 'home', label: 'Home' },
@@ -34,7 +35,7 @@ function sectionTop(id: SectionId) {
   if (id === 'home') return 0
   const section = document.getElementById(id)
   if (!section) return 0
-  return section.getBoundingClientRect().top + window.scrollY
+  return section.getBoundingClientRect().top + pageScrollTop()
 }
 
 function SiteNav() {
@@ -75,11 +76,11 @@ function SiteNav() {
     }
 
     update()
-    window.addEventListener('scroll', onScroll, { passive: true })
+    const stopScroll = onPageScroll(onScroll)
     window.addEventListener('resize', onScroll)
 
     return () => {
-      window.removeEventListener('scroll', onScroll)
+      stopScroll()
       window.removeEventListener('resize', onScroll)
       if (frame !== 0) window.cancelAnimationFrame(frame)
     }
@@ -117,7 +118,7 @@ function SiteNav() {
     scrollToTarget(sectionTop(id), () => {
       scrollingRef.current = false
       setIsScrolling(false)
-      window.dispatchEvent(new Event('scroll'))
+      notifyPageScroll()
     })
   }
 

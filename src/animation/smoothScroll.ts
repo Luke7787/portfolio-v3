@@ -1,7 +1,13 @@
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
-import { compactSequence } from './frameAssets'
+import {
+  bodyScrolls,
+  notifyPageScroll,
+  onPageScroll,
+  pageScrollTop,
+  scrollPageTo,
+} from './pageScroll'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -32,6 +38,7 @@ export function startAtHome() {
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
   if (location.hash) history.replaceState(null, '', location.pathname + location.search)
   window.scrollTo(0, 0)
+  scrollPageTo(0)
   ScrollTrigger.clearScrollMemory('manual')
   smoothScroll?.scrollTo(0, { immediate: true, force: true })
 }
@@ -44,7 +51,9 @@ export function startSmoothScroll(frameCount: number) {
     lenis: null as Lenis | null,
   }
 
+  const content = document.getElementById('root')
   const lenis = new Lenis({
+    ...(bodyScrolls && content ? { wrapper: document.body, content } : {}),
     lerp: scrollLerp,
     smoothWheel: true,
     autoRaf: false,
@@ -72,10 +81,10 @@ export function startSmoothScroll(frameCount: number) {
     },
   })
   // On a phone Lenis only animates menu jumps. Its idle timer otherwise
-  // flips a class on <html> as a flick comes to rest, and Safari restyles
-  // the page right then, nudging the held hero frame.
-  if (compactSequence) {
-    const root = document.documentElement
+  // flips a class on the scroller as a flick comes to rest, restyling the
+  // page right as the held hero frame settles.
+  if (bodyScrolls) {
+    const root = document.body
     root.classList.remove('lenis-scrolling', 'lenis-smooth')
     Object.assign(lenis, {
       updateClassName() {
@@ -101,7 +110,7 @@ export function startSmoothScroll(frameCount: number) {
   const onPageShow = (event: PageTransitionEvent) => {
     if (!event.persisted) return
     startAtHome()
-    window.dispatchEvent(new Event('scroll'))
+    notifyPageScroll()
   }
   window.addEventListener('pageshow', onPageShow)
 
@@ -122,7 +131,8 @@ export function setScrollLocked(locked: boolean) {
     else smoothScroll.start()
     return
   }
-  document.documentElement.style.overflow = locked ? 'hidden' : ''
+  const scroller = bodyScrolls ? document.body : document.documentElement
+  scroller.style.overflow = locked ? 'hidden' : ''
 }
 
 export function scrollToTarget(top: number, onComplete?: () => void) {
@@ -130,16 +140,19 @@ export function scrollToTarget(top: number, onComplete?: () => void) {
   const finish = () => onComplete?.()
   const lenis = smoothScroll
   if (!lenis || reducedMotion) {
-    window.scrollTo({ top, behavior: reducedMotion ? 'auto' : 'smooth' })
+    scrollPageTo(top, reducedMotion ? 'auto' : 'smooth')
     if (reducedMotion || !onComplete) {
       finish()
       return
     }
-    window.addEventListener('scrollend', finish, { once: true })
+    const stop = onPageScroll(() => {
+      stop()
+      finish()
+    }, 'scrollend')
     return
   }
 
-  const distance = Math.abs(top - window.scrollY)
+  const distance = Math.abs(top - pageScrollTop())
   const duration = Math.min(1.35, Math.max(0.7, distance / 1600))
   lenis.scrollTo(top, { duration, force: true, onComplete: finish })
 }

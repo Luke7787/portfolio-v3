@@ -1,5 +1,6 @@
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { onPageScroll } from './pageScroll'
 
 const compactQuery = '(max-width: 768px), (pointer: coarse)'
 
@@ -129,7 +130,7 @@ ScrollTrigger.addEventListener('refresh', scheduleSync)
 
 window.addEventListener('resize', scheduleSync)
 window.addEventListener('orientationchange', scheduleSync)
-window.addEventListener('scroll', scheduleSync, { passive: true })
+onPageScroll(scheduleSync)
 window.visualViewport?.addEventListener('resize', scheduleSync)
 window.visualViewport?.addEventListener('scroll', scheduleSync)
 window.matchMedia(compactQuery).addEventListener('change', scheduleSync)

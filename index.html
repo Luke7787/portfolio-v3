@@ -22,6 +22,7 @@
       if (location.hash) history.replaceState(null, '', location.pathname + location.search)
       scrollTo(0, 0)
       if (matchMedia('(max-width: 768px), (pointer: coarse)').matches) {
+        document.documentElement.classList.add('body-scroll')
         var viewport = window.visualViewport
         var visual = viewport ? viewport.height : window.innerHeight
         var offset = viewport ? Math.max(0, viewport.offsetTop) : 0

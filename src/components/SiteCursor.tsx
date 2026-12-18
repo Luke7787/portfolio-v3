@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { onPageScroll } from '../animation/pageScroll.ts'
 
 const interactiveSelector = 'a, button, input, textarea, select, summary, [role="button"]'
 
@@ -53,14 +54,14 @@ function SiteCursor() {
 
     window.addEventListener('pointermove', place)
     window.addEventListener('pointerdown', place)
-    window.addEventListener('scroll', onScroll, { passive: true })
+    const stopScroll = onPageScroll(onScroll)
     document.documentElement.addEventListener('mouseleave', hide)
     window.addEventListener('blur', hide)
 
     return () => {
       window.removeEventListener('pointermove', place)
       window.removeEventListener('pointerdown', place)
-      window.removeEventListener('scroll', onScroll)
+      stopScroll()
       document.documentElement.removeEventListener('mouseleave', hide)
       window.removeEventListener('blur', hide)
       if (scrollRequest !== 0) window.cancelAnimationFrame(scrollRequest)

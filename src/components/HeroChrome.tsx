@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { onPageScroll } from '../animation/pageScroll.ts'
 
 const homeEvent = 'portfolio-home'
 
@@ -179,7 +180,7 @@ function HeroChrome() {
         apply(shown)
       }
 
-      window.addEventListener('scroll', onScroll, { passive: true })
+      const stopScroll = onPageScroll(onScroll)
       window.addEventListener('resize', onResize)
 
       const fontsReady = document.fonts?.ready.then(() => {
@@ -188,7 +189,7 @@ function HeroChrome() {
       })
 
       return () => {
-        window.removeEventListener('scroll', onScroll)
+        stopScroll()
         window.removeEventListener('resize', onResize)
         if (followId !== 0) window.cancelAnimationFrame(followId)
         title.style.transition = ''

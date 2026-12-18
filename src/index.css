@@ -83,29 +83,32 @@ html::-webkit-scrollbar-thumb {
     position: relative;
   }
 
-  /* Safari tints its toolbar with the background of a sticky element at the
-     screen edge. Without one, the frame itself shows through the toolbar. */
+  /* Sticky to the body scroller, not the window, so Safari treats the frame
+     as ordinary content and shows it under the toolbar. */
   .scroll-sequence-track > .scroll-sequence {
     position: sticky;
     top: 0;
     background: transparent;
   }
+}
 
-  /* Safari also fills its toolbar with a flat color under a sticky element
-     at the screen edge. Holding the frame with a scroll-driven transform
-     keeps it ordinary page content, which Safari shows under the toolbar. */
-  /* The hero-hold keyframes are written by ScrollFrameSequence with the
-     measured hold distance. */
-  @supports (animation-timeline: scroll()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .scroll-sequence-track > .scroll-sequence {
-        position: relative;
-        animation: hero-hold linear both;
-        animation-timeline: scroll(root block);
-        animation-range: 0px var(--hero-pin, 0px);
-      }
-    }
-  }
+/* The body reaches the bottom of the screen, under Safari's toolbar. The
+   padding lets the end of the page scroll up above the toolbar. */
+html.body-scroll {
+  height: 100%;
+  overflow: hidden;
+}
+
+html.body-scroll body {
+  height: var(--hero-screen, 100lvh);
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: none;
+}
+
+html.body-scroll #root {
+  padding-bottom: max(0px, calc(var(--hero-screen, 100lvh) - 100svh));
 }
 
 html.hero-covering,
