@@ -11,7 +11,7 @@ import {
 
 gsap.registerPlugin(ScrollTrigger)
 
-export const pinScreens = 1.25
+export const pinScreens = 0.75
 export const maxScrubFramesPerSecond = 72
 const scrollLerp = 0.2
 // The lead cap stays at the distance tuned for the slower lerp, so a flick
