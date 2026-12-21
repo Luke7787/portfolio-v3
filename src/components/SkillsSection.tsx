@@ -1,77 +1,6 @@
 import { useEffect, useRef } from 'react'
-import type { IconType } from 'react-icons'
 import { bindSectionReveal, type RevealSpec } from '../animation/sectionReveal.ts'
-import { FaAws } from 'react-icons/fa'
-import {
-  SiAxios,
-  SiC,
-  SiCplusplus,
-  SiCss,
-  SiDocker,
-  SiExpo,
-  SiExpress,
-  SiFigma,
-  SiGithub,
-  SiHtml5,
-  SiJavascript,
-  SiLinux,
-  SiMongodb,
-  SiNextdotjs,
-  SiNodedotjs,
-  SiOpenjdk,
-  SiPostgresql,
-  SiPostman,
-  SiPrisma,
-  SiPython,
-  SiReact,
-  SiRender,
-  SiSharp,
-  SiTailwindcss,
-  SiTypescript,
-} from 'react-icons/si'
-import { TbBrandAzure } from 'react-icons/tb'
-
-type Skill = {
-  name: string
-  Icon: IconType
-}
-
-const rowOne: Skill[] = [
-  { name: 'TypeScript', Icon: SiTypescript },
-  { name: 'JavaScript', Icon: SiJavascript },
-  { name: 'Python', Icon: SiPython },
-  { name: 'Java', Icon: SiOpenjdk },
-  { name: 'C', Icon: SiC },
-  { name: 'C++', Icon: SiCplusplus },
-  { name: 'React.js', Icon: SiReact },
-  { name: 'Next.js', Icon: SiNextdotjs },
-  { name: 'Node.js', Icon: SiNodedotjs },
-  { name: 'Express.js', Icon: SiExpress },
-]
-
-const rowTwo: Skill[] = [
-  { name: 'Prisma ORM', Icon: SiPrisma },
-  { name: 'Axios', Icon: SiAxios },
-  { name: 'PostgreSQL', Icon: SiPostgresql },
-  { name: 'MongoDB', Icon: SiMongodb },
-  { name: 'AWS', Icon: FaAws },
-  { name: 'Azure', Icon: TbBrandAzure },
-  { name: 'Docker', Icon: SiDocker },
-  { name: 'GitHub', Icon: SiGithub },
-  { name: 'Render', Icon: SiRender },
-  { name: 'Linux', Icon: SiLinux },
-]
-
-const rowThree: Skill[] = [
-  { name: 'C#', Icon: SiSharp },
-  { name: 'HTML', Icon: SiHtml5 },
-  { name: 'CSS', Icon: SiCss },
-  { name: 'React Native', Icon: SiReact },
-  { name: 'Tailwind CSS', Icon: SiTailwindcss },
-  { name: 'Postman', Icon: SiPostman },
-  { name: 'Expo', Icon: SiExpo },
-  { name: 'Figma', Icon: SiFigma },
-]
+import { skillRows, type Skill } from '../data/skills.ts'
 
 function SkillCard({ skill }: { skill: Skill }) {
   const Icon = skill.Icon
@@ -146,9 +75,9 @@ function SkillsSection() {
         Technical Skills
       </h2>
       <div className="skills-section__rows">
-        <SkillRow skills={rowOne} direction="left" />
-        <SkillRow skills={rowTwo} direction="right" />
-        <SkillRow skills={rowThree} direction="left-alt" />
+        <SkillRow skills={skillRows[0]} direction="left" />
+        <SkillRow skills={skillRows[1]} direction="right" />
+        <SkillRow skills={skillRows[2]} direction="left-alt" />
       </div>
     </section>
   )

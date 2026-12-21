@@ -1,16 +1,105 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { FaGithub, FaInstagram, FaLinkedin, FaRegClipboard } from 'react-icons/fa'
+import { pageScrollTop } from '../animation/pageScroll.ts'
 import { bindSectionReveal, type RevealSpec } from '../animation/sectionReveal.ts'
+import { scrollToTarget } from '../animation/smoothScroll.ts'
+import { allSkills } from '../data/skills.ts'
 
+const contactSkills = allSkills.filter((skill) => skill.name !== 'C#')
 const emailAddress = 'lukewzhuang@gmail.com'
 const phoneNumber = '(415) 837-8686'
+const ctaArrowPath =
+  'M15 1 L17 1 L17 2 L18 2 L18 3 L19 3 L19 4 L20 4 L20 5 L21 5 L21 6 L22 6 L22 7 L23 7 L23 8 L24 8 L24 9 L25 9 L25 10 L26 10 L26 11 L25 11 L25 12 L24 12 L24 13 L23 13 L23 14 L22 14 L22 15 L21 15 L21 16 L20 16 L20 17 L19 17 L19 18 L18 18 L18 19 L17 19 L17 20 L15 20 L15 19 L14 19 L14 17 L14 16 L15 16 L15 15 L16 15 L16 14 L17 14 L17 13 L18 13 L18 12 L16 12 L14 12 L12 12 L10 12 L9 12 L9 13 L7 13 L7 14 L6 14 L6 16 L5 16 L5 18 L5 20 L6 20 L6 21 L7 21 L7 22 L9 22 L10 22 L10 23 L12 23 L14 23 L16 23 L18 23 L18 25 L18 27 L16 27 L14 27 L12 27 L10 27 L10 26 L8 26 L6 26 L6 25 L4 25 L4 24 L3 24 L3 22 L2 22 L2 20 L1 20 L1 18 L1 16 L1 14 L2 14 L2 12 L3 12 L3 11 L4 11 L4 10 L6 10 L6 9 L8 9 L9 9 L9 8 L11 8 L13 8 L15 8 L17 8 L18 8 L18 7 L17 7 L17 6 L16 6 L16 5 L15 5 L15 4 L14 4 L14 2 L15 2 L15 1 Z'
+
+const pageLinks = [
+  { id: 'home', label: 'Home' },
+  { id: 'about', label: 'About' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'activity', label: 'Activity' },
+  { id: 'skills', label: 'Skills' },
+] as const
 
 const socialLinks = [
   { href: 'https://github.com/Luke7787', label: 'GitHub', Icon: FaGithub },
   { href: 'https://www.linkedin.com/in/zhuangluke/', label: 'LinkedIn', Icon: FaLinkedin },
   { href: 'https://www.instagram.com/lukez7787/', label: 'Instagram', Icon: FaInstagram },
 ]
+
+function n(value: number) {
+  return Math.round(value * 100) / 100
+}
+
+function footerMask(
+  width: number,
+  height: number,
+  band: number,
+  leftCut: number,
+  rightCut: number,
+  topR: number,
+  span: number,
+) {
+  const shelf = height - band
+  const outerR = Math.min(band, 34, width / 2 - 1)
+  const stemLeft = leftCut
+  const leftSpan = Math.min(span, Math.max(16, leftCut - outerR - 6))
+  const leftEnd = stemLeft - leftSpan
+  const lx = (u: number) => n(leftEnd + u * leftSpan)
+  const ly = (v: number) => n(shelf + v * band)
+  const leftCurve = [
+    `H ${n(stemLeft)}`,
+    `C ${lx(0.87)} ${ly(1)} ${lx(0.745)} ${ly(0.91)} ${lx(0.648)} ${ly(0.749)}`,
+    `L ${lx(0.352)} ${ly(0.251)}`,
+    `C ${lx(0.255)} ${ly(0.09)} ${lx(0.13)} ${ly(0)} ${lx(0)} ${ly(0)}`,
+    `H ${n(outerR)}`,
+    `Q 0 ${n(shelf)} 0 ${n(shelf - outerR)}`,
+    `V ${n(topR)}`,
+    `Q 0 0 ${n(topR)} 0`,
+    'Z',
+  ]
+
+  let rightSide: string[]
+  if (rightCut < 1) {
+    rightSide = [
+      `V ${n(height - outerR)}`,
+      `Q ${n(width)} ${n(height)} ${n(width - outerR)} ${n(height)}`,
+    ]
+  } else {
+    const stemRight = width - rightCut
+    const rightSpan = Math.min(span, Math.max(16, rightCut - outerR - 6))
+    const rightStart = stemRight + rightSpan
+    const rx = (u: number) => n(rightStart - u * rightSpan)
+    const ry = (v: number) => n(shelf + v * band)
+    rightSide = [
+      `V ${n(shelf - outerR)}`,
+      `Q ${n(width)} ${n(shelf)} ${n(width - outerR)} ${n(shelf)}`,
+      `H ${n(rightStart)}`,
+      `C ${rx(0.13)} ${ry(0)} ${rx(0.255)} ${ry(0.09)} ${rx(0.352)} ${ry(0.251)}`,
+      `L ${rx(0.648)} ${ry(0.749)}`,
+      `C ${rx(0.745)} ${ry(0.91)} ${rx(0.87)} ${ry(1)} ${rx(1)} ${ry(1)}`,
+    ]
+  }
+
+  const d = [
+    `M ${n(topR)} 0`,
+    `H ${n(width - topR)}`,
+    `Q ${n(width)} 0 ${n(width)} ${n(topR)}`,
+    ...rightSide,
+    ...leftCurve,
+  ].join(' ')
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none"><path fill="#fff" d="${d}"/></svg>`
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
+}
+
+function goToSection(id: string) {
+  if (id === 'home') {
+    scrollToTarget(0)
+    return
+  }
+  const node = document.getElementById(id)
+  if (!node) return
+  scrollToTarget(node.getBoundingClientRect().top + pageScrollTop())
+}
 
 function ContactSection() {
   const sectionRef = useRef<HTMLElement>(null)
@@ -26,20 +115,99 @@ function ContactSection() {
     const section = sectionRef.current
     if (!section) return
 
+    const stage = section.querySelector<HTMLElement>('.contact-stage')
+    const leftText = section.querySelector<HTMLElement>('.contact-section__colophon p')
+    const rightText = section.querySelector<HTMLElement>('.contact-section__colophon a')
+    if (!stage || !leftText || !rightText) return
+
+    const syncCuts = () => {
+      const narrow = window.matchMedia('(max-width: 560px)').matches
+      const shell = stage.querySelector<HTMLElement>('.contact-shell')
+      if (!shell) return
+      const width = shell.clientWidth
+      const height = shell.clientHeight
+      if (width < 2 || height < 2) return
+
+      const shellBox = shell.getBoundingClientRect()
+      const leftTextEnd = leftText.getBoundingClientRect().right - shellBox.left
+      const gap = narrow ? 10 : 16
+      const minStem = narrow ? 24 : 96
+      const idealSpan = narrow ? 36 : 64
+      let span: number
+      let leftCut: number
+      let rightCut: number
+      if (narrow) {
+        const roomForCurve = width - leftTextEnd - gap - minStem
+        span = Math.max(12, Math.min(idealSpan, roomForCurve))
+        leftCut = Math.ceil(leftTextEnd + gap + span)
+        rightCut = 0
+      } else {
+        const rightTextStart = rightText.getBoundingClientRect().left - shellBox.left
+        const roomForCurves = rightTextStart - leftTextEnd - gap * 2 - minStem
+        span = Math.max(12, Math.min(idealSpan, roomForCurves / 2))
+        leftCut = Math.ceil(leftTextEnd + gap + span)
+        rightCut = Math.ceil(width - (rightTextStart - gap - span))
+      }
+      stage.style.setProperty('--left-cut', `${leftCut}px`)
+      stage.style.setProperty('--right-cut', `${rightCut}px`)
+
+      const band = Number.parseFloat(getComputedStyle(stage).getPropertyValue('--band')) || (narrow ? 20 : 32)
+      const topR = narrow ? 22 : 32
+      const mask = footerMask(width, height, band, leftCut, rightCut, topR, span)
+      shell.style.maskImage = mask
+      shell.style.webkitMaskImage = mask
+    }
+
+    syncCuts()
+    const observer = new ResizeObserver(syncCuts)
+    observer.observe(stage)
+    observer.observe(leftText)
+    observer.observe(rightText)
+    const narrowQuery = window.matchMedia('(max-width: 560px)')
+    narrowQuery.addEventListener('change', syncCuts)
+    let cancelled = false
+    void document.fonts.ready.then(() => {
+      if (!cancelled) syncCuts()
+    })
+
+    return () => {
+      cancelled = true
+      observer.disconnect()
+      narrowQuery.removeEventListener('change', syncCuts)
+    }
+  }, [])
+
+  useEffect(() => {
+    const section = sectionRef.current
+    if (!section) return
+
     const pieces: RevealSpec[] = []
     const detailPieces: Array<[string, number, number]> = [
-      ['.contact-section__title', 0, 20],
-      ['.contact-section__lede', 0.1, 16],
-      ['.contact-section__details', 0.2, 14],
-      ['.contact-section__social', 0.34, 12],
-      ['.contact-section__colophon', 0.5, 10],
+      ['.contact-section__signature', 0, 16],
+      ['.contact-section__title', 0.04, 20],
+      ['.contact-section__board', 0.16, 16],
+      ['.contact-section__marks', 0.32, 12],
+      ['.contact-section__colophon', 0.42, 8],
     ]
     detailPieces.forEach(([selector, offset, rise]) => {
       const node = section.querySelector<HTMLElement>(selector)
       if (node) pieces.push({ node, offset, rise })
     })
 
-    return bindSectionReveal(section, pieces)
+    const stopReveal = bindSectionReveal(section, pieces)
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        section.classList.toggle('is-inview', entry.isIntersecting)
+      },
+      { rootMargin: '120px 0px' },
+    )
+    observer.observe(section)
+
+    return () => {
+      stopReveal()
+      observer.disconnect()
+      section.classList.remove('is-inview')
+    }
   }, [])
 
   async function copyValue(value: string, field: 'email' | 'phone') {
@@ -64,56 +232,123 @@ function ContactSection() {
 
   return (
     <section ref={sectionRef} id="contact" className="contact-section" aria-labelledby="contact-title">
-      <div className="contact-section__main">
-        <h2 id="contact-title" className="contact-section__title">
-          Let's connect.
+      <div className="contact-stage">
+      <div className="contact-shell">
+      <div className="contact-panel">
+        <p className="contact-section__signature" aria-hidden="true">
+          Luke Zhuang
+        </p>
+        <h2 id="contact-title" className="contact-section__title" aria-label="Always pushing the limits.">
+          <span>
+            Always <span className="contact-section__title-accent">pushing</span>
+          </span>
+          <span>
+            the <span className="contact-section__title-accent">limits.</span>
+          </span>
         </h2>
-        <p className="contact-section__lede">For a role, a collaboration, or a hello.</p>
-        <div className="contact-section__details">
-          {([
-            ['email', emailAddress, 'contact-section__email'],
-            ['phone', phoneNumber, 'contact-section__phone'],
-          ] as const).map(([field, value, className]) => (
-            <div key={field} className="contact-section__detail">
-              <button type="button" className={className} onClick={() => copyValue(value, field)}>
-                {value}
+
+        <div className="contact-section__board">
+          <nav className="contact-section__pages" aria-label="Sections">
+            <p>Pages</p>
+            {pageLinks.map((link) => (
+              <button key={link.id} type="button" onClick={() => goToSection(link.id)}>
+                <span className="contact-section__roll">
+                  <span>{link.label}</span>
+                  <span aria-hidden="true">{link.label}</span>
+                </span>
               </button>
-              <AnimatePresence>
-                {copiedField === field ? (
-                  <motion.span
-                    className="contact-section__copied"
-                    role="status"
-                    initial={reducedMotion ? false : { opacity: 0, y: 8, x: '-50%', scale: 0.92 }}
-                    animate={{ opacity: 1, y: 0, x: '-50%', scale: 1 }}
-                    exit={reducedMotion ? undefined : { opacity: 0, y: -4, x: '-50%', scale: 0.98 }}
-                    transition={
-                      reducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 320, damping: 24, mass: 0.75 }
-                    }
-                  >
-                    <FaRegClipboard aria-hidden="true" />
-                    Copied to Clipboard
-                  </motion.span>
-                ) : null}
-              </AnimatePresence>
+            ))}
+          </nav>
+
+          <div className="contact-section__action">
+            <a className="contact-section__cta" href={`mailto:${emailAddress}`}>
+              <span className="contact-section__cta-window">
+                <span>Get in touch</span>
+                <span aria-hidden="true">Get in touch</span>
+              </span>
+              <span className="contact-section__cta-icon" aria-hidden="true">
+                <svg className="contact-section__cta-arrow" viewBox="0 0 27 27">
+                  <path fill="currentColor" d={ctaArrowPath} />
+                </svg>
+                <svg className="contact-section__cta-arrow" viewBox="0 0 27 27">
+                  <path fill="currentColor" d={ctaArrowPath} />
+                </svg>
+              </span>
+            </a>
+            <div className="contact-section__details">
+              {([
+                ['email', emailAddress, 'contact-section__email'],
+                ['phone', phoneNumber, 'contact-section__phone'],
+              ] as const).map(([field, value, className]) => (
+                <div key={field} className="contact-section__detail">
+                  <button type="button" className={className} onClick={() => copyValue(value, field)}>
+                    {value}
+                  </button>
+                  <AnimatePresence>
+                    {copiedField === field ? (
+                      <motion.span
+                        className="contact-section__copied"
+                        role="status"
+                        initial={reducedMotion ? false : { opacity: 0, y: 8, x: '-50%', scale: 0.92 }}
+                        animate={{ opacity: 1, y: 0, x: '-50%', scale: 1 }}
+                        exit={reducedMotion ? undefined : { opacity: 0, y: -4, x: '-50%', scale: 0.98 }}
+                        transition={
+                          reducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 320, damping: 24, mass: 0.75 }
+                        }
+                      >
+                        <FaRegClipboard aria-hidden="true" />
+                        Copied to Clipboard
+                      </motion.span>
+                    ) : null}
+                  </AnimatePresence>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-        <ul className="contact-section__social">
-          {socialLinks.map(({ href, label, Icon }) => (
-            <li key={href}>
-              <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label}>
+          </div>
+
+          <nav className="contact-section__follow" aria-label="Profiles">
+            <p>Follow on</p>
+            {socialLinks.map(({ href, label, Icon }) => (
+              <a key={href} href={href} target="_blank" rel="noopener noreferrer">
                 <Icon aria-hidden="true" />
+                <span className="contact-section__roll">
+                  <span>{label}</span>
+                  <span aria-hidden="true">{label}</span>
+                </span>
               </a>
-            </li>
-          ))}
-        </ul>
+            ))}
+          </nav>
+        </div>
+
+        <div className="contact-section__marks">
+          <ul className="contact-section__marks-track" aria-label="Technical skills">
+            {[0, 1].map((copy) => (
+              <li key={copy} className="contact-section__marks-set" aria-hidden={copy === 1}>
+                {contactSkills.map((skill) => {
+                  const Icon = skill.Icon
+                  return (
+                    <span key={`${copy}-${skill.name}`} className="contact-mark" title={skill.name}>
+                      <Icon aria-hidden="true" />
+                      <span className="visually-hidden">{skill.name}</span>
+                    </span>
+                  )
+                })}
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
-      <p className="contact-section__colophon">
-        © {new Date().getFullYear()} All rights reserved <span aria-hidden="true">|</span> This website is made by{' '}
-        <a href="https://github.com/Luke7787/portfolio-v3" target="_blank" rel="noopener noreferrer">
+      <div className="contact-base" aria-hidden="true" />
+      </div>
+      <div className="contact-section__colophon">
+        <p>
+          <span>© {new Date().getFullYear()} Luke Zhuang.</span> All rights reserved
+        </p>
+        <a href="https://github.com/Luke7787" target="_blank" rel="noopener noreferrer">
           Luke Zhuang
         </a>
-      </p>
+      </div>
+      </div>
     </section>
   )
 }
