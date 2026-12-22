@@ -1,22 +1,17 @@
 import type { IconType } from 'react-icons'
-import { FaAws } from 'react-icons/fa'
+import { FaAws, FaJava } from 'react-icons/fa'
 import {
   SiAxios,
-  SiC,
-  SiCplusplus,
-  SiCss,
   SiDocker,
   SiExpo,
   SiExpress,
   SiFigma,
   SiGithub,
   SiHtml5,
-  SiJavascript,
   SiLinux,
   SiMongodb,
   SiNextdotjs,
   SiNodedotjs,
-  SiOpenjdk,
   SiPostgresql,
   SiPostman,
   SiPrisma,
@@ -25,9 +20,15 @@ import {
   SiRender,
   SiSharp,
   SiTailwindcss,
-  SiTypescript,
 } from 'react-icons/si'
 import { TbBrandAzure } from 'react-icons/tb'
+import {
+  CMark,
+  CplusplusMark,
+  CssMark,
+  JavascriptMark,
+  TypescriptMark,
+} from '../components/skillMarkIcons.tsx'
 
 export type Skill = {
   name: string
@@ -36,11 +37,11 @@ export type Skill = {
 
 export const skillRows: Skill[][] = [
   [
-    { name: 'TypeScript', Icon: SiTypescript },
+    { name: 'TypeScript', Icon: TypescriptMark },
     { name: 'Python', Icon: SiPython },
-    { name: 'Java', Icon: SiOpenjdk },
-    { name: 'C', Icon: SiC },
-    { name: 'C++', Icon: SiCplusplus },
+    { name: 'Java', Icon: FaJava },
+    { name: 'C', Icon: CMark },
+    { name: 'C++', Icon: CplusplusMark },
     { name: 'React.js', Icon: SiReact },
     { name: 'Next.js', Icon: SiNextdotjs },
     { name: 'Node.js', Icon: SiNodedotjs },
@@ -61,8 +62,8 @@ export const skillRows: Skill[][] = [
   [
     { name: 'C#', Icon: SiSharp },
     { name: 'HTML', Icon: SiHtml5 },
-    { name: 'CSS', Icon: SiCss },
-    { name: 'JavaScript', Icon: SiJavascript },
+    { name: 'CSS', Icon: CssMark },
+    { name: 'JavaScript', Icon: JavascriptMark },
     { name: 'React Native', Icon: SiReact },
     { name: 'Tailwind CSS', Icon: SiTailwindcss },
     { name: 'Postman', Icon: SiPostman },

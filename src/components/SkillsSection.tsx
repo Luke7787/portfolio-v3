@@ -1,14 +1,14 @@
 import { useEffect, useRef } from 'react'
 import { bindSectionReveal, type RevealSpec } from '../animation/sectionReveal.ts'
 import { skillRows, type Skill } from '../data/skills.ts'
+import SkillGlyph, { usesContainedGlyph } from './SkillGlyph.tsx'
 
 function SkillCard({ skill }: { skill: Skill }) {
-  const Icon = skill.Icon
   return (
     <div className="skill-card-border">
       <div className="skill-card">
         <span className="skill-card__icon" aria-hidden="true">
-          <Icon />
+          <SkillGlyph icon={skill.Icon} contained={usesContainedGlyph(skill.name)} />
         </span>
         <h3 className="skill-card__name">{skill.name}</h3>
       </div>

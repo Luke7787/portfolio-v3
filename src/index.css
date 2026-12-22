@@ -1195,7 +1195,7 @@ html.hero-covering body {
   margin: 0;
   padding: 0;
   list-style: none;
-  animation: contact-marks 72s linear infinite;
+  animation: contact-marks 128s linear infinite;
   animation-play-state: paused;
 }
 
@@ -1207,22 +1207,43 @@ html.hero-covering body {
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  gap: 50px;
-  padding-right: 50px;
+  gap: 56px;
+  padding-right: 56px;
 }
 
 .contact-mark {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
   color: #1e90ff;
+  white-space: nowrap;
 }
 
-.contact-mark svg {
-  width: 46px;
-  height: 46px;
+.contact-mark .skill-glyph,
+.contact-mark .skill-glyph svg {
+  display: block;
+  height: 36px;
+  width: auto;
+  flex: none;
+}
+
+.contact-mark .skill-glyph--contained,
+.contact-mark .skill-glyph--contained svg {
+  width: 36px;
+  height: 36px;
+}
+
+.skill-glyph svg {
+  overflow: visible;
+}
+
+.contact-mark__name {
+  font-family: 'Mona Sans', Arial, sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  font-variation-settings: 'wdth' 90, 'wght' 700;
+  letter-spacing: 0.01em;
+  line-height: 1;
 }
 
 .contact-section__colophon {
@@ -1608,14 +1629,25 @@ html.hero-covering body {
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 1.75rem;
+  width: auto;
+  min-width: 1.75rem;
   height: 1.75rem;
   color: #141414;
 }
 
-.skill-card__icon svg {
+.skill-card__icon .skill-glyph,
+.skill-card__icon .skill-glyph svg {
+  display: block;
+  width: auto;
+  height: 1.35rem;
+  max-width: 2.2rem;
+}
+
+.skill-card__icon .skill-glyph--contained,
+.skill-card__icon .skill-glyph--contained svg {
   width: 1.25rem;
   height: 1.25rem;
+  max-width: none;
 }
 
 .skill-card__name {
@@ -1665,8 +1697,21 @@ html.hero-covering body {
   }
 
   .skill-card__icon {
-    width: 2.25rem;
+    min-width: 2.25rem;
     height: 2.25rem;
+  }
+
+  .skill-card__icon .skill-glyph,
+  .skill-card__icon .skill-glyph svg {
+    height: 1.7rem;
+    max-width: 2.7rem;
+  }
+
+  .skill-card__icon .skill-glyph--contained,
+  .skill-card__icon .skill-glyph--contained svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    max-width: none;
   }
 
   .skill-card__name {

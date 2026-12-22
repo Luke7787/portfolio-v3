@@ -7,8 +7,11 @@ import { bindSectionReveal, type RevealSpec } from '../animation/sectionReveal.t
 import { scrollToTarget } from '../animation/smoothScroll.ts'
 import { allSkills } from '../data/skills.ts'
 import CtaArrow from './CtaArrow.tsx'
+import SkillGlyph, { usesContainedGlyph } from './SkillGlyph.tsx'
 
-const contactSkills = allSkills.filter((skill) => skill.name !== 'C#')
+const contactSkills = allSkills.filter(
+  (skill) => skill.name !== 'C#' && skill.name !== 'C' && skill.name !== 'C++',
+)
 const emailAddress = 'lukewzhuang@gmail.com'
 const phoneNumber = '(415) 837-8686'
 const ctaLabel = 'Get in touch'
@@ -19,7 +22,7 @@ const pageLinks = [
   { id: 'about', label: 'About' },
   { id: 'projects', label: 'Projects' },
   { id: 'activity', label: 'Activity' },
-  { id: 'skills', label: 'Skills' },
+  // { id: 'skills', label: 'Skills' },
 ] as const
 
 const socialLinks = [
@@ -386,15 +389,12 @@ function ContactSection() {
           <ul className="contact-section__marks-track" aria-label="Technical skills">
             {[0, 1].map((copy) => (
               <li key={copy} className="contact-section__marks-set" aria-hidden={copy === 1}>
-                {contactSkills.map((skill) => {
-                  const Icon = skill.Icon
-                  return (
-                    <span key={`${copy}-${skill.name}`} className="contact-mark" title={skill.name}>
-                      <Icon aria-hidden="true" />
-                      <span className="visually-hidden">{skill.name}</span>
-                    </span>
-                  )
-                })}
+                {contactSkills.map((skill) => (
+                  <span key={`${copy}-${skill.name}`} className="contact-mark">
+                    <SkillGlyph icon={skill.Icon} contained={usesContainedGlyph(skill.name)} />
+                    <span className="contact-mark__name">{skill.name}</span>
+                  </span>
+                ))}
               </li>
             ))}
           </ul>

@@ -11,7 +11,7 @@ import ProjectsSection from './components/ProjectsSection.tsx'
 import ScrollFrameSequence from './components/ScrollFrameSequence.tsx'
 import SiteCursor from './components/SiteCursor.tsx'
 import SiteNav from './components/SiteNav.tsx'
-import SkillsSection from './components/SkillsSection.tsx'
+// import SkillsSection from './components/SkillsSection.tsx'
 
 function App() {
   const [isHomeImageReady, setIsHomeImageReady] = useState(false)
@@ -29,7 +29,7 @@ function App() {
       <AboutSection />
       <ProjectsSection />
       <GithubActivity />
-      <SkillsSection />
+      {/* <SkillsSection /> */}
       <ContactSection />
       <HeroChrome />
       <HeaderDissolve />
