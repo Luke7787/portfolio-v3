@@ -799,6 +799,21 @@ html.hero-covering body {
     rgba(30, 144, 255, 0.45) 76%,
     #1e90ff 86%
   );
+  /* Side edges already carry a little blue at the section top; fade only that seam into white */
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    rgba(0, 0, 0, 0.28) 22px,
+    rgba(0, 0, 0, 0.72) 52px,
+    #000 84px
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    rgba(0, 0, 0, 0.28) 22px,
+    rgba(0, 0, 0, 0.72) 52px,
+    #000 84px
+  );
 }
 
 .contact-stage {
@@ -1734,11 +1749,15 @@ html.hero-covering body {
   right: 0;
   left: 0;
   height: 120px;
+  /* One ease-out fade. The old mid stops flattened near the end, so a second wash appeared to start. */
   background: linear-gradient(
     to bottom,
     rgba(0, 0, 0, 0.78) 0%,
-    rgba(0, 0, 0, 0.42) 38%,
+    rgba(0, 0, 0, 0.58) 16%,
+    rgba(0, 0, 0, 0.4) 32%,
+    rgba(0, 0, 0, 0.24) 50%,
     rgba(0, 0, 0, 0.12) 68%,
+    rgba(0, 0, 0, 0.04) 84%,
     transparent 100%
   );
   pointer-events: none;
@@ -2032,7 +2051,13 @@ html.hero-covering body {
 
 @media (prefers-reduced-transparency: reduce) {
   .header-dissolve {
-    background: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.72) 42%, transparent 100%);
+    background: linear-gradient(
+      to bottom,
+      #000 0%,
+      rgba(0, 0, 0, 0.7) 28%,
+      rgba(0, 0, 0, 0.32) 62%,
+      transparent 100%
+    );
   }
 
   .section-menu__backdrop {
