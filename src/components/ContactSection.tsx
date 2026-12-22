@@ -38,9 +38,26 @@ function footerMask(
   rightCut: number,
   topR: number,
   span: number,
+  tabRise: number,
 ) {
   const shelf = height - band
   const outerR = Math.min(band, 34, width / 2 - 1)
+  const topShelf = tabRise
+  const topEdge = topShelf + topR
+
+  // Center raised tab — proportions from Lando's footer mask
+  const tabTopW = Math.min(width * 0.12, Math.max(96, width * 0.11))
+  const tabBaseW = Math.min(width * 0.28, Math.max(tabTopW + 72, width * 0.246))
+  const cx = width / 2
+  const tabTopLeft = cx - tabTopW / 2
+  const tabTopRight = cx + tabTopW / 2
+  const tabBaseLeft = cx - tabBaseW / 2
+  const tabBaseRight = cx + tabBaseW / 2
+  const leftIn = tabTopLeft - tabBaseLeft
+  const rightIn = tabBaseRight - tabTopRight
+  const tx = (base: number, delta: number, u: number) => n(base + u * delta)
+  const ty = (u: number) => n(topShelf * (1 - u))
+
   const stemLeft = leftCut
   const leftSpan = Math.min(span, Math.max(16, leftCut - outerR - 6))
   const leftEnd = stemLeft - leftSpan
@@ -53,8 +70,7 @@ function footerMask(
     `C ${lx(0.255)} ${ly(0.09)} ${lx(0.13)} ${ly(0)} ${lx(0)} ${ly(0)}`,
     `H ${n(outerR)}`,
     `Q 0 ${n(shelf)} 0 ${n(shelf - outerR)}`,
-    `V ${n(topR)}`,
-    `Q 0 0 ${n(topR)} 0`,
+    `V ${n(topEdge)}`,
     'Z',
   ]
 
@@ -81,9 +97,16 @@ function footerMask(
   }
 
   const d = [
-    `M ${n(topR)} 0`,
+    `M 0 ${n(topEdge)}`,
+    `Q 0 ${n(topShelf)} ${n(topR)} ${n(topShelf)}`,
+    `H ${n(tabBaseLeft)}`,
+    `C ${tx(tabBaseLeft, leftIn, 0.221)} ${n(topShelf)} ${tx(tabBaseLeft, leftIn, 0.433)} ${ty(0.212)} ${tx(tabBaseLeft, leftIn, 0.594)} ${ty(0.594)}`,
+    `C ${tx(tabBaseLeft, leftIn, 0.703)} ${ty(0.855)} ${tx(tabBaseLeft, leftIn, 0.849)} 0 ${n(tabTopLeft)} 0`,
+    `H ${n(tabTopRight)}`,
+    `C ${tx(tabTopRight, rightIn, 0.151)} 0 ${tx(tabTopRight, rightIn, 0.297)} ${ty(0.855)} ${tx(tabTopRight, rightIn, 0.406)} ${ty(0.594)}`,
+    `C ${tx(tabTopRight, rightIn, 0.567)} ${ty(0.212)} ${tx(tabTopRight, rightIn, 0.779)} ${n(topShelf)} ${n(tabBaseRight)} ${n(topShelf)}`,
     `H ${n(width - topR)}`,
-    `Q ${n(width)} 0 ${n(width)} ${n(topR)}`,
+    `Q ${n(width)} ${n(topShelf)} ${n(width)} ${n(topEdge)}`,
     ...rightSide,
     ...leftCurve,
   ].join(' ')
@@ -153,7 +176,9 @@ function ContactSection() {
 
       const band = Number.parseFloat(getComputedStyle(stage).getPropertyValue('--band')) || (narrow ? 20 : 32)
       const topR = narrow ? 22 : 32
-      const mask = footerMask(width, height, band, leftCut, rightCut, topR, span)
+      const tabRise = narrow ? 22 : 40
+      stage.style.setProperty('--tab-rise', `${tabRise}px`)
+      const mask = footerMask(width, height, band, leftCut, rightCut, topR, span, tabRise)
       shell.style.maskImage = mask
       shell.style.webkitMaskImage = mask
     }
@@ -234,9 +259,12 @@ function ContactSection() {
     <section ref={sectionRef} id="contact" className="contact-section" aria-labelledby="contact-title">
       <div className="contact-stage">
       <div className="contact-shell">
+        <div className="contact-panel__pattern" aria-hidden="true">
+          <img src="/contact-panel-pattern.svg" alt="" draggable={false} />
+        </div>
       <div className="contact-panel">
         <p className="contact-section__signature" aria-hidden="true">
-          Luke Zhuang
+          <img src="/luke-zhuang-signature.png" alt="" draggable={false} />
         </p>
         <h2 id="contact-title" className="contact-section__title" aria-label="Always pushing the limits.">
           <span>
