@@ -1,16 +1,17 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { FaGithub, FaInstagram, FaLinkedin, FaRegClipboard } from 'react-icons/fa'
 import { pageScrollTop } from '../animation/pageScroll.ts'
 import { bindSectionReveal, type RevealSpec } from '../animation/sectionReveal.ts'
 import { scrollToTarget } from '../animation/smoothScroll.ts'
 import { allSkills } from '../data/skills.ts'
+import CtaArrow from './CtaArrow.tsx'
 
 const contactSkills = allSkills.filter((skill) => skill.name !== 'C#')
 const emailAddress = 'lukewzhuang@gmail.com'
 const phoneNumber = '(415) 837-8686'
-const ctaArrowPath =
-  'M15 1 L17 1 L17 2 L18 2 L18 3 L19 3 L19 4 L20 4 L20 5 L21 5 L21 6 L22 6 L22 7 L23 7 L23 8 L24 8 L24 9 L25 9 L25 10 L26 10 L26 11 L25 11 L25 12 L24 12 L24 13 L23 13 L23 14 L22 14 L22 15 L21 15 L21 16 L20 16 L20 17 L19 17 L19 18 L18 18 L18 19 L17 19 L17 20 L15 20 L15 19 L14 19 L14 17 L14 16 L15 16 L15 15 L16 15 L16 14 L17 14 L17 13 L18 13 L18 12 L16 12 L14 12 L12 12 L10 12 L9 12 L9 13 L7 13 L7 14 L6 14 L6 16 L5 16 L5 18 L5 20 L6 20 L6 21 L7 21 L7 22 L9 22 L10 22 L10 23 L12 23 L14 23 L16 23 L18 23 L18 25 L18 27 L16 27 L14 27 L12 27 L10 27 L10 26 L8 26 L6 26 L6 25 L4 25 L4 24 L3 24 L3 22 L2 22 L2 20 L1 20 L1 18 L1 16 L1 14 L2 14 L2 12 L3 12 L3 11 L4 11 L4 10 L6 10 L6 9 L8 9 L9 9 L9 8 L11 8 L13 8 L15 8 L17 8 L18 8 L18 7 L17 7 L17 6 L16 6 L16 5 L15 5 L15 4 L14 4 L14 2 L15 2 L15 1 Z'
+const ctaLabel = 'Get in touch'
+const ctaChars = [...ctaLabel]
 
 const pageLinks = [
   { id: 'home', label: 'Home' },
@@ -128,6 +129,7 @@ function ContactSection() {
   const sectionRef = useRef<HTMLElement>(null)
   const reducedMotion = useReducedMotion()
   const [copiedField, setCopiedField] = useState<'email' | 'phone' | null>(null)
+  const [ctaHovered, setCtaHovered] = useState(false)
   const copyTimer = useRef(0)
 
   useEffect(() => {
@@ -289,18 +291,30 @@ function ContactSection() {
           </nav>
 
           <div className="contact-section__action">
-            <a className="contact-section__cta" href={`mailto:${emailAddress}`}>
-              <span className="contact-section__cta-window">
-                <span>Get in touch</span>
-                <span aria-hidden="true">Get in touch</span>
+            <a
+              className="contact-section__cta"
+              href={`mailto:${emailAddress}`}
+              onMouseEnter={() => setCtaHovered(true)}
+              onMouseLeave={() => setCtaHovered(false)}
+              onFocus={() => setCtaHovered(true)}
+              onBlur={() => setCtaHovered(false)}
+            >
+              <span className="contact-section__cta-text">
+                <span className="visually-hidden">Get in touch</span>
+                <span className="contact-section__cta-label" aria-hidden="true">
+                  {ctaChars.map((char, i) => (
+                    <span
+                      key={`${char}-${i}`}
+                      className="contact-section__cta-char"
+                      style={{ ['--cta-i' as string]: i } as CSSProperties}
+                    >
+                      {char === ' ' ? '\u00A0' : char}
+                    </span>
+                  ))}
+                </span>
               </span>
               <span className="contact-section__cta-icon" aria-hidden="true">
-                <svg className="contact-section__cta-arrow" viewBox="0 0 27 27">
-                  <path fill="currentColor" d={ctaArrowPath} />
-                </svg>
-                <svg className="contact-section__cta-arrow" viewBox="0 0 27 27">
-                  <path fill="currentColor" d={ctaArrowPath} />
-                </svg>
+                <CtaArrow hovered={ctaHovered} reducedMotion={reducedMotion} />
               </span>
             </a>
             <div className="contact-section__details">
@@ -338,11 +352,11 @@ function ContactSection() {
             <p>Follow on</p>
             {socialLinks.map(({ href, label, Icon }) => (
               <a key={href} href={href} target="_blank" rel="noopener noreferrer">
-                <Icon aria-hidden="true" />
                 <span className="contact-section__roll">
                   <span>{label}</span>
                   <span aria-hidden="true">{label}</span>
                 </span>
+                <Icon aria-hidden="true" />
               </a>
             ))}
           </nav>
