@@ -1138,7 +1138,7 @@ html.hero-covering body {
   background: none;
   color: rgba(246, 246, 243, 0.72);
   font-family: 'Mona Sans', Arial, sans-serif;
-  font-size: clamp(13px, 0.9vw, 15px);
+  font-size: clamp(14px, 1vw, 19.5px);
   font-weight: 700;
   font-variation-settings: 'wdth' 90, 'wght' 700;
   letter-spacing: 0.02em;
@@ -1269,14 +1269,14 @@ html.hero-covering body {
 }
 
 .contact-section__colophon a:focus-visible {
-  color: #1e90ff;
-  outline: 2px solid #1e90ff;
+  color: #f6f6f3;
+  outline: 2px solid #141414;
   outline-offset: 4px;
 }
 
 @media (hover: hover) {
   .contact-section__colophon a:hover {
-    color: #1e90ff;
+    color: #f6f6f3;
   }
 }
 
