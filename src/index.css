@@ -767,6 +767,25 @@ html.hero-covering body {
   color: #141414;
 }
 
+@media (min-width: 860px) and (max-height: 920px) {
+  .contact-section {
+    padding-top: clamp(88px, 11vh, 140px);
+    padding-bottom: 16px;
+  }
+
+  .contact-section__signature {
+    width: min(46%, 320px);
+  }
+
+  .contact-section__board {
+    margin-top: clamp(16px, 2.6vh, 28px);
+  }
+
+  .contact-section__marks {
+    padding-top: 18px;
+  }
+}
+
 .contact-section::before {
   content: '';
   position: absolute;
@@ -892,13 +911,52 @@ html.hero-covering body {
   text-transform: uppercase;
 }
 
-.contact-section__title > span {
+.contact-section__title > span,
+.contact-section__title .high-line {
   font-family: inherit;
   font-style: normal;
   font-weight: inherit;
   font-variation-settings: inherit;
   letter-spacing: inherit;
   text-transform: uppercase;
+}
+
+.high-line {
+  position: relative;
+  display: inline-block;
+  clip-path: inset(0 100% 0 0);
+}
+
+.contact-section__title .high-line {
+  padding: 0.08em 0.04em;
+}
+
+.high-line--follow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.high-line--detail {
+  padding: 0.12em 0.04em;
+}
+
+.high-line.is-revealed {
+  clip-path: none;
+}
+
+.high-line-reveal {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: #1e90ff;
+  transform: scaleX(1);
+  transform-origin: right center;
+  pointer-events: none;
+}
+
+.high-line.is-revealed .high-line-reveal {
+  transform: scaleX(0);
 }
 
 .contact-section__title-accent {
@@ -1411,6 +1469,14 @@ html.hero-covering body {
 
   .contact-section__cta-label {
     text-shadow: none;
+  }
+
+  .high-line {
+    clip-path: none;
+  }
+
+  .high-line-reveal {
+    display: none;
   }
 }
 

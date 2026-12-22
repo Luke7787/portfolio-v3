@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { FaGithub, FaInstagram, FaLinkedin, FaRegClipboard } from 'react-icons/fa'
 import { pageScrollTop } from '../animation/pageScroll.ts'
+import { bindHighLineReveal } from '../animation/highLineReveal.ts'
 import { bindSectionReveal, type RevealSpec } from '../animation/sectionReveal.ts'
 import { scrollToTarget } from '../animation/smoothScroll.ts'
 import { allSkills } from '../data/skills.ts'
@@ -211,8 +212,9 @@ function ContactSection() {
     const pieces: RevealSpec[] = []
     const detailPieces: Array<[string, number, number]> = [
       ['.contact-section__signature', 0, 16],
-      ['.contact-section__title', 0.04, 20],
-      ['.contact-section__board', 0.16, 16],
+      ['.contact-section__pages > p', 0.1, 10],
+      ['.contact-section__follow > p', 0.1, 10],
+      ['.contact-section__cta', 0.16, 14],
       ['.contact-section__marks', 0.32, 12],
       ['.contact-section__colophon', 0.42, 8],
     ]
@@ -222,6 +224,7 @@ function ContactSection() {
     })
 
     const stopReveal = bindSectionReveal(section, pieces)
+    const stopHighLine = bindHighLineReveal(section)
     const observer = new IntersectionObserver(
       ([entry]) => {
         section.classList.toggle('is-inview', entry.isIntersecting)
@@ -232,6 +235,7 @@ function ContactSection() {
 
     return () => {
       stopReveal()
+      stopHighLine()
       observer.disconnect()
       section.classList.remove('is-inview')
     }
@@ -268,12 +272,19 @@ function ContactSection() {
         <p className="contact-section__signature" aria-hidden="true">
           <img src="/luke-zhuang-signature.png" alt="" draggable={false} />
         </p>
-        <h2 id="contact-title" className="contact-section__title" aria-label="Always pushing the limits.">
-          <span>
+        <h2
+          id="contact-title"
+          className="contact-section__title"
+          aria-label="Always pushing the limits."
+          data-high-line=""
+        >
+          <span className="high-line">
             Always <span className="contact-section__title-accent">pushing</span>
+            <span className="high-line-reveal" aria-hidden="true" />
           </span>
-          <span>
+          <span className="high-line">
             the <span className="contact-section__title-accent">limits.</span>
+            <span className="high-line-reveal" aria-hidden="true" />
           </span>
         </h2>
 
@@ -282,9 +293,12 @@ function ContactSection() {
             <p>Pages</p>
             {pageLinks.map((link) => (
               <button key={link.id} type="button" onClick={() => goToSection(link.id)}>
-                <span className="contact-section__roll">
-                  <span>{link.label}</span>
-                  <span aria-hidden="true">{link.label}</span>
+                <span className="high-line" data-high-line="">
+                  <span className="contact-section__roll">
+                    <span>{link.label}</span>
+                    <span aria-hidden="true">{link.label}</span>
+                  </span>
+                  <span className="high-line-reveal" aria-hidden="true" />
                 </span>
               </button>
             ))}
@@ -324,7 +338,10 @@ function ContactSection() {
               ] as const).map(([field, value, className]) => (
                 <div key={field} className="contact-section__detail">
                   <button type="button" className={className} onClick={() => copyValue(value, field)}>
-                    {value}
+                    <span className="high-line high-line--detail" data-high-line="">
+                      {value}
+                      <span className="high-line-reveal" aria-hidden="true" />
+                    </span>
                   </button>
                   <AnimatePresence>
                     {copiedField === field ? (
@@ -352,11 +369,14 @@ function ContactSection() {
             <p>Follow on</p>
             {socialLinks.map(({ href, label, Icon }) => (
               <a key={href} href={href} target="_blank" rel="noopener noreferrer">
-                <span className="contact-section__roll">
-                  <span>{label}</span>
-                  <span aria-hidden="true">{label}</span>
+                <span className="high-line high-line--follow" data-high-line="">
+                  <span className="contact-section__roll">
+                    <span>{label}</span>
+                    <span aria-hidden="true">{label}</span>
+                  </span>
+                  <Icon aria-hidden="true" />
+                  <span className="high-line-reveal" aria-hidden="true" />
                 </span>
-                <Icon aria-hidden="true" />
               </a>
             ))}
           </nav>

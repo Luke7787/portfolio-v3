@@ -35,7 +35,15 @@ function sectionTop(id: SectionId) {
   if (id === 'home') return 0
   const section = document.getElementById(id)
   if (!section) return 0
-  return section.getBoundingClientRect().top + pageScrollTop()
+  const top = section.getBoundingClientRect().top + pageScrollTop()
+  if (id !== 'contact') return top
+
+  // Contact is a full-screen footer. If it runs taller than the viewport,
+  // land on its bottom edge so the whole panel is on screen.
+  const height = section.getBoundingClientRect().height
+  const view = window.innerHeight
+  if (height <= view) return top
+  return top + height - view
 }
 
 function SiteNav() {
