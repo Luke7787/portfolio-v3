@@ -901,8 +901,8 @@ html.hero-covering body {
   flex-direction: column;
   min-height: 100vh;
   min-height: 100dvh;
-  /* Lando uses ~14rem spacer above the panel so the bloom has room to develop */
-  padding: clamp(168px, 16vh, 240px) clamp(14px, 2.4vw, 28px) clamp(14px, 2.4vw, 28px);
+  /* Leave a little bloom above the panel, then let the container run closer to the edges */
+  padding: clamp(120px, 12vh, 188px) clamp(12px, 1.825vw, 23px) clamp(12px, 1.825vw, 23px);
   overflow: clip;
   background: #fff;
   color: #141414;
@@ -911,7 +911,6 @@ html.hero-covering body {
 @media (min-width: 860px) and (max-height: 920px) {
   .contact-section {
     padding-top: clamp(88px, 11vh, 140px);
-    padding-bottom: 16px;
   }
 
   .contact-section__signature {
@@ -1408,7 +1407,7 @@ html.hero-covering body {
   bottom: 0;
   left: 0;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 16px;
   height: var(--band);
@@ -1577,7 +1576,7 @@ html.hero-covering body {
 
 @media (max-width: 560px) {
   .contact-section {
-    padding-top: clamp(110px, 16vh, 150px);
+    padding-top: clamp(88px, 13vh, 120px);
   }
 
   .contact-stage {
