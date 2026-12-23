@@ -1,6 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
+import { useReducedMotion } from 'framer-motion'
+import { bindHighLineReveal } from '../animation/highLineReveal.ts'
 import { bindSectionReveal, type RevealSpec } from '../animation/sectionReveal.ts'
+import CtaArrow from './CtaArrow.tsx'
+
+const githubCtaLabel = 'View GitHub'
+const githubCtaChars = [...githubCtaLabel]
 
 const profileUrl = 'https://github.com/Luke7787'
 const contributionsUrl = 'https://github-contributions-api.jogruber.de/v4/Luke7787?y=last'
@@ -295,18 +301,9 @@ function ContributionCalendar({ data }: { data: ActivityData }) {
         role="img"
         aria-label={`${data.total.toLocaleString()} GitHub contributions in the last year`}
       >
-        <div
-          className="github-activity__months"
-          aria-hidden="true"
-          style={{ gridTemplateColumns: weekColumns }}
-        >
+        <div className="github-activity__months" aria-hidden="true">
           {months.map(({ label, weekIndex }) => (
-            <span
-              key={`${label}-${weekIndex}`}
-              style={{ gridColumn: `${weekIndex + 1}`, gridRow: 1 }}
-            >
-              {label}
-            </span>
+            <span key={`${label}-${weekIndex}`}>{label}</span>
           ))}
         </div>
         <div className="github-activity__weekdays" aria-hidden="true">
@@ -372,8 +369,11 @@ function ContributionCalendar({ data }: { data: ActivityData }) {
 
 function GithubActivity() {
   const sectionRef = useRef<HTMLElement>(null)
+  const highLineCleanups = useRef<Array<() => void>>([])
   const [activity, setActivity] = useState<ActivityState>({ status: 'loading' })
   const [githubMetrics, setGitHubMetrics] = useState<GitHubMetricsState>({ status: 'loading' })
+  const [githubCtaHovered, setGithubCtaHovered] = useState(false)
+  const reducedMotion = useReducedMotion()
 
   useEffect(() => {
     const section = sectionRef.current
@@ -381,9 +381,7 @@ function GithubActivity() {
 
     const pieces: RevealSpec[] = []
     const revealPieces: Array<[string, number, number]> = [
-      ['.github-activity__eyebrow', 0, 14],
-      ['.github-activity__title', 0.08, 18],
-      ['.github-activity__card', 0.2, 22],
+      ['.github-activity__card', 0, 22],
     ]
     revealPieces.forEach(([selector, offset, rise]) => {
       const node = section.querySelector<HTMLElement>(selector)
@@ -391,6 +389,19 @@ function GithubActivity() {
     })
 
     return bindSectionReveal(section, pieces)
+  }, [])
+
+  useEffect(() => {
+    const section = sectionRef.current
+    if (!section) return
+    highLineCleanups.current.push(bindHighLineReveal(section))
+  }, [activity.status, githubMetrics.status])
+
+  useEffect(() => {
+    return () => {
+      highLineCleanups.current.forEach((cleanup) => cleanup())
+      highLineCleanups.current = []
+    }
   }, [])
 
   useEffect(() => {
@@ -508,20 +519,41 @@ function GithubActivity() {
       aria-labelledby="github-activity-title"
     >
       <div className="github-activity__inner">
-        <div className="github-activity__header">
-          <div>
-            <p className="github-activity__eyebrow">Last 12 months</p>
-            <h2 id="github-activity-title" className="github-activity__title">
-              Building, day by day.
+        <div className="github-activity__card">
+          <div className="github-activity__pattern" aria-hidden="true">
+            <img src="/contact-panel-pattern.svg" alt="" draggable={false} />
+          </div>
+          <div className="github-activity__header">
+            <p className="github-activity__eyebrow">
+              <span className="high-line" data-high-line="">
+                Last 12 months
+                <span className="high-line-reveal" aria-hidden="true" />
+              </span>
+            </p>
+            <h2
+              id="github-activity-title"
+              className="github-activity__title"
+              aria-label="Building, day by day."
+            >
+              <span className="high-line" data-high-line="">
+                Building,
+                <span className="high-line-reveal" aria-hidden="true" />
+              </span>
+              <span className="high-line" data-high-line="">
+                <span className="github-activity__title-accent">day</span> by{' '}
+                <span className="github-activity__title-accent">day.</span>
+                <span className="high-line-reveal" aria-hidden="true" />
+              </span>
             </h2>
           </div>
-        </div>
-        <div className="github-activity__card">
           <div className="github-activity__card-head">
             {activity.status === 'loaded' ? (
               <p className="github-activity__summary">
-                <AnimatedNumber value={activity.data.total} />
-                <span>contributions in the last year</span>
+                <span className="high-line" data-high-line="">
+                  <AnimatedNumber value={activity.data.total} />
+                  <span>contributions in the last year</span>
+                  <span className="high-line-reveal" aria-hidden="true" />
+                </span>
               </p>
             ) : activity.status === 'loading' ? (
               <p className="github-activity__message" role="status">
@@ -537,11 +569,28 @@ function GithubActivity() {
               href={profileUrl}
               target="_blank"
               rel="noopener noreferrer"
+              onMouseEnter={() => setGithubCtaHovered(true)}
+              onMouseLeave={() => setGithubCtaHovered(false)}
+              onFocus={() => setGithubCtaHovered(true)}
+              onBlur={() => setGithubCtaHovered(false)}
             >
-              View GitHub
-              <svg viewBox="0 0 16 16" aria-hidden="true">
-                <path d="M4 12 12 4M5 4h7v7" />
-              </svg>
+              <span className="github-activity__link-text">
+                <span className="visually-hidden">View GitHub</span>
+                <span className="github-activity__link-label" aria-hidden="true">
+                  {githubCtaChars.map((char, i) => (
+                    <span
+                      key={`${char}-${i}`}
+                      className="github-activity__link-char"
+                      style={{ ['--cta-i' as string]: i } as CSSProperties}
+                    >
+                      {char === ' ' ? '\u00A0' : char}
+                    </span>
+                  ))}
+                </span>
+              </span>
+              <span className="github-activity__link-icon" aria-hidden="true">
+                <CtaArrow hovered={githubCtaHovered} reducedMotion={reducedMotion} />
+              </span>
             </a>
           </div>
           {activity.status === 'loaded' && (
@@ -552,39 +601,63 @@ function GithubActivity() {
                 aria-busy={githubMetrics.status === 'loading'}
               >
                 <div className="github-activity__metric">
-                  <dt className="github-activity__metric-label">Current streak</dt>
+                  <dt className="github-activity__metric-label">
+                    <span className="high-line" data-high-line="">
+                      Current streak
+                      <span className="high-line-reveal" aria-hidden="true" />
+                    </span>
+                  </dt>
                   <dd className="github-activity__metric-value">
-                    {streak > 0 ? (
-                      <AnimatedNumber value={streak} />
-                    ) : (
-                      <strong aria-label="No active streak">—</strong>
-                    )}
-                    <span>{streak === 1 ? 'consecutive day' : 'consecutive days'}</span>
+                    <span className="high-line" data-high-line="">
+                      {streak > 0 ? (
+                        <AnimatedNumber value={streak} />
+                      ) : (
+                        <strong aria-label="No active streak">—</strong>
+                      )}
+                      <span>{streak === 1 ? 'consecutive day' : 'consecutive days'}</span>
+                      <span className="high-line-reveal" aria-hidden="true" />
+                    </span>
                   </dd>
                 </div>
                 <div className="github-activity__metric">
-                  <dt className="github-activity__metric-label">Public repos</dt>
+                  <dt className="github-activity__metric-label">
+                    <span className="high-line" data-high-line="">
+                      Public repos
+                      <span className="high-line-reveal" aria-hidden="true" />
+                    </span>
+                  </dt>
                   <dd className="github-activity__metric-value">
-                    {githubMetrics.status === 'loaded' ? (
-                      <AnimatedNumber value={githubMetrics.data.publicRepos} />
-                    ) : (
-                      <strong>
-                        {githubMetrics.status === 'loading' ? '…' : 'Unavailable'}
-                      </strong>
-                    )}
-                    {githubMetrics.status === 'loaded' && <span>public repos</span>}
+                    <span className="high-line" data-high-line="">
+                      {githubMetrics.status === 'loaded' ? (
+                        <AnimatedNumber value={githubMetrics.data.publicRepos} />
+                      ) : (
+                        <strong>
+                          {githubMetrics.status === 'loading' ? '…' : 'Unavailable'}
+                        </strong>
+                      )}
+                      {githubMetrics.status === 'loaded' && <span>public repos</span>}
+                      <span className="high-line-reveal" aria-hidden="true" />
+                    </span>
                   </dd>
                 </div>
                 <div className="github-activity__metric">
-                  <dt className="github-activity__metric-label">Last push</dt>
+                  <dt className="github-activity__metric-label">
+                    <span className="high-line" data-high-line="">
+                      Last push
+                      <span className="high-line-reveal" aria-hidden="true" />
+                    </span>
+                  </dt>
                   <dd className="github-activity__metric-value">
-                    {githubMetrics.status === 'loaded' ? (
-                      <strong>{lastPush ?? 'No public pushes yet'}</strong>
-                    ) : (
-                      <strong>
-                        {githubMetrics.status === 'loading' ? 'Loading' : 'Unavailable'}
-                      </strong>
-                    )}
+                    <span className="high-line" data-high-line="">
+                      {githubMetrics.status === 'loaded' ? (
+                        <strong>{lastPush ?? 'No public pushes yet'}</strong>
+                      ) : (
+                        <strong>
+                          {githubMetrics.status === 'loading' ? 'Loading' : 'Unavailable'}
+                        </strong>
+                      )}
+                      <span className="high-line-reveal" aria-hidden="true" />
+                    </span>
                   </dd>
                 </div>
               </dl>

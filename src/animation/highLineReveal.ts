@@ -29,11 +29,18 @@ export function bindHighLineReveal(root: HTMLElement) {
   const cleanups: Array<() => void> = []
 
   groups.forEach((group) => {
+    if (group.dataset.highLineBound === 'true') return
+
     const lines = linesFor(group)
     if (!lines.length) return
 
+    group.dataset.highLineBound = 'true'
+
     if (prefersReducedMotion()) {
       settle(lines)
+      cleanups.push(() => {
+        delete group.dataset.highLineBound
+      })
       return
     }
 
@@ -75,6 +82,7 @@ export function bindHighLineReveal(root: HTMLElement) {
     cleanups.push(() => {
       observer.disconnect()
       timeline.kill()
+      delete group.dataset.highLineBound
       lines.forEach((line) => {
         gsap.set(line, { clearProps: 'clipPath' })
         line.classList.remove('is-revealed')
