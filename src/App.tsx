@@ -9,6 +9,7 @@ import HeroChrome from './components/HeroChrome.tsx'
 import { OpeningReveal } from './components/OpeningReveal.tsx'
 import ProjectsSection from './components/ProjectsSection.tsx'
 import ScrollFrameSequence from './components/ScrollFrameSequence.tsx'
+import ScrollIndicator from './components/ScrollIndicator.tsx'
 import SiteCursor from './components/SiteCursor.tsx'
 import SiteNav from './components/SiteNav.tsx'
 // import SkillsSection from './components/SkillsSection.tsx'
@@ -34,6 +35,7 @@ function App() {
       <HeroChrome />
       <HeaderDissolve />
       <SiteNav />
+      <ScrollIndicator />
       <SiteCursor />
     </main>
   )

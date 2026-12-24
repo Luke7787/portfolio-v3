@@ -29,22 +29,72 @@ body {
 }
 
 html {
-  scrollbar-color: #b5b5b5 #fff;
+  scrollbar-width: none;
 }
 
 html::-webkit-scrollbar {
-  width: 12px;
-  background: #fff;
+  display: none;
 }
 
-html::-webkit-scrollbar-track {
-  background: #fff;
+html.body-scroll body {
+  scrollbar-width: none;
 }
 
-html::-webkit-scrollbar-thumb {
-  background: #b5b5b5;
-  border: 3px solid #fff;
-  border-radius: 8px;
+html.body-scroll body::-webkit-scrollbar {
+  display: none;
+}
+
+.scroll-indicator {
+  position: fixed;
+  z-index: 10;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 6px;
+  border-radius: 1em;
+  background: transparent;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.5s ease,
+    visibility 0.5s ease;
+}
+
+.scroll-indicator.is-visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.scroll-indicator__bar {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 10%;
+  border-radius: inherit;
+  background: #1e90ff;
+  transition:
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.2s ease;
+}
+
+html[data-menu-open] .scroll-indicator,
+html.opening-reveal-lock .scroll-indicator,
+html.is-loading .scroll-indicator {
+  display: none;
+}
+
+@media (max-width: 768px), (pointer: coarse) {
+  .scroll-indicator {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-indicator,
+  .scroll-indicator__bar {
+    transition: none;
+  }
 }
 
 .scroll-sequence {
