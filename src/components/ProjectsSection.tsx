@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { bindHighLineReveal } from '../animation/highLineReveal.ts'
 import { bindSectionReveal, type RevealSpec } from '../animation/sectionReveal.ts'
 
 const projects = [
@@ -176,6 +177,7 @@ function ProjectsSection() {
   const sectionRef = useRef<HTMLElement>(null)
   const macbookRef = useRef<HTMLDivElement>(null)
   const railRef = useRef<HTMLDivElement>(null)
+  const highLineCleanups = useRef<Array<() => void>>([])
   const [index, setIndex] = useState(0)
   const [direction, setDirection] = useState(1)
   const project = projects[index]
@@ -211,26 +213,27 @@ function ProjectsSection() {
     const macbook = macbookRef.current
     if (!section || !macbook) return
 
-    const pieces: RevealSpec[] = [{ node: macbook, offset: 0, rise: 28, scale: 0.9 }]
-    const detailPieces: Array<[string, number, number]> = [
-      ['.project-copy__category', 0.08, 16],
-      ['.project-copy__title', 0.15, 18],
-      ['.project-copy__description', 0.22, 16],
-      ['.project-count', 0.36, 12],
-      ['.project-progress', 0.42, 10],
-    ]
-    detailPieces.forEach(([selector, offset, rise]) => {
-      const node = section.querySelector<HTMLElement>(selector)
-      if (node) pieces.push({ node, offset, rise })
-    })
-    section.querySelectorAll<HTMLElement>('.project-arrow').forEach((node, itemIndex) => {
-      pieces.push({ node, offset: 0.28 + itemIndex * 0.04, rise: 12 })
-    })
-    section.querySelectorAll<HTMLElement>('.project-thumb').forEach((node, itemIndex) => {
-      pieces.push({ node, offset: 0.52 + itemIndex * 0.045, rise: 12 })
-    })
+    const pieces: RevealSpec[] = []
+    const header = section.querySelector<HTMLElement>('.project-showcase__header')
+    const stage = section.querySelector<HTMLElement>('.project-showcase__stage')
+    if (header) pieces.push({ node: header, offset: 0, rise: 18 })
+    if (stage) pieces.push({ node: stage, offset: 0.08, rise: 24, scale: 0.98 })
+    if (!pieces.length) pieces.push({ node: macbook, offset: 0, rise: 28, scale: 0.9 })
 
     return bindSectionReveal(section, pieces)
+  }, [])
+
+  useEffect(() => {
+    const section = sectionRef.current
+    if (!section) return
+    highLineCleanups.current.push(bindHighLineReveal(section))
+  }, [index])
+
+  useEffect(() => {
+    return () => {
+      highLineCleanups.current.forEach((cleanup) => cleanup())
+      highLineCleanups.current = []
+    }
   }, [])
 
   useEffect(() => {
@@ -252,7 +255,7 @@ function ProjectsSection() {
       id="projects"
       className="project-showcase"
       aria-roledescription="carousel"
-      aria-label="Projects"
+      aria-labelledby="projects-title"
       tabIndex={0}
       onKeyDown={(event) => {
         if (event.key === 'ArrowRight') {
@@ -264,10 +267,28 @@ function ProjectsSection() {
         }
       }}
     >
-      <h2 id="projects-title" className="project-showcase__heading">
-        Projects
-      </h2>
       <div className="project-showcase__layout">
+        <header className="project-showcase__header">
+          <h2
+            id="projects-title"
+            className="project-showcase__title"
+            aria-label="Designed. Developed. Deployed."
+            data-high-line=""
+          >
+            <span className="high-line project-showcase__title-line project-showcase__title-line--designed">
+              Designed.
+              <span className="high-line-reveal" aria-hidden="true" />
+            </span>
+            <span className="high-line project-showcase__title-line project-showcase__title-line--developed">
+              Developed.
+              <span className="high-line-reveal" aria-hidden="true" />
+            </span>
+            <span className="high-line project-showcase__title-line project-showcase__title-line--deployed">
+              <span className="project-showcase__title-accent">Deployed.</span>
+              <span className="high-line-reveal" aria-hidden="true" />
+            </span>
+          </h2>
+        </header>
         <div className="project-showcase__stage">
           <div className="macbook" ref={macbookRef}>
             <div className="macbook__shadow" aria-hidden="true" />
@@ -336,9 +357,24 @@ function ProjectsSection() {
 
           <div className="project-detail">
             <div className="project-copy">
-              <p className="project-copy__category">{project.category}</p>
-              <p className="project-copy__title">{project.title}</p>
-              <p className="project-copy__description">{project.description}</p>
+              <p className="project-copy__category">
+                <span className="high-line" data-high-line="">
+                  {project.category}
+                  <span className="high-line-reveal" aria-hidden="true" />
+                </span>
+              </p>
+              <p className="project-copy__title">
+                <span className="high-line" data-high-line="">
+                  {project.title}
+                  <span className="high-line-reveal" aria-hidden="true" />
+                </span>
+              </p>
+              <p className="project-copy__description">
+                <span className="high-line" data-high-line="">
+                  {project.description}
+                  <span className="high-line-reveal" aria-hidden="true" />
+                </span>
+              </p>
               {('liveUrl' in project || 'githubUrl' in project) && (
                 <div className="project-copy__links">
                   {'liveUrl' in project && (
@@ -375,9 +411,12 @@ function ProjectsSection() {
                 </button>
               </div>
               <p className="project-count" aria-hidden="true">
-                <span className="project-count__current">{pad(index + 1)}</span>
-                <span className="project-count__slash">/</span>
-                <span className="project-count__total">{pad(count)}</span>
+                <span className="high-line" data-high-line="">
+                  <span className="project-count__current">{pad(index + 1)}</span>
+                  <span className="project-count__slash">/</span>
+                  <span className="project-count__total">{pad(count)}</span>
+                  <span className="high-line-reveal" aria-hidden="true" />
+                </span>
               </p>
             </div>
             <div className="project-progress" aria-hidden="true">
@@ -385,40 +424,41 @@ function ProjectsSection() {
             </div>
           </div>
 
-          <div className="project-rail" ref={railRef} data-thumbnail-rail>
-          {projects.map((item, itemIndex) => {
-            const selected = itemIndex === index
-            return (
-              <button
-                key={item.title}
-                type="button"
-                className="project-thumb"
-                aria-label={`Show project ${itemIndex + 1}: ${item.title}`}
-                aria-current={selected ? 'true' : undefined}
-                onClick={() => choose(itemIndex)}
-              >
-                <span className="project-thumb__media">
-                  {'image' in item ? (
-                    <img
-                      src={item.image}
-                      alt=""
-                      draggable={false}
-                      style={{ objectPosition: 'position' in item ? item.position : 'center' }}
-                    />
-                  ) : (
-                    <span className="project-thumb__placeholder">IN PROGRESS</span>
-                  )}
-                </span>
-                <span className="project-thumb__meta">
-                  <span className="project-thumb__index">{pad(itemIndex + 1)}</span>
-                  <span className="project-thumb__name">{item.title}</span>
-                </span>
-                <span className="project-thumb__track">
-                  <span className="project-thumb__fill" />
-                </span>
-              </button>
-            )
-          })}
+          <div className="project-rail" ref={railRef} data-thumbnail-rail data-high-line="">
+            {projects.map((item, itemIndex) => {
+              const selected = itemIndex === index
+              return (
+                <button
+                  key={item.title}
+                  type="button"
+                  className="project-thumb"
+                  aria-label={`Show project ${itemIndex + 1}: ${item.title}`}
+                  aria-current={selected ? 'true' : undefined}
+                  onClick={() => choose(itemIndex)}
+                >
+                  <span className="project-thumb__media">
+                    {'image' in item ? (
+                      <img
+                        src={item.image}
+                        alt=""
+                        draggable={false}
+                        style={{ objectPosition: 'position' in item ? item.position : 'center' }}
+                      />
+                    ) : (
+                      <span className="project-thumb__placeholder">IN PROGRESS</span>
+                    )}
+                  </span>
+                  <span className="project-thumb__meta high-line">
+                    <span className="project-thumb__index">{pad(itemIndex + 1)}</span>
+                    <span className="project-thumb__name">{item.title}</span>
+                    <span className="high-line-reveal" aria-hidden="true" />
+                  </span>
+                  <span className="project-thumb__track">
+                    <span className="project-thumb__fill" />
+                  </span>
+                </button>
+              )
+            })}
           </div>
         </div>
       </div>
