@@ -255,7 +255,11 @@ html.hero-covering body {
 .github-activity {
   display: flex;
   justify-content: center;
-  padding: clamp(72px, 9vw, 112px) clamp(20px, 5vw, 64px);
+  /* Trailing space matches the white gap used between the other sections. */
+  padding:
+    clamp(72px, 9vw, 112px)
+    clamp(20px, 5vw, 64px)
+    clamp(188px, 23.5vh, 240px);
   background: #fff;
   color: #f6f6f3;
   font-family: 'Mona Sans', Arial, sans-serif;
@@ -677,6 +681,10 @@ html.hero-covering body {
 }
 
 @media (max-width: 759px) {
+  .github-activity {
+    padding-bottom: clamp(148px, 18vh, 168px);
+  }
+
   .github-activity__metrics {
     grid-template-columns: 1fr;
     column-gap: 0;
