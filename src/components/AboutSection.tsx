@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { FaGithub, FaInstagram, FaLinkedin } from 'react-icons/fa'
+import { bindHighLineReveal } from '../animation/highLineReveal.ts'
 import { bindSectionReveal, type RevealSpec } from '../animation/sectionReveal.ts'
 
 const socialLinks = [
@@ -19,19 +20,19 @@ function AboutSection() {
     const media = section.querySelector<HTMLElement>('.about-feature__media')
     if (media) pieces.push({ node: media, offset: 0, rise: 28, scale: 0.9 })
 
-    const detailPieces: Array<[string, number, number]> = [
-      ['.about-feature__copy h2', 0.08, 18],
-      ['.about-feature__bio', 0.18, 16],
-      ['.about-feature__link', 0.28, 14],
-      ['.about-feature__social', 0.38, 12],
-      ['.about-feature__contact', 0.46, 12],
-    ]
+    const detailPieces: Array<[string, number, number]> = []
     detailPieces.forEach(([selector, offset, rise]) => {
       const node = section.querySelector<HTMLElement>(selector)
       if (node) pieces.push({ node, offset, rise })
     })
 
-    return bindSectionReveal(section, pieces)
+    const stopReveal = bindSectionReveal(section, pieces)
+    const stopHighLine = bindHighLineReveal(section)
+
+    return () => {
+      stopReveal()
+      stopHighLine()
+    }
   }, [])
 
   return (
@@ -46,37 +47,59 @@ function AboutSection() {
         />
       </div>
       <div className="about-feature__copy">
-        <h2 id="about-title">Full stack engineer.</h2>
-        <p className="about-feature__bio">
-          Passionate about building web and mobile applications.
-          <br />
-          Always eager to take on new challenges and grow my skills.
+        <h2 id="about-title" aria-label="Full stack engineer." data-high-line="">
+          <span className="high-line">
+            Full stack engineer.
+            <span className="high-line-reveal" aria-hidden="true" />
+          </span>
+        </h2>
+        <p className="about-feature__bio" data-high-line="">
+          <span className="high-line">
+            Passionate about building web and mobile applications.
+            <span className="high-line-reveal" aria-hidden="true" />
+          </span>
+          <span className="high-line">
+            Always eager to take on new challenges and grow my skills.
+            <span className="high-line-reveal" aria-hidden="true" />
+          </span>
         </p>
         <div className="about-feature__actions">
           <a
-            className="about-feature__link resume-link"
+            className="about-feature__link resume-link high-line"
             href="/Luke_Zhuang_Resume_2026.pdf"
             target="_blank"
             rel="noopener noreferrer"
+            data-high-line=""
           >
             Check out my resume
+            <span className="high-line-reveal" aria-hidden="true" />
           </a>
           <ul className="about-feature__social">
             {socialLinks.map(({ href, label, Icon }) => (
               <li key={href}>
-                <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label}>
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                  className="high-line"
+                  data-high-line=""
+                >
                   <Icon aria-hidden="true" />
+                  <span className="high-line-reveal" aria-hidden="true" />
                 </a>
               </li>
             ))}
           </ul>
         </div>
-        <p className="about-feature__contact">
-          <span>
+        <p className="about-feature__contact" data-high-line="">
+          <span className="high-line">
             Email: <a href="mailto:lukewzhuang@gmail.com">lukewzhuang@gmail.com</a>
+            <span className="high-line-reveal" aria-hidden="true" />
           </span>
-          <span>
+          <span className="high-line">
             Phone: <a href="tel:+14158378686">(415) 837-8686</a>
+            <span className="high-line-reveal" aria-hidden="true" />
           </span>
         </p>
       </div>
