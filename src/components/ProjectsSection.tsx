@@ -492,7 +492,7 @@ function LiveSiteButton({
 }
 
 /**
- * GITHUB — Swipe fill + vertical slot-machine text roll
+ * GITHUB — Magnetic pull + cursor-tracking radial spotlight
  */
 function GithubButton({
   href,
@@ -501,19 +501,40 @@ function GithubButton({
   href: string;
   reducedMotion: boolean | null;
 }) {
+  const ref = useRef<HTMLAnchorElement>(null);
   const [hovered, setHovered] = useState(false);
+  const [spot, setSpot] = useState({ x: 50, y: 50 });
+
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const springX = useSpring(x, { stiffness: 260, damping: 18, mass: 0.5 });
+  const springY = useSpring(y, { stiffness: 260, damping: 18, mass: 0.5 });
+
+  function handleMouseMove(e: MouseEvent<HTMLAnchorElement>) {
+    if (reducedMotion || !ref.current) return;
+    const rect = ref.current.getBoundingClientRect();
+    const relX = e.clientX - rect.left;
+    const relY = e.clientY - rect.top;
+    x.set((relX - rect.width / 2) * 0.22);
+    y.set((relY - rect.height / 2) * 0.28);
+    setSpot({ x: (relX / rect.width) * 100, y: (relY / rect.height) * 100 });
+  }
+
+  function handleMouseLeave() {
+    setHovered(false);
+    x.set(0);
+    y.set(0);
+  }
 
   return (
     <motion.a
+      ref={ref}
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      onFocus={() => setHovered(true)}
-      onBlur={() => setHovered(false)}
-      whileTap={reducedMotion ? undefined : { scale: 0.96 }}
       style={{
+        x: reducedMotion ? 0 : springX,
+        y: reducedMotion ? 0 : springY,
         position: "relative",
         display: "inline-flex",
         alignItems: "center",
@@ -521,59 +542,107 @@ function GithubButton({
         padding: "10px 18px",
         borderRadius: "999px",
         overflow: "hidden",
-        borderWidth: "1px",
-        borderStyle: "solid",
-        borderColor: hovered ? "#0b0b0c" : "rgba(11, 11, 12, 0.28)",
-        background: "transparent",
-        color: hovered ? "#ffffff" : "#0b0b0c",
+        background: "#ffffff",
+        color: "#0b0b0c",
         fontSize: "0.875rem",
-        fontWeight: 500,
+        fontWeight: 600,
         textDecoration: "none",
-        transition: "color 260ms ease, border-color 260ms ease",
+        letterSpacing: "-0.01em",
       }}
+      onMouseEnter={() => setHovered(true)}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      onFocus={() => setHovered(true)}
+      onBlur={handleMouseLeave}
+      whileTap={reducedMotion ? undefined : { scale: 0.96 }}
     >
-      <motion.span
+      <span
         aria-hidden="true"
-        initial={false}
-        animate={{ scaleX: hovered ? 1 : 0 }}
-        transition={{ duration: reducedMotion ? 0 : 0.32, ease: slideEase }}
         style={{
           position: "absolute",
           inset: 0,
-          background: "#0b0b0c",
-          transformOrigin: "left center",
-          zIndex: 0,
+          pointerEvents: "none",
+          opacity: hovered ? 1 : 0,
+          transition: "opacity 220ms ease",
+          background: `radial-gradient(circle at ${spot.x}% ${spot.y}%, rgba(99, 102, 241, 0.28), transparent 65%)`,
         }}
       />
-      <span style={{ position: "relative", zIndex: 1, display: "inline-flex" }}>
-        <GithubMarkIcon />
-      </span>
+      <span style={{ position: "relative", zIndex: 1 }}>GitHub</span>
       <span
         style={{
           position: "relative",
           zIndex: 1,
           display: "inline-flex",
-          flexDirection: "column",
-          height: "1.2em",
-          lineHeight: "1.2em",
-          overflow: "hidden",
+          alignItems: "center",
         }}
       >
-        <motion.span
-          animate={{ y: hovered && !reducedMotion ? "-100%" : "0%" }}
-          transition={{ duration: 0.28, ease: slideEase }}
-        >
-          GitHub
-        </motion.span>
-        <motion.span
-          aria-hidden="true"
-          animate={{ y: hovered && !reducedMotion ? "-100%" : "0%" }}
-          transition={{ duration: 0.28, ease: slideEase }}
-        >
-          GitHub
-        </motion.span>
+        <GithubMarkIcon />
       </span>
     </motion.a>
+  );
+}
+
+/**
+ * ARROW BUTTON — Matches the white pill buttons with subtle spotlight & nudge
+ */
+function ProjectArrowButton({
+  direction,
+  onClick,
+  reducedMotion,
+}: {
+  direction: "prev" | "next";
+  onClick: () => void;
+  reducedMotion: boolean | null;
+}) {
+  const [hovered, setHovered] = useState(false);
+  const isPrev = direction === "prev";
+
+  return (
+    <motion.button
+      type="button"
+      aria-label={isPrev ? "Previous project" : "Next project"}
+      onClick={onClick}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocus={() => setHovered(true)}
+      onBlur={() => setHovered(false)}
+      whileTap={reducedMotion ? undefined : { scale: 0.92 }}
+      style={{
+        position: "relative",
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
+        width: 42,
+        height: 42,
+        borderRadius: "999px",
+        border: "none",
+        background: "#ffffff",
+        color: "#0b0b0c",
+        cursor: "pointer",
+        overflow: "hidden",
+        padding: 0,
+      }}
+    >
+      <span
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          inset: 0,
+          opacity: hovered ? 1 : 0,
+          transition: "opacity 220ms ease",
+          background:
+            "radial-gradient(circle at center, rgba(99, 102, 241, 0.28), transparent 70%)",
+          pointerEvents: "none",
+        }}
+      />
+      <motion.span
+        style={{ position: "relative", zIndex: 1, display: "inline-flex" }}
+        animate={hovered && !reducedMotion ? { x: isPrev ? -3 : 3 } : { x: 0 }}
+        transition={{ duration: 0.2, ease: slideEase }}
+      >
+        <ArrowIcon flip={isPrev} />
+      </motion.span>
+    </motion.button>
   );
 }
 
@@ -823,32 +892,56 @@ function ProjectsSection() {
               )}
             </div>
 
-            <div className="project-controls">
-              <div className="project-controls__arrows">
-                <button
-                  type="button"
-                  className="project-arrow"
-                  aria-label="Previous project"
+            <div
+              className="project-controls"
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "12px",
+              }}
+            >
+              <div
+                className="project-controls__arrows"
+                style={{ display: "inline-flex", gap: "8px" }}
+              >
+                <ProjectArrowButton
+                  direction="prev"
                   onClick={() => step(-1)}
-                >
-                  <ArrowIcon flip />
-                </button>
-                <button
-                  type="button"
-                  className="project-arrow"
-                  aria-label="Next project"
+                  reducedMotion={reducedMotion}
+                />
+                <ProjectArrowButton
+                  direction="next"
                   onClick={() => step(1)}
-                >
-                  <ArrowIcon />
-                </button>
+                  reducedMotion={reducedMotion}
+                />
               </div>
-              <p className="project-count" aria-hidden="true">
+              <p
+                className="project-count"
+                aria-hidden="true"
+                style={{
+                  margin: 0,
+                  fontVariantNumeric: "tabular-nums",
+                  letterSpacing: "0.04em",
+                  fontSize: "0.875rem",
+                  fontWeight: 600,
+                }}
+              >
                 <span className="high-line" data-high-line="">
                   <span className="project-count__current">
                     {pad(index + 1)}
                   </span>
-                  <span className="project-count__slash">/</span>
-                  <span className="project-count__total">{pad(count)}</span>
+                  <span
+                    className="project-count__slash"
+                    style={{ margin: "0 4px", opacity: 0.4 }}
+                  >
+                    /
+                  </span>
+                  <span
+                    className="project-count__total"
+                    style={{ opacity: 0.5 }}
+                  >
+                    {pad(count)}
+                  </span>
                   <span className="high-line-reveal" aria-hidden="true" />
                 </span>
               </p>
@@ -870,15 +963,39 @@ function ProjectsSection() {
             {projects.map((item, itemIndex) => {
               const selected = itemIndex === index;
               return (
-                <button
+                <motion.button
                   key={item.title}
                   type="button"
                   className="project-thumb"
                   aria-label={`Show project ${itemIndex + 1}: ${item.title}`}
                   aria-current={selected ? "true" : undefined}
                   onClick={() => choose(itemIndex)}
+                  whileHover={reducedMotion ? undefined : { y: -2 }}
+                  whileTap={reducedMotion ? undefined : { scale: 0.98 }}
+                  transition={{ duration: 0.2, ease: slideEase }}
+                  style={{
+                    opacity: selected ? 1 : 0.52,
+                    transition: "opacity 240ms cubic-bezier(0.16, 1, 0.3, 1)",
+                    background: "transparent",
+                    border: "none",
+                    padding: 0,
+                    cursor: "pointer",
+                    textAlign: "left",
+                  }}
                 >
-                  <span className="project-thumb__media">
+                  <span
+                    className="project-thumb__media"
+                    style={{
+                      display: "block",
+                      borderRadius: "10px",
+                      overflow: "hidden",
+                      outline: selected
+                        ? "1.5px solid var(--deployed-color, #6366f1)"
+                        : "1px solid rgba(11, 11, 12, 0.1)",
+                      outlineOffset: "0px",
+                      transition: "outline-color 240ms ease",
+                    }}
+                  >
                     {"image" in item ? (
                       <img
                         src={item.image}
@@ -887,25 +1004,85 @@ function ProjectsSection() {
                         style={{
                           objectPosition:
                             "position" in item ? item.position : "center",
+                          display: "block",
                         }}
                       />
                     ) : (
-                      <span className="project-thumb__placeholder">
+                      <span
+                        className="project-thumb__placeholder"
+                        style={{
+                          fontSize: "0.7rem",
+                          fontWeight: 600,
+                          letterSpacing: "0.08em",
+                        }}
+                      >
                         IN PROGRESS
                       </span>
                     )}
                   </span>
-                  <span className="project-thumb__meta high-line">
-                    <span className="project-thumb__index">
+                  <span
+                    className="project-thumb__meta high-line"
+                    style={{
+                      display: "flex",
+                      alignItems: "baseline",
+                      gap: "6px",
+                      marginTop: "8px",
+                    }}
+                  >
+                    <span
+                      className="project-thumb__index"
+                      style={{
+                        fontVariantNumeric: "tabular-nums",
+                        fontSize: "0.75rem",
+                        fontWeight: 600,
+                        letterSpacing: "0.04em",
+                        color: selected
+                          ? "var(--deployed-color, #6366f1)"
+                          : "inherit",
+                        opacity: selected ? 1 : 0.45,
+                        transition: "color 220ms ease, opacity 220ms ease",
+                      }}
+                    >
                       {pad(itemIndex + 1)}
                     </span>
-                    <span className="project-thumb__name">{item.title}</span>
+                    <span
+                      className="project-thumb__name"
+                      style={{
+                        fontSize: "0.8125rem",
+                        fontWeight: 600,
+                        letterSpacing: "-0.01em",
+                        whiteSpace: "nowrap",
+                      }}
+                    >
+                      {item.title}
+                    </span>
                     <span className="high-line-reveal" aria-hidden="true" />
                   </span>
-                  <span className="project-thumb__track">
-                    <span className="project-thumb__fill" />
+                  <span
+                    className="project-thumb__track"
+                    style={{
+                      display: "block",
+                      height: "2px",
+                      marginTop: "6px",
+                      borderRadius: "999px",
+                      overflow: "hidden",
+                      background: "rgba(11, 11, 12, 0.08)",
+                    }}
+                  >
+                    <span
+                      className="project-thumb__fill"
+                      style={{
+                        display: "block",
+                        height: "100%",
+                        background: "var(--deployed-color, #6366f1)",
+                        transform: selected ? "scaleX(1)" : "scaleX(0)",
+                        transformOrigin: "left center",
+                        transition:
+                          "transform 320ms cubic-bezier(0.16, 1, 0.3, 1)",
+                      }}
+                    />
                   </span>
-                </button>
+                </motion.button>
               );
             })}
           </div>
