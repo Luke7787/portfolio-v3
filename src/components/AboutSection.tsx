@@ -1,42 +1,58 @@
-import { useEffect, useRef } from 'react'
-import { FaGithub, FaInstagram, FaLinkedin } from 'react-icons/fa'
-import { bindHighLineReveal } from '../animation/highLineReveal.ts'
-import { bindSectionReveal, type RevealSpec } from '../animation/sectionReveal.ts'
+import { useEffect, useRef } from "react";
+import { FaGithub, FaInstagram, FaLinkedin } from "react-icons/fa";
+import { bindHighLineReveal } from "../animation/highLineReveal.ts";
+import {
+  bindSectionReveal,
+  type RevealSpec,
+} from "../animation/sectionReveal.ts";
 
 const socialLinks = [
-  { href: 'https://github.com/Luke7787', label: 'GitHub', Icon: FaGithub },
-  { href: 'https://www.linkedin.com/in/zhuangluke/', label: 'LinkedIn', Icon: FaLinkedin },
-  { href: 'https://www.instagram.com/lukez7787/', label: 'Instagram', Icon: FaInstagram },
-]
+  { href: "https://github.com/Luke7787", label: "GitHub", Icon: FaGithub },
+  {
+    href: "https://www.linkedin.com/in/zhuangluke/",
+    label: "LinkedIn",
+    Icon: FaLinkedin,
+  },
+  {
+    href: "https://www.instagram.com/lukez7787/",
+    label: "Instagram",
+    Icon: FaInstagram,
+  },
+];
 
 function AboutSection() {
-  const sectionRef = useRef<HTMLElement>(null)
+  const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    const section = sectionRef.current
-    if (!section) return
+    const section = sectionRef.current;
+    if (!section) return;
 
-    const pieces: RevealSpec[] = []
-    const media = section.querySelector<HTMLElement>('.about-feature__media')
-    if (media) pieces.push({ node: media, offset: 0, rise: 28, scale: 0.9 })
+    const pieces: RevealSpec[] = [];
+    const media = section.querySelector<HTMLElement>(".about-feature__media");
+    if (media) pieces.push({ node: media, offset: 0, rise: 28, scale: 0.9 });
 
-    const detailPieces: Array<[string, number, number]> = []
+    const detailPieces: Array<[string, number, number]> = [];
     detailPieces.forEach(([selector, offset, rise]) => {
-      const node = section.querySelector<HTMLElement>(selector)
-      if (node) pieces.push({ node, offset, rise })
-    })
+      const node = section.querySelector<HTMLElement>(selector);
+      if (node) pieces.push({ node, offset, rise });
+    });
 
-    const stopReveal = bindSectionReveal(section, pieces)
-    const stopHighLine = bindHighLineReveal(section)
+    const stopReveal = bindSectionReveal(section, pieces);
+    const stopHighLine = bindHighLineReveal(section);
 
     return () => {
-      stopReveal()
-      stopHighLine()
-    }
-  }, [])
+      stopReveal();
+      stopHighLine();
+    };
+  }, []);
 
   return (
-    <section ref={sectionRef} id="about" className="about-feature" aria-labelledby="about-title">
+    <section
+      ref={sectionRef}
+      id="about"
+      className="about-feature"
+      aria-labelledby="about-title"
+    >
       <div className="about-feature__media">
         <img
           src="/about.webp"
@@ -47,9 +63,16 @@ function AboutSection() {
         />
       </div>
       <div className="about-feature__copy">
-        <h2 id="about-title" aria-label="Full stack engineer." data-high-line="">
+        <h2
+          id="about-title"
+          aria-label="Full stack engineer."
+          data-high-line=""
+        >
           <span className="high-line">
-            Full stack engineer.
+            <span className="about-feature__engineer">
+              <span>FULL STACK</span>
+              <span>ENGINEER.</span>
+            </span>
             <span className="high-line-reveal" aria-hidden="true" />
           </span>
         </h2>
@@ -94,7 +117,8 @@ function AboutSection() {
         </div>
         <p className="about-feature__contact" data-high-line="">
           <span className="high-line">
-            Email: <a href="mailto:lukewzhuang@gmail.com">lukewzhuang@gmail.com</a>
+            Email:{" "}
+            <a href="mailto:lukewzhuang@gmail.com">lukewzhuang@gmail.com</a>
             <span className="high-line-reveal" aria-hidden="true" />
           </span>
           <span className="high-line">
@@ -104,7 +128,7 @@ function AboutSection() {
         </p>
       </div>
     </section>
-  )
+  );
 }
 
-export default AboutSection
+export default AboutSection;

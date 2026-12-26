@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type SVGProps } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { FaGithub, FaInstagram, FaLinkedin, FaRegClipboard } from 'react-icons/fa'
+import { FaFolderOpen, FaGithub, FaHome, FaInstagram, FaLinkedin, FaRegClipboard, FaUser } from 'react-icons/fa'
 import { pageScrollTop } from '../animation/pageScroll.ts'
 import { bindHighLineReveal } from '../animation/highLineReveal.ts'
 import { bindSectionReveal, type RevealSpec } from '../animation/sectionReveal.ts'
@@ -8,6 +8,16 @@ import { scrollToTarget } from '../animation/smoothScroll.ts'
 import { allSkills } from '../data/skills.ts'
 import CtaArrow from './CtaArrow.tsx'
 import SkillGlyph, { usesContainedGlyph } from './SkillGlyph.tsx'
+
+function ActivityIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" {...props}>
+      <path d="M4 20V4M4 20H20" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M4 4L1.8 6.2M4 4L6.2 6.2M20 20L17.8 17.8M20 20L17.8 22.2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M7 16L11 12L14 14L19 8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
 
 const contactSkills = allSkills.filter(
   (skill) => skill.name !== 'C#' && skill.name !== 'C' && skill.name !== 'C++',
@@ -18,10 +28,10 @@ const ctaLabel = 'Get in touch'
 const ctaChars = [...ctaLabel]
 
 const pageLinks = [
-  { id: 'home', label: 'Home' },
-  { id: 'about', label: 'About' },
-  { id: 'projects', label: 'Projects' },
-  { id: 'activity', label: 'Activity' },
+  { id: 'home', label: 'Home', Icon: FaHome },
+  { id: 'about', label: 'About', Icon: FaUser },
+  { id: 'projects', label: 'Projects', Icon: FaFolderOpen },
+  { id: 'activity', label: 'Activity', Icon: ActivityIcon },
   // { id: 'skills', label: 'Skills' },
 ] as const
 
@@ -294,15 +304,16 @@ function ContactSection() {
         <div className="contact-section__board">
           <nav className="contact-section__pages" aria-label="Sections">
             <p>Pages</p>
-            {pageLinks.map((link) => (
-              <button key={link.id} type="button" onClick={() => goToSection(link.id)}>
+            {pageLinks.map(({ id, label, Icon }) => (
+              <button key={id} type="button" onClick={() => goToSection(id)}>
                 <span className="high-line" data-high-line="">
                   <span className="contact-section__roll">
-                    <span>{link.label}</span>
-                    <span aria-hidden="true">{link.label}</span>
+                    <span>{label}</span>
+                    <span aria-hidden="true">{label}</span>
                   </span>
                   <span className="high-line-reveal" aria-hidden="true" />
                 </span>
+                <Icon aria-hidden="true" />
               </button>
             ))}
           </nav>

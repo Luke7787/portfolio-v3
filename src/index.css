@@ -207,16 +207,22 @@ html.hero-covering body {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 22px;
+  gap: 24px;
   width: min(100%, 40rem);
   max-width: 100%;
 }
 
-.about-feature__eyebrow,
+.about-feature__eyebrow {
+  margin: 0;
+  font-weight: 400;
+}
+
 .about-feature__copy p,
 .about-feature__link {
   margin: 0;
-  font-weight: 400;
+  font-family: 'Mona Sans', Arial, sans-serif;
+  font-weight: 550;
+  font-variation-settings: 'wght' 550, 'wdth' 93;
 }
 
 .about-feature__eyebrow {
@@ -252,16 +258,32 @@ html.hero-covering body {
   padding: 0.08em 0.04em;
 }
 
+.about-feature__engineer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.08em;
+  font-family: 'DM Serif Display', Georgia, serif;
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 0.9;
+  text-transform: uppercase;
+}
+
 .about-feature__copy p:not(.about-feature__eyebrow) {
   max-width: 100%;
   font-size: clamp(16px, 2.5vw, 18px);
   line-height: 1.45;
 }
 
-.about-feature__bio {
+.about-feature__copy .about-feature__bio {
   display: flex;
   flex-direction: column;
-  gap: 0.35em;
+  gap: 0.25em;
+  font-family: 'Mona Sans', Arial, sans-serif;
+  font-weight: 650;
+  font-variation-settings: 'wdth' 90, 'wght' 650;
+  letter-spacing: 0.02em;
   text-wrap: balance;
 }
 
@@ -790,7 +812,7 @@ html.hero-covering body {
   max-width: 100%;
   color: #1e90ff;
   font-size: 1.125rem;
-  font-weight: 500;
+  font-weight: 550;
   line-height: 1.75;
   text-decoration: none;
 }
@@ -956,7 +978,7 @@ html.hero-covering body {
     flex: 0 1 auto;
     width: max-content;
     max-width: calc((100% - 72px) / 1.55);
-    gap: 32px;
+    gap: 24px;
     padding: 16px 0;
   }
 
@@ -965,7 +987,7 @@ html.hero-covering body {
   }
 
   .about-feature__copy h2 {
-    font-size: 72px;
+    font-size: 64px;
   }
 
   .about-feature__copy p:not(.about-feature__eyebrow) {
@@ -1265,9 +1287,15 @@ html.hero-covering body {
   cursor: pointer;
 }
 
+.contact-section__pages button svg {
+  width: 0.75em;
+  height: 0.75em;
+  flex: none;
+}
+
 .contact-section__follow svg {
-  width: 18px;
-  height: 18px;
+  width: 0.75em;
+  height: 0.75em;
   flex: none;
   transition: color 180ms ease;
 }
@@ -1656,8 +1684,8 @@ html.hero-covering body {
   }
 
   .contact-section__follow svg {
-    width: 15px;
-    height: 15px;
+    width: 0.75em;
+    height: 0.75em;
   }
 }
 
@@ -1715,8 +1743,8 @@ html.hero-covering body {
   }
 
   .contact-section__follow svg {
-    width: 13px;
-    height: 13px;
+    width: 0.75em;
+    height: 0.75em;
   }
 }
 
