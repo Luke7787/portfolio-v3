@@ -2638,10 +2638,10 @@ html[data-menu-open] .hero-mark {
 .macbook__screen {
   position: absolute;
   z-index: 1;
-  top: 3.692%;
-  left: 8.2%;
-  width: 83.6%;
-  height: 83.538%;
+  top: calc(3.692% - 1px);
+  left: calc(8.2% - 1px);
+  width: calc(83.6% + 2px);
+  height: calc(83.538% + 2px);
   overflow: hidden;
   border-radius: 1cqi;
   background: #050506;
