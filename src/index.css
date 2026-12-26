@@ -2552,7 +2552,7 @@ html[data-menu-open] .hero-mark {
 }
 
 .project-showcase__header {
-  margin: 0 0 clamp(24px, 3.4vw, 36px);
+  margin: 0 0 clamp(12px, 1.8vw, 20px);
 }
 
 .project-showcase__title {
@@ -2563,7 +2563,7 @@ html[data-menu-open] .hero-mark {
   margin: 0;
   color: #141414;
   font-family: 'Mona Sans', Arial, sans-serif;
-  font-size: clamp(44px, 4.86vw, 93.333px);
+  font-size: clamp(40px, 4.2vw, 80px);
   font-style: normal;
   font-weight: 700;
   font-variation-settings: 'wght' 660, 'wdth' 93;
@@ -3094,7 +3094,7 @@ html[data-menu-open] .hero-mark {
   }
 
   .project-showcase__title {
-    font-size: clamp(32px, 10vw, 40px);
+    font-size: clamp(30px, 9vw, 36px);
   }
 
   .project-showcase__title .project-showcase__title-line--designed {
