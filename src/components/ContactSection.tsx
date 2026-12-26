@@ -287,18 +287,8 @@ function ContactSection() {
     if (!section) return;
 
     const pieces: RevealSpec[] = [];
-    const detailPieces: Array<[string, number, number]> = [
-      [".contact-section__signature", 0, 16],
-      [".contact-section__pages > p", 0.1, 10],
-      [".contact-section__follow > p", 0.1, 10],
-      [".contact-section__cta", 0.16, 14],
-      [".contact-section__marks", 0.32, 12],
-      [".contact-section__colophon", 0.42, 8],
-    ];
-    detailPieces.forEach(([selector, offset, rise]) => {
-      const node = section.querySelector<HTMLElement>(selector);
-      if (node) pieces.push({ node, offset, rise });
-    });
+    const stage = section.querySelector<HTMLElement>(".contact-stage");
+    if (stage) pieces.push({ node: stage, offset: 0, rise: 20, scale: 0.99 });
 
     const stopReveal = bindSectionReveal(section, pieces);
     const stopHighLine = bindHighLineReveal(section);

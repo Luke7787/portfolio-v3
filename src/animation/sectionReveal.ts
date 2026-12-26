@@ -35,8 +35,10 @@ function smooth(value: number) {
 }
 
 function sectionPresence(rect: DOMRect, view: number) {
-  const entered = 1 - clamp(rect.top / (view * 0.72), 0, 1)
-  const remaining = clamp(rect.bottom / (view * 0.62), 0, 1)
+  const fadeEdge = view * 0.48
+  const fadeDistance = view * 0.36
+  const entered = 1 - clamp((rect.top - view * 0.12) / fadeDistance, 0, 1)
+  const remaining = clamp((rect.bottom - fadeEdge) / fadeDistance, 0, 1)
   return Math.min(entered, remaining)
 }
 

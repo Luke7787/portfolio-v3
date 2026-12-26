@@ -277,15 +277,20 @@ html.hero-covering body {
   line-height: 1.45;
 }
 
-.about-feature__copy .about-feature__bio {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25em;
+.about-feature__copy .about-feature__bio,
+.about-feature__copy .about-feature__contact,
+.about-feature__link {
   font-family: 'Mona Sans', Arial, sans-serif;
   font-weight: 650;
   font-variation-settings: 'wdth' 90, 'wght' 650;
   letter-spacing: 0.02em;
   text-wrap: balance;
+}
+
+.about-feature__copy .about-feature__bio {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25em;
 }
 
 .about-feature__bio .high-line,
@@ -797,6 +802,7 @@ html.hero-covering body {
   display: inline-block;
   padding-bottom: 2px;
   color: var(--iconic-blue);
+  font: inherit;
   text-decoration: none;
 }
 
@@ -812,9 +818,8 @@ html.hero-covering body {
   width: max-content;
   max-width: 100%;
   color: var(--iconic-blue);
-  font-size: 1.125rem;
-  font-weight: 550;
-  line-height: 1.75;
+  font-size: clamp(16px, 2.5vw, 18px);
+  line-height: 1.45;
   text-decoration: none;
 }
 
@@ -881,7 +886,7 @@ html.hero-covering body {
     bottom: 0;
     left: 0;
     width: 12px;
-    height: 2px;
+    height: 2.5px;
     background-color: var(--iconic-blue);
     content: '';
     transition: width 300ms ease-out;
