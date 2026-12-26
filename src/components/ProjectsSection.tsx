@@ -785,7 +785,18 @@ function ProjectsSection() {
                 {"image" in project ? (
                   <motion.div
                     key={project.title}
-                    className="macbook__photo-frame"
+                    className={`macbook__photo-frame${
+                      project.title === "Showroom Booking"
+                        ? " macbook__photo-frame--zoomed"
+                        : project.title === "Inventory Platform"
+                          ? " macbook__photo-frame--inventory"
+                          : project.title === "Real-Time Chat"
+                            ? " macbook__photo-frame--chat"
+                            : project.title === "Wedding Site" ||
+                                project.title === "Blackjack"
+                              ? " macbook__photo-frame--wedding"
+                              : ""
+                    }`}
                     custom={direction}
                     variants={photoVariants}
                     initial="enter"

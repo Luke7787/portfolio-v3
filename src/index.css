@@ -2677,9 +2677,46 @@ html[data-menu-open] .hero-mark {
   transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+.macbook__photo-frame--zoomed .macbook__photo {
+  transform: scale(1.15);
+}
+
+.macbook__photo-frame--inventory .macbook__photo {
+  transform: scale(1.03);
+  transform-origin: center 75%;
+}
+
+.macbook__photo-frame--chat .macbook__photo {
+  transform: scale(1.08);
+}
+
+.macbook__photo-frame--wedding .macbook__photo {
+  transform: scale(1.025);
+}
+
 .macbook__live-link:hover .macbook__photo,
 .macbook__live-link:focus-visible .macbook__photo {
   transform: scale(1.035);
+}
+
+.macbook__photo-frame--zoomed .macbook__live-link:hover .macbook__photo,
+.macbook__photo-frame--zoomed .macbook__live-link:focus-visible .macbook__photo {
+  transform: scale(1.19);
+}
+
+.macbook__photo-frame--inventory .macbook__live-link:hover .macbook__photo,
+.macbook__photo-frame--inventory .macbook__live-link:focus-visible .macbook__photo {
+  transform: scale(1.07);
+}
+
+.macbook__photo-frame--chat .macbook__live-link:hover .macbook__photo,
+.macbook__photo-frame--chat .macbook__live-link:focus-visible .macbook__photo {
+  transform: scale(1.12);
+}
+
+.macbook__photo-frame--wedding .macbook__live-link:hover .macbook__photo,
+.macbook__photo-frame--wedding .macbook__live-link:focus-visible .macbook__photo {
+  transform: scale(1.06);
 }
 
 .macbook__link-hint {
