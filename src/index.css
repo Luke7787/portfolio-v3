@@ -1,6 +1,7 @@
 @import 'lenis/dist/lenis.css';
 
 :root {
+  --iconic-blue: #0A66C2;
   font-family: system-ui, sans-serif;
   color-scheme: light;
   background: #fff;
@@ -72,7 +73,7 @@ html.body-scroll body::-webkit-scrollbar {
   width: 100%;
   height: 10%;
   border-radius: inherit;
-  background: #1e90ff;
+  background: var(--iconic-blue);
   transition:
     transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
     height 0.2s ease;
@@ -233,7 +234,7 @@ html.hero-covering body {
 .about-feature__copy h2,
 .github-activity__title,
 .skills-section__title {
-  color: #1e90ff;
+  color: var(--iconic-blue);
   font-family: 'Instrument Serif', Georgia, serif;
   font-style: italic;
   font-weight: 400;
@@ -255,7 +256,7 @@ html.hero-covering body {
 }
 
 .about-feature__copy h2 .high-line {
-  padding: 0.08em 0.04em;
+  padding: 0.08em 0.02em;
 }
 
 .about-feature__engineer {
@@ -359,7 +360,7 @@ html.hero-covering body {
 }
 
 .github-activity__title-accent {
-  color: #1e90ff;
+  color: var(--iconic-blue);
   font-family: inherit;
   font-size: inherit;
   font-style: normal;
@@ -377,9 +378,9 @@ html.hero-covering body {
   gap: clamp(7px, 0.58vw, 11px);
   height: clamp(40px, 2.78vw, 53px);
   padding: 0 clamp(13px, 0.93vw, 18px);
-  border: 1px solid #1e90ff;
+  border: 1px solid var(--iconic-blue);
   border-radius: clamp(7px, 0.5vw, 10px);
-  background: #1e90ff;
+  background: var(--iconic-blue);
   color: #141414;
   font-family: 'Mona Sans', Arial, sans-serif;
   font-size: clamp(13px, 0.926vw, 18px);
@@ -428,7 +429,7 @@ html.hero-covering body {
 
 .github-activity__link:focus-visible,
 .github-activity__message a:focus-visible {
-  outline: 2px solid #1e90ff;
+  outline: 2px solid var(--iconic-blue);
   outline-offset: 4px;
 }
 
@@ -520,7 +521,7 @@ html.hero-covering body {
 
 .github-activity__message a {
   color: #252726;
-  text-decoration-color: #1e90ff;
+  text-decoration-color: var(--iconic-blue);
   text-underline-offset: 3px;
 }
 
@@ -533,7 +534,7 @@ html.hero-covering body {
 }
 
 .github-activity__calendar-scroll:focus-visible {
-  outline: 2px solid #1e90ff;
+  outline: 2px solid var(--iconic-blue);
   outline-offset: 3px;
 }
 
@@ -618,7 +619,7 @@ html.hero-covering body {
 }
 
 .github-activity__day[data-level='4'] {
-  background: #8ec8ff;
+  background: #0A66C2;
 }
 
 .github-activity__metrics {
@@ -627,7 +628,7 @@ html.hero-covering body {
   column-gap: clamp(16px, 2.4vw, 36px);
   margin: 24px 0 0;
   padding: 20px 0 0;
-  border-top: 2px solid #1e90ff;
+  border-top: 2px solid var(--iconic-blue);
 }
 
 .github-activity__metric {
@@ -795,7 +796,7 @@ html.hero-covering body {
   position: relative;
   display: inline-block;
   padding-bottom: 2px;
-  color: #1e90ff;
+  color: var(--iconic-blue);
   text-decoration: none;
 }
 
@@ -810,7 +811,7 @@ html.hero-covering body {
   display: inline-block;
   width: max-content;
   max-width: 100%;
-  color: #1e90ff;
+  color: var(--iconic-blue);
   font-size: 1.125rem;
   font-weight: 550;
   line-height: 1.75;
@@ -864,7 +865,7 @@ html.hero-covering body {
 .about-feature__contact a:focus-visible,
 .about-feature__link:focus-visible,
 .about-feature__social a:focus-visible {
-  outline: 2px solid #1e90ff;
+  outline: 2px solid var(--iconic-blue);
   outline-offset: 4px;
 }
 
@@ -881,7 +882,7 @@ html.hero-covering body {
     left: 0;
     width: 12px;
     height: 2px;
-    background-color: #1e90ff;
+    background-color: var(--iconic-blue);
     content: '';
     transition: width 300ms ease-out;
   }
@@ -902,7 +903,7 @@ html.hero-covering body {
     left: 0;
     width: 0;
     height: 2px;
-    background-color: #1e90ff;
+    background-color: var(--iconic-blue);
     content: '';
     transition: width 300ms ease-out;
   }
@@ -1041,12 +1042,12 @@ html.hero-covering body {
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  /* Exact Lando .footer-bg-gradient geometry; soft mid-stop so white→#1e90ff eases */
+  /* Exact Lando .footer-bg-gradient geometry; soft mid-stop so white→var(--iconic-blue) eases */
   background-image: radial-gradient(
     circle farthest-corner at 50% -190%,
-    rgba(30, 144, 255, 0) 67%,
-    rgba(30, 144, 255, 0.45) 76%,
-    #1e90ff 86%
+    rgba(10, 102, 194, 0) 67%,
+    rgba(10, 102, 194, 0.45) 76%,
+    var(--iconic-blue) 86%
   );
   /* Side edges already carry a little blue at the section top; fade only that seam into white */
   -webkit-mask-image: linear-gradient(
@@ -1213,7 +1214,7 @@ html.hero-covering body {
   position: absolute;
   inset: 0;
   z-index: 5;
-  background: #1e90ff;
+  background: var(--iconic-blue);
   transform: scaleX(1);
   transform-origin: right center;
   pointer-events: none;
@@ -1224,7 +1225,7 @@ html.hero-covering body {
 }
 
 .contact-section__title-accent {
-  color: #1e90ff;
+  color: var(--iconic-blue);
   font-family: 'DM Serif Display', Georgia, serif;
   font-size: 1.0357em;
   font-style: normal;
@@ -1313,7 +1314,7 @@ html.hero-covering body {
 }
 
 .contact-section__roll span:last-child {
-  color: #1e90ff;
+  color: var(--iconic-blue);
   transform: translateY(110%);
 }
 
@@ -1321,7 +1322,7 @@ html.hero-covering body {
 .contact-section__pages button:focus-visible,
 .contact-section__follow a:hover,
 .contact-section__follow a:focus-visible {
-  color: #1e90ff;
+  color: var(--iconic-blue);
 }
 
 .contact-section__action {
@@ -1339,9 +1340,9 @@ html.hero-covering body {
   gap: clamp(7px, 0.58vw, 11px);
   height: clamp(40px, 2.78vw, 53px);
   padding: 0 clamp(13px, 0.93vw, 18px);
-  border: 1px solid #1e90ff;
+  border: 1px solid var(--iconic-blue);
   border-radius: clamp(7px, 0.5vw, 10px);
-  background: #1e90ff;
+  background: var(--iconic-blue);
   color: #141414;
   font-family: 'Mona Sans', Arial, sans-serif;
   font-size: clamp(13px, 0.926vw, 18px);
@@ -1422,7 +1423,7 @@ html.hero-covering body {
 .contact-section__email:focus-visible,
 .contact-section__phone:hover,
 .contact-section__phone:focus-visible {
-  color: #1e90ff;
+  color: var(--iconic-blue);
 }
 
 .contact-section__copied {
@@ -1434,10 +1435,10 @@ html.hero-covering body {
   align-items: center;
   gap: 6px;
   padding: 3px 9px;
-  border: 1px solid rgba(30, 144, 255, 0.45);
+  border: 1px solid rgba(10, 102, 194, 0.45);
   border-radius: 999px;
   background: #102033;
-  color: #8ec5ff;
+  color: #0A66C2;
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.02em;
@@ -1485,7 +1486,7 @@ html.hero-covering body {
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  color: #1e90ff;
+  color: var(--iconic-blue);
   white-space: nowrap;
 }
 
@@ -1576,7 +1577,7 @@ html.hero-covering body {
 .contact-section__cta:focus-visible,
 .contact-section__email:focus-visible,
 .contact-section__phone:focus-visible {
-  outline: 2px solid #1e90ff;
+  outline: 2px solid var(--iconic-blue);
   outline-offset: 4px;
 }
 
@@ -2058,11 +2059,11 @@ html.hero-covering body {
 
 .header-links__link:hover {
   opacity: 1;
-  background: #1e90ff;
+  background: var(--iconic-blue);
 }
 
 .header-links__link:focus-visible {
-  outline: 2px solid #1e90ff;
+  outline: 2px solid var(--iconic-blue);
   outline-offset: 3px;
 }
 
@@ -2117,7 +2118,7 @@ html.hero-covering body {
 
 .section-nav__link:hover {
   opacity: 1;
-  background: #1e90ff;
+  background: var(--iconic-blue);
 }
 
 .section-nav.is-scrolling .section-nav__link:hover {
@@ -2139,7 +2140,7 @@ html.hero-covering body {
   z-index: -1;
   inset: 0;
   border-radius: 0.375rem;
-  background: #1e90ff;
+  background: var(--iconic-blue);
   pointer-events: none;
 }
 
@@ -2149,7 +2150,7 @@ html.hero-covering body {
 }
 
 .section-nav__link:focus-visible {
-  outline: 2px solid #1e90ff;
+  outline: 2px solid var(--iconic-blue);
   outline-offset: 3px;
 }
 
@@ -2171,7 +2172,7 @@ html.hero-covering body {
 }
 
 .menu-toggle:focus-visible {
-  outline: 2px solid #1e90ff;
+  outline: 2px solid var(--iconic-blue);
   outline-offset: 3px;
 }
 
@@ -2366,12 +2367,12 @@ html.hero-covering body {
 }
 
 .hero-mark[data-settled='true'] .hero-mark__home:focus-visible {
-  outline: 2px solid #1e90ff;
+  outline: 2px solid var(--iconic-blue);
   outline-offset: 3px;
 }
 
 .hero-mark[data-settled='true']:hover .hero-mark__label {
-  color: #1e90ff;
+  color: var(--iconic-blue);
 }
 
 html[data-menu-open] .hero-mark {
@@ -2386,7 +2387,7 @@ html[data-menu-open] .hero-mark {
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: #1e90ff;
+  background: var(--iconic-blue);
   opacity: 0;
   pointer-events: none;
   transform: translate3d(-100px, -100px, 0) translate(-50%, -50%);
@@ -2436,7 +2437,7 @@ html[data-menu-open] .hero-mark {
 .site-cursor[data-scroll='true'] {
   width: 40px;
   height: 40px;
-  background: #1e90ff;
+  background: var(--iconic-blue);
 }
 
 .site-cursor[data-scroll='true'] .site-cursor__scroll {
@@ -2596,7 +2597,7 @@ html[data-menu-open] .hero-mark {
 }
 
 .project-showcase__title-accent {
-  color: #1e90ff;
+  color: var(--iconic-blue);
   font-family: 'DM Serif Display', Georgia, serif;
   font-size: 1.0357em;
   font-style: normal;
@@ -2703,7 +2704,7 @@ html[data-menu-open] .hero-mark {
 
 .macbook__live-link:focus-visible {
   outline: none;
-  box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 4px #1e90ff;
+  box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 4px var(--iconic-blue);
 }
 
 .macbook__placeholder {
@@ -2829,15 +2830,15 @@ html[data-menu-open] .hero-mark {
 
 .project-copy__links a.project-copy__link--live {
   min-width: 7.4rem;
-  border-color: #1e90ff;
-  background: #1e90ff;
+  border-color: var(--iconic-blue);
+  background: var(--iconic-blue);
   color: #141414;
 }
 
 .project-copy__links a:hover,
 .project-copy__links a:focus-visible {
-  border-color: #1e90ff;
-  background: #1e90ff;
+  border-color: var(--iconic-blue);
+  background: var(--iconic-blue);
   color: #141414;
 }
 
@@ -2847,7 +2848,7 @@ html[data-menu-open] .hero-mark {
 }
 
 .project-copy__links a:focus-visible {
-  outline: 2px solid #1e90ff;
+  outline: 2px solid var(--iconic-blue);
   outline-offset: 3px;
 }
 
@@ -2882,18 +2883,18 @@ html[data-menu-open] .hero-mark {
 
 .project-arrow:hover,
 .project-arrow:focus-visible {
-  border-color: #1e90ff;
-  background: #1e90ff;
+  border-color: var(--iconic-blue);
+  background: var(--iconic-blue);
   color: #141414;
 }
 
 .project-thumb:hover .project-thumb__media {
-  border-color: rgba(30, 144, 255, 0.7);
+  border-color: rgba(10, 102, 194, 0.7);
 }
 
 .project-arrow:focus-visible,
 .project-thumb:focus-visible {
-  outline: 2px solid #1e90ff;
+  outline: 2px solid var(--iconic-blue);
   outline-offset: 3px;
 }
 
@@ -2933,7 +2934,7 @@ html[data-menu-open] .hero-mark {
   display: block;
   width: 100%;
   height: 100%;
-  background: #1e90ff;
+  background: var(--iconic-blue);
   transform-origin: left center;
   transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -2977,7 +2978,7 @@ html[data-menu-open] .hero-mark {
 }
 
 .project-thumb[aria-current='true'] .project-thumb__media {
-  border-color: #1e90ff;
+  border-color: var(--iconic-blue);
 }
 
 .project-thumb__media img {
@@ -3019,7 +3020,7 @@ html[data-menu-open] .hero-mark {
   display: block;
   width: 100%;
   height: 100%;
-  background: #1e90ff;
+  background: var(--iconic-blue);
   transform: scaleX(0);
   transform-origin: left center;
   transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);

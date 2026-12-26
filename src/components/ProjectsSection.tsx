@@ -449,7 +449,7 @@ function LiveSiteButton({
           pointerEvents: "none",
           opacity: hovered ? 1 : 0,
           transition: "opacity 220ms ease",
-          background: `radial-gradient(circle at ${spot.x}% ${spot.y}%, rgba(99, 102, 241, 0.28), transparent 65%)`,
+          background: `radial-gradient(circle at ${spot.x}% ${spot.y}%, rgba(10, 102, 194, 0.28), transparent 65%)`,
         }}
       />
       <span style={{ position: "relative", zIndex: 1 }}>Live site</span>
@@ -564,7 +564,7 @@ function GithubButton({
           pointerEvents: "none",
           opacity: hovered ? 1 : 0,
           transition: "opacity 220ms ease",
-          background: `radial-gradient(circle at ${spot.x}% ${spot.y}%, rgba(99, 102, 241, 0.28), transparent 65%)`,
+          background: `radial-gradient(circle at ${spot.x}% ${spot.y}%, rgba(10, 102, 194, 0.28), transparent 65%)`,
         }}
       />
       <span style={{ position: "relative", zIndex: 1 }}>GitHub</span>
@@ -631,7 +631,7 @@ function ProjectArrowButton({
           opacity: hovered ? 1 : 0,
           transition: "opacity 220ms ease",
           background:
-            "radial-gradient(circle at center, rgba(99, 102, 241, 0.28), transparent 70%)",
+            "radial-gradient(circle at center, rgba(10, 102, 194, 0.28), transparent 70%)",
           pointerEvents: "none",
         }}
       />
@@ -990,7 +990,7 @@ function ProjectsSection() {
                       borderRadius: "10px",
                       overflow: "hidden",
                       outline: selected
-                        ? "1.5px solid var(--deployed-color, #6366f1)"
+                        ? "1.5px solid var(--deployed-color, #0A66C2)"
                         : "1px solid rgba(11, 11, 12, 0.1)",
                       outlineOffset: "0px",
                       transition: "outline-color 240ms ease",
@@ -1037,7 +1037,7 @@ function ProjectsSection() {
                         fontWeight: 600,
                         letterSpacing: "0.04em",
                         color: selected
-                          ? "var(--deployed-color, #6366f1)"
+                          ? "var(--deployed-color, #0A66C2)"
                           : "inherit",
                         opacity: selected ? 1 : 0.45,
                         transition: "color 220ms ease, opacity 220ms ease",
@@ -1074,7 +1074,7 @@ function ProjectsSection() {
                       style={{
                         display: "block",
                         height: "100%",
-                        background: "var(--deployed-color, #6366f1)",
+                        background: "var(--deployed-color, #0A66C2)",
                         transform: selected ? "scaleX(1)" : "scaleX(0)",
                         transformOrigin: "left center",
                         transition:
