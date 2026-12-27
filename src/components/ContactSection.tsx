@@ -287,7 +287,11 @@ function ContactSection() {
     if (!section) return;
 
     const pieces: RevealSpec[] = [];
+    const backdrop =
+      section.querySelector<HTMLElement>(".contact-section__backdrop");
     const stage = section.querySelector<HTMLElement>(".contact-stage");
+    if (backdrop)
+      pieces.push({ node: backdrop, offset: 0, rise: 0 });
     if (stage) pieces.push({ node: stage, offset: 0, rise: 20, scale: 0.99 });
 
     const stopReveal = bindSectionReveal(section, pieces);
@@ -335,6 +339,7 @@ function ContactSection() {
       className="contact-section"
       aria-labelledby="contact-title"
     >
+      <div className="contact-section__backdrop" aria-hidden="true" />
       <div className="contact-stage">
         <div className="contact-shell">
           <div className="contact-panel__pattern" aria-hidden="true">
