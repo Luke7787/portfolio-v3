@@ -6,6 +6,13 @@ const LINE_STAGGER = 0.15
 const CLIP_DURATION = 0.6
 const BAR_DURATION = 0.6
 
+type HighLineRevealOptions = {
+  synchronized?: boolean
+  stagger?: number
+  duration?: number
+  trigger?: HTMLElement
+}
+
 function prefersReducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
@@ -24,9 +31,19 @@ function settle(lines: HTMLElement[]) {
   })
 }
 
-export function bindHighLineReveal(root: HTMLElement) {
+export function bindHighLineReveal(
+  root: HTMLElement,
+  {
+    synchronized = false,
+    stagger = LINE_STAGGER,
+    duration = CLIP_DURATION,
+    trigger = root,
+  }: HighLineRevealOptions = {},
+) {
   const groups = [...root.querySelectorAll<HTMLElement>('[data-high-line]')]
   const cleanups: Array<() => void> = []
+  const synchronizedTimelines: Array<ReturnType<typeof gsap.timeline>> = []
+  let synchronizedObserver: IntersectionObserver | null = null
 
   groups.forEach((group) => {
     if (group.dataset.highLineBound === 'true') return
@@ -64,23 +81,29 @@ export function bindHighLineReveal(root: HTMLElement) {
     })
 
     lines.forEach((line, index) => {
-      const start = index * LINE_STAGGER
-      timeline.to(line, { clipPath: CLIP_TO, duration: CLIP_DURATION, ease: 'power2.out' }, start)
-      timeline.to(bars[index], { scaleX: 0, duration: BAR_DURATION, ease: 'power2.inOut' }, start + CLIP_DURATION / 2)
+      const start = index * stagger
+      const barDuration = (duration / CLIP_DURATION) * BAR_DURATION
+      timeline.to(line, { clipPath: CLIP_TO, duration, ease: 'power2.out' }, start)
+      timeline.to(bars[index], { scaleX: 0, duration: barDuration, ease: 'power2.inOut' }, start + duration / 2)
     })
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry?.isIntersecting) return
-        timeline.play()
-        observer.disconnect()
-      },
-      { rootMargin: '0px 0px -10% 0px', threshold: 0 },
-    )
-    observer.observe(group)
+    let observer: IntersectionObserver | null = null
+    if (synchronized) {
+      synchronizedTimelines.push(timeline)
+    } else {
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry?.isIntersecting) return
+          timeline.play()
+          observer?.disconnect()
+        },
+        { rootMargin: '0px 0px -10% 0px', threshold: 0 },
+      )
+      observer.observe(group)
+    }
 
     cleanups.push(() => {
-      observer.disconnect()
+      observer?.disconnect()
       timeline.kill()
       delete group.dataset.highLineBound
       lines.forEach((line) => {
@@ -91,5 +114,20 @@ export function bindHighLineReveal(root: HTMLElement) {
     })
   })
 
-  return () => cleanups.forEach((cleanup) => cleanup())
+  if (synchronized && synchronizedTimelines.length) {
+    synchronizedObserver = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return
+        synchronizedTimelines.forEach((timeline) => timeline.play())
+        synchronizedObserver?.disconnect()
+      },
+      { rootMargin: '0px 0px -10% 0px', threshold: 0 },
+    )
+    synchronizedObserver.observe(trigger)
+  }
+
+  return () => {
+    synchronizedObserver?.disconnect()
+    cleanups.forEach((cleanup) => cleanup())
+  }
 }

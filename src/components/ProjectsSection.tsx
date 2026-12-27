@@ -651,7 +651,6 @@ function ProjectsSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const macbookRef = useRef<HTMLDivElement>(null);
   const railRef = useRef<HTMLDivElement>(null);
-  const highLineCleanups = useRef<Array<() => void>>([]);
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState(1);
   const project = projects[index];
@@ -696,7 +695,7 @@ function ProjectsSection() {
     );
     if (header) pieces.push({ node: header, offset: 0, rise: 18 });
     if (stage)
-      pieces.push({ node: stage, offset: 0.08, rise: 24, scale: 0.98 });
+      pieces.push({ node: stage, offset: 0, rise: 24, scale: 0.98 });
     if (!pieces.length)
       pieces.push({ node: macbook, offset: 0, rise: 28, scale: 0.9 });
 
@@ -706,14 +705,15 @@ function ProjectsSection() {
   useEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
-    highLineCleanups.current.push(bindHighLineReveal(section));
-  }, [index]);
-
-  useEffect(() => {
-    return () => {
-      highLineCleanups.current.forEach((cleanup) => cleanup());
-      highLineCleanups.current = [];
-    };
+    const stage = section.querySelector<HTMLElement>(
+      ".project-showcase__stage",
+    );
+    return bindHighLineReveal(section, {
+      synchronized: true,
+      stagger: 0,
+      duration: 0.75,
+      trigger: stage ?? section,
+    });
   }, []);
 
   useEffect(() => {

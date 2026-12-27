@@ -29,10 +29,11 @@ function AboutSection() {
 
     const pieces: RevealSpec[] = [];
     const media = section.querySelector<HTMLElement>(".about-feature__media");
+    const copy = section.querySelector<HTMLElement>(".about-feature__copy");
     if (media) pieces.push({ node: media, offset: 0, rise: 28, scale: 0.9 });
 
     const detailPieces: Array<[string, number, number]> = [
-      [".about-feature__copy", 0.06, 24],
+      [".about-feature__copy", 0, 24],
     ];
     detailPieces.forEach(([selector, offset, rise]) => {
       const node = section.querySelector<HTMLElement>(selector);
@@ -40,7 +41,11 @@ function AboutSection() {
     });
 
     const stopReveal = bindSectionReveal(section, pieces);
-    const stopHighLine = bindHighLineReveal(section);
+    const stopHighLine = bindHighLineReveal(section, {
+      synchronized: true,
+      duration: 0.75,
+      trigger: copy ?? section,
+    });
 
     return () => {
       stopReveal();

@@ -45,6 +45,14 @@ function sectionTop(id: SectionId) {
     const desiredTop = layoutRect.top + pageScrollTop() - Math.max(48, (view - layoutRect.height) / 2 - 24)
     return Math.max(top, desiredTop)
   }
+  if (id === 'activity' && window.innerWidth > 1140) {
+    const card = section.querySelector<HTMLElement>('.github-activity__card')
+    if (!card) return top
+
+    const cardRect = card.getBoundingClientRect()
+    const view = window.innerHeight
+    return cardRect.top + pageScrollTop() - Math.max(48, (view - cardRect.height) / 2)
+  }
   if (id !== 'contact') return top
 
   // Contact is a full-screen footer. If it runs taller than the viewport,
