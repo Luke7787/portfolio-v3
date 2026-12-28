@@ -332,7 +332,7 @@ html.hero-covering body {
   margin: 0 0 12px;
   color: rgba(246, 246, 243, 0.55);
   font-family: 'Mona Sans', Arial, sans-serif;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   font-variation-settings: 'wdth' 100, 'wght' 700;
   letter-spacing: 0.08em;
@@ -1729,7 +1729,7 @@ html.hero-covering body {
 
   .contact-section__colophon p,
   .contact-section__colophon a {
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .contact-section__colophon a {
@@ -2595,9 +2595,12 @@ html[data-menu-open] .hero-mark {
 }
 
 .project-showcase__title .project-showcase__title-line--developed {
-  color: #141414;
-  font-variation-settings: 'wght' 660, 'wdth' 93;
-  letter-spacing: 0.018em;
+  color: var(--iconic-blue);
+  font-family: 'DM Serif Display', Georgia, serif;
+  font-style: normal;
+  font-weight: 400;
+  font-variation-settings: normal;
+  letter-spacing: 0.01em;
 }
 
 .project-showcase__title-accent {

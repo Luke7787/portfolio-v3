@@ -42,8 +42,9 @@ function sectionTop(id: SectionId) {
 
     const layoutRect = layout.getBoundingClientRect()
     const view = window.innerHeight
-    const desiredTop = layoutRect.top + pageScrollTop() - Math.max(48, (view - layoutRect.height) / 2 - 24)
-    return Math.max(top, desiredTop)
+    const desiredTop =
+      layoutRect.top + pageScrollTop() - Math.max(48, (view - layoutRect.height) / 2)
+    return Math.max(0, desiredTop)
   }
   if (id === 'activity' && window.innerWidth > 1140) {
     const card = section.querySelector<HTMLElement>('.github-activity__card')

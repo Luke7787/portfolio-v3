@@ -761,19 +761,11 @@ function ProjectsSection() {
           <h2
             id="projects-title"
             className="project-showcase__title"
-            aria-label="Designed. Developed. Deployed."
+            aria-label="Projects"
             data-high-line=""
           >
-            <span className="high-line project-showcase__title-line project-showcase__title-line--designed">
-              Designed.
-              <span className="high-line-reveal" aria-hidden="true" />
-            </span>
             <span className="high-line project-showcase__title-line project-showcase__title-line--developed">
-              Developed.
-              <span className="high-line-reveal" aria-hidden="true" />
-            </span>
-            <span className="high-line project-showcase__title-line project-showcase__title-line--deployed">
-              <span className="project-showcase__title-accent">Deployed.</span>
+              Projects
               <span className="high-line-reveal" aria-hidden="true" />
             </span>
           </h2>
