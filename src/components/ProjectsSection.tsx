@@ -63,7 +63,7 @@ const projects = [
     category: "Game / Interface",
     title: "Blackjack",
     description:
-      "A JavaScript blackjack game with traditional rules, split and double-down options, accurate payouts, and a responsive interface.",
+      "A responsive blackjack game with classic rules, split and double-down moves, and accurate payouts.",
     image: "/projects/blackjack.webp",
     liveUrl: "https://luke7787.github.io/Blackjack/",
     githubUrl: "https://github.com/Luke7787/Blackjack",
@@ -71,7 +71,8 @@ const projects = [
   {
     category: "In Development",
     title: "Coming Soon",
-    description: "A new project is in progress. Check back soon.",
+    description:
+      "A new project is taking shape behind the scenes, with more details and a live preview coming soon.",
   },
 ] as const;
 
