@@ -101,13 +101,15 @@ function footerMask(
   const outerR = Math.min(band, 34, width / 2 - 1);
   const topShelf = tabRise;
   const topEdge = topShelf + topR;
+  const narrow = tabRise === 22;
 
   // Center raised tab — proportions from Lando's footer mask
-  const tabTopW = Math.min(width * 0.12, Math.max(96, width * 0.11));
-  const tabBaseW = Math.min(
-    width * 0.28,
-    Math.max(tabTopW + 72, width * 0.246),
-  );
+  const tabTopW = narrow
+    ? Math.min(width * 0.18, Math.max(72, width * 0.16))
+    : Math.min(width * 0.12, Math.max(96, width * 0.11));
+  const tabBaseW = narrow
+    ? Math.min(width * 0.36, tabTopW + 64)
+    : Math.min(width * 0.28, Math.max(tabTopW + 72, width * 0.246));
   const cx = width / 2;
   const tabTopLeft = cx - tabTopW / 2;
   const tabTopRight = cx + tabTopW / 2;

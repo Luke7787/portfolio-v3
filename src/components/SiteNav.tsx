@@ -36,6 +36,12 @@ function sectionTop(id: SectionId) {
   const section = document.getElementById(id)
   if (!section) return 0
   const top = section.getBoundingClientRect().top + pageScrollTop()
+  const isMobile = window.innerWidth <= 560
+
+  if (isMobile && id === 'about') {
+    return top + 64
+  }
+
   if (id === 'projects' && window.innerWidth > 900) {
     const layout = section.querySelector<HTMLElement>('.project-showcase__layout')
     if (!layout) return top
@@ -46,13 +52,17 @@ function sectionTop(id: SectionId) {
       layoutRect.top + pageScrollTop() - Math.max(48, (view - layoutRect.height) / 2)
     return Math.max(0, desiredTop)
   }
-  if (id === 'activity' && window.innerWidth > 1140) {
+  if (isMobile && id === 'projects') {
+    return top + 48
+  }
+  if (id === 'activity' && (window.innerWidth > 1140 || isMobile)) {
     const card = section.querySelector<HTMLElement>('.github-activity__card')
     if (!card) return top
 
     const cardRect = card.getBoundingClientRect()
     const view = window.innerHeight
-    return cardRect.top + pageScrollTop() - Math.max(48, (view - cardRect.height) / 2)
+    const edgeOffset = isMobile ? 20 : 48
+    return cardRect.top + pageScrollTop() - Math.max(edgeOffset, (view - cardRect.height) / 2)
   }
   if (id !== 'contact') return top
 
@@ -180,7 +190,15 @@ function SiteNav() {
                   aria-hidden
                 />
               )}
+              <span className="section-nav__index" aria-hidden="true">
+                {String(sections.indexOf(section) + 1).padStart(2, '0')}
+              </span>
               <span className="section-nav__label">{section.label}</span>
+              <span className="section-nav__arrow" aria-hidden="true">
+                <svg viewBox="0 0 20 20">
+                  <path d="M4 10h11M11 6l4 4-4 4" />
+                </svg>
+              </span>
             </button>
           </li>
         )
@@ -244,7 +262,21 @@ function SiteNav() {
           transition={{ duration: reducedMotion ? 0 : 0.35, ease: [0.4, 0, 0.2, 1] }}
         >
           <div className="section-menu__backdrop" onClick={() => setMenuOpen(false)} />
-          {linkList(`${listClass} section-nav--menu`)}
+          <div className="section-menu__panel">
+            <div className="section-menu__heading">
+              <p className="section-menu__eyebrow">Navigate</p>
+              <h2 className="section-menu__title">Explore</h2>
+            </div>
+            {linkList(`${listClass} section-nav--menu`)}
+            <div className="section-menu__footer">
+              <p>Luke Zhuang</p>
+              <div className="section-menu__profiles">
+                <a href="https://www.linkedin.com/in/zhuangluke/" target="_blank" rel="noreferrer">
+                  LinkedIn
+                </a>
+              </div>
+            </div>
+          </div>
         </motion.div>
       )}
     </AnimatePresence>

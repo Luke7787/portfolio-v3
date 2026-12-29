@@ -124,15 +124,35 @@ export function startSmoothScroll(frameCount: number) {
 }
 
 let smoothScroll: Lenis | null = null
+let lockedScrollTop: number | null = null
 
 export function setScrollLocked(locked: boolean) {
   if (smoothScroll) {
-    if (locked) smoothScroll.stop()
-    else smoothScroll.start()
+    if (locked) {
+      if (lockedScrollTop !== null) return
+      lockedScrollTop = pageScrollTop()
+      smoothScroll.stop()
+    } else {
+      const scrollTop = lockedScrollTop
+      if (scrollTop === null) return
+      lockedScrollTop = null
+      smoothScroll.start()
+      smoothScroll.scrollTo(scrollTop, { immediate: true, force: true })
+    }
     return
   }
   const scroller = bodyScrolls ? document.body : document.documentElement
-  scroller.style.overflow = locked ? 'hidden' : ''
+  if (locked) {
+    if (lockedScrollTop !== null) return
+    lockedScrollTop = pageScrollTop()
+    scroller.style.overflow = 'hidden'
+  } else {
+    const scrollTop = lockedScrollTop
+    if (scrollTop === null) return
+    scroller.style.overflow = ''
+    lockedScrollTop = null
+    scrollPageTo(scrollTop)
+  }
 }
 
 export function scrollToTarget(top: number, onComplete?: () => void) {
