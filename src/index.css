@@ -707,19 +707,27 @@ html.hero-covering body {
     gap: 12px;
   }
 
+  .github-activity__summary {
+    flex-basis: 100%;
+    width: 100%;
+    min-width: 0;
+  }
+
   .github-activity__summary .high-line {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 6px;
+    width: 100%;
+    flex-wrap: nowrap;
+    gap: 0 0.3em;
   }
 
   .github-activity__summary strong,
   .github-activity__summary .high-line > span:not(.high-line-reveal) {
-    font-size: min(28px, 9.2cqi);
+    font-size: clamp(16px, 7.6cqi, 35px);
     white-space: nowrap;
   }
 
   .github-activity__link {
+    order: -1;
+    width: fit-content;
     margin-left: auto;
   }
 
