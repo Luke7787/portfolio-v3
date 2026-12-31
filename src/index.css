@@ -3451,17 +3451,6 @@ html[data-menu-open] .hero-mark {
   }
 
   .project-rail {
-    margin-top: 4px;
-    padding-top: 0;
-    border-top: 0;
-  }
-
-  .project-thumb {
-    flex-basis: 112px;
-    width: 112px;
-  }
-
-  .project-thumb__media {
-    height: 68px;
+    display: none;
   }
 }
