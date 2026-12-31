@@ -3163,6 +3163,10 @@ html[data-menu-open] .hero-mark {
   color: #141414;
 }
 
+.project-copy__links a.project-copy__link--github {
+  min-width: 6.5rem;
+}
+
 .project-copy__links a:hover,
 .project-copy__links a:focus-visible {
   border-color: var(--iconic-blue);
@@ -3190,7 +3194,7 @@ html[data-menu-open] .hero-mark {
 .project-controls__arrows {
   display: flex;
   gap: 6px;
-  width: 7rem;
+  width: 7.4rem;
 }
 
 .project-arrow {
@@ -3229,6 +3233,8 @@ html[data-menu-open] .hero-mark {
 .project-count {
   display: flex;
   align-items: baseline;
+  justify-content: center;
+  width: 6.5rem;
   margin: 0;
   color: rgba(20, 20, 20, 0.45);
   font-family: 'Mona Sans', Arial, sans-serif;
@@ -3442,6 +3448,10 @@ html[data-menu-open] .hero-mark {
   .project-showcase__stage {
     grid-template-columns: 1fr;
     row-gap: 32px;
+  }
+
+  .project-detail {
+    padding-inline: calc(8.2% - 1px);
   }
 
   .project-copy__title {

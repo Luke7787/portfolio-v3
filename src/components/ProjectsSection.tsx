@@ -418,6 +418,7 @@ function LiveSiteButton({
       href={href}
       target="_blank"
       rel="noopener noreferrer"
+      className="project-copy__link--live"
       style={{
         x: reducedMotion ? 0 : springX,
         y: reducedMotion ? 0 : springY,
@@ -533,6 +534,7 @@ function GithubButton({
       href={href}
       target="_blank"
       rel="noopener noreferrer"
+      className="project-copy__link--github"
       style={{
         x: reducedMotion ? 0 : springX,
         y: reducedMotion ? 0 : springY,
@@ -601,6 +603,7 @@ function ProjectArrowButton({
   return (
     <motion.button
       type="button"
+      className="project-arrow"
       aria-label={isPrev ? "Previous project" : "Next project"}
       onClick={onClick}
       onMouseEnter={() => setHovered(true)}
@@ -613,8 +616,7 @@ function ProjectArrowButton({
         display: "inline-flex",
         alignItems: "center",
         justifyContent: "center",
-        width: 42,
-        height: 42,
+        height: 44,
         borderRadius: "999px",
         border: "none",
         background: "#ffffff",
