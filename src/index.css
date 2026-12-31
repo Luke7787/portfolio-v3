@@ -24,6 +24,7 @@ body,
 
 body {
   min-height: 100vh;
+  min-height: 100dvh;
   margin: 0;
   overflow-x: hidden;
   background: #fff;
@@ -119,14 +120,12 @@ html.is-loading .scroll-indicator {
 
 @media (max-width: 768px), (pointer: coarse) {
   .scroll-sequence {
-    height: 100vh;
+    height: 100svh;
     height: 100dvh;
-    height: 100lvh;
-    height: var(--hero-screen, 100lvh);
-    min-height: 100vh;
+    height: var(--hero-screen, 100dvh);
+    min-height: 100svh;
     min-height: 100dvh;
-    min-height: 100lvh;
-    min-height: var(--hero-screen, 100lvh);
+    min-height: var(--hero-screen, 100dvh);
     background: #000;
   }
 
@@ -151,15 +150,11 @@ html.body-scroll {
 }
 
 html.body-scroll body {
-  height: var(--hero-screen, 100lvh);
+  height: var(--hero-screen, 100dvh);
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior-y: none;
-}
-
-html.body-scroll #root {
-  padding-bottom: max(0px, calc(var(--hero-screen, 100lvh) - 100svh));
 }
 
 html.hero-covering,
@@ -2759,7 +2754,7 @@ html[data-menu-open] .hero-mark {
     right: 0;
     bottom: auto;
     left: 0;
-    height: var(--hero-screen, 100lvh);
+    height: var(--hero-screen, 100dvh);
   }
 
   html.opening-reveal-lock,

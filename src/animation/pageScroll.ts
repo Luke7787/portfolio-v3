@@ -21,6 +21,12 @@ export function pageScrollTop() {
   return bodyScrolls ? document.body.scrollTop : window.scrollY
 }
 
+export function pageViewportHeight() {
+  return bodyScrolls
+    ? Math.ceil(window.visualViewport?.height ?? window.innerHeight)
+    : window.innerHeight
+}
+
 export function scrollPageTo(top: number, behavior: ScrollBehavior = 'auto') {
   scrollTarget().scrollTo({ top, behavior })
 }

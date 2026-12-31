@@ -1,4 +1,4 @@
-import { onPageScroll } from './pageScroll'
+import { onPageScroll, pageViewportHeight } from './pageScroll'
 
 type RevealPiece = {
   node: HTMLElement
@@ -86,7 +86,7 @@ function applyEntry(entry: RevealEntry, view: number) {
 
 function applyAll() {
   frameRequest = 0
-  const view = window.innerHeight
+  const view = pageViewportHeight()
   entries.forEach((entry) => applyEntry(entry, view))
 }
 
@@ -138,7 +138,7 @@ export function bindSectionReveal(section: HTMLElement, specs: RevealSpec[]) {
 
   entries.add(entry)
   ensureListening()
-  applyEntry(entry, window.innerHeight)
+  applyEntry(entry, pageViewportHeight())
 
   return () => {
     entries.delete(entry)

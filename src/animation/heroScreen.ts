@@ -4,39 +4,19 @@ import { onPageScroll } from './pageScroll'
 
 const compactQuery = '(max-width: 768px), (pointer: coarse)'
 
-// 100lvh is the tallest CSS viewport. iOS often reports it late, and it
-// does not move when the bars slide, so it is only one of the measurements.
-const probe = document.createElement('div')
-probe.style.cssText =
-  'position:fixed;top:0;left:0;height:100lvh;width:0;pointer-events:none;visibility:hidden'
-document.documentElement.appendChild(probe)
-
 function isCompact() {
   return window.matchMedia(compactQuery).matches
-}
-
-function displayHeight() {
-  const screen = window.screen
-  if (!screen) return 0
-  // screen.height can stay at the portrait size after a rotation.
-  return window.innerHeight >= window.innerWidth ? screen.height : screen.width
 }
 
 function viewportBox() {
   const viewport = window.visualViewport
   const visual = viewport?.height ?? window.innerHeight
   const offset = Math.max(0, viewport?.offsetTop ?? 0)
-  const layout = Math.max(
-    window.innerHeight,
-    document.documentElement.clientHeight,
-    visual,
-    probe.offsetHeight,
-  )
-  const display = displayHeight()
-  // A phone screen is taller than the page viewport. A desktop monitor is not.
-  const fullDisplay = display > layout && display < layout * 1.6 ? display : 0
-  const cover = Math.ceil(Math.max(layout, fullDisplay, offset + visual))
-  return { visual: Math.ceil(visual), offset, cover }
+  return {
+    visual: Math.max(1, Math.ceil(visual)),
+    offset,
+    cover: Math.max(1, Math.ceil(offset + visual)),
+  }
 }
 
 function clearFrame(section: HTMLElement) {
@@ -65,9 +45,6 @@ function setFrame(section: HTMLElement, top: string, height: string) {
   section.style.minHeight = height
 }
 
-// Safari stops a fixed element at the top of its bottom toolbar and fills
-// the strip below with the page background. While the home frame reaches
-// the bottom of the screen, paint that background black instead of white.
 function syncCovering(section: Element | null, visual: number) {
   let covering = false
   if (section instanceof HTMLElement) {
@@ -77,10 +54,6 @@ function syncCovering(section: Element | null, visual: number) {
   document.documentElement.classList.toggle('hero-covering', covering)
 }
 
-// Safari pins the hero to the layout viewport. On a phone the visible
-// screen moves when the bars show, and the pin's max-height can lock the
-// frame to a short first measurement. Keep the frame on the visible screen
-// and tall enough to cover it, including after the bars come back.
 function syncHeroFrame() {
   const section = document.querySelector('.scroll-sequence')
   if (!isCompact()) {

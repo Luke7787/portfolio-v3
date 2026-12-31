@@ -1,7 +1,12 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { scrollToTarget, setScrollLocked } from '../animation/smoothScroll.ts'
-import { notifyPageScroll, onPageScroll, pageScrollTop } from '../animation/pageScroll.ts'
+import {
+  notifyPageScroll,
+  onPageScroll,
+  pageScrollTop,
+  pageViewportHeight,
+} from '../animation/pageScroll.ts'
 
 const sections = [
   { id: 'home', label: 'Home' },
@@ -47,7 +52,7 @@ function sectionTop(id: SectionId) {
     if (!layout) return top
 
     const layoutRect = layout.getBoundingClientRect()
-    const view = window.innerHeight
+    const view = pageViewportHeight()
     const desiredTop =
       layoutRect.top + pageScrollTop() - Math.max(48, (view - layoutRect.height) / 2)
     return Math.max(0, desiredTop)
@@ -60,7 +65,7 @@ function sectionTop(id: SectionId) {
     if (!card) return top
 
     const cardRect = card.getBoundingClientRect()
-    const view = window.innerHeight
+    const view = pageViewportHeight()
     const edgeOffset = isMobile ? 20 : 48
     return cardRect.top + pageScrollTop() - Math.max(edgeOffset, (view - cardRect.height) / 2)
   }
@@ -69,7 +74,7 @@ function sectionTop(id: SectionId) {
   // Contact is a full-screen footer. If it runs taller than the viewport,
   // land on its bottom edge so the whole panel is on screen.
   const height = section.getBoundingClientRect().height
-  const view = window.innerHeight
+  const view = pageViewportHeight()
   if (height <= view) return top
   return top + height - view
 }
@@ -90,7 +95,7 @@ function SiteNav() {
     const update = () => {
       frame = 0
       if (scrollingRef.current) return
-      const view = window.innerHeight
+      const view = pageViewportHeight()
       let current: SectionId = 'home'
       let best = -1
       for (const section of sections) {

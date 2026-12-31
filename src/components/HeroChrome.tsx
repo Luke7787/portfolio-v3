@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { onPageScroll } from '../animation/pageScroll.ts'
+import { onPageScroll, pageViewportHeight } from '../animation/pageScroll.ts'
 
 const homeEvent = 'portfolio-home'
 
@@ -112,7 +112,7 @@ function HeroChrome() {
       const placement = { scale: 1 }
       // Frozen when the page opens. A later toolbar resize must not drag
       // the name down while the home frame is still on screen.
-      const homeY = (window.visualViewport?.height ?? window.innerHeight) / 2
+      const homeY = pageViewportHeight() / 2
       let shown = 0
       let followId = 0
 
@@ -147,7 +147,7 @@ function HeroChrome() {
       // header only while the home section itself is leaving, then holds.
       function exitProgress() {
         if (!(section instanceof HTMLElement)) return shown
-        const height = section.offsetHeight || window.innerHeight
+        const height = section.offsetHeight || pageViewportHeight()
         const lifted = Math.max(0, -section.getBoundingClientRect().top)
         return Math.min(1, lifted / height)
       }

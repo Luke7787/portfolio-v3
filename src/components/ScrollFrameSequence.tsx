@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { compactSequence, frameSource, frameUrls } from '../animation/frameAssets.ts'
 import {
   maxScrubFramesPerSecond,
+  frameScrubDistance,
   pinDistance,
   pinScreens,
 } from '../animation/smoothScroll.ts'
@@ -632,7 +633,7 @@ function ScrollFrameSequence({ onFirstFrameReady }: ScrollFrameSequenceProps) {
       const scrubTrigger = ScrollTrigger.create({
         trigger: spacer instanceof HTMLElement ? spacer : section,
         start: 'top top',
-        end: () => `+=${pinDistance() + window.innerHeight}`,
+        end: () => `+=${frameScrubDistance()}`,
         invalidateOnRefresh: true,
         onRefresh: syncPlayhead,
         onUpdate: syncPlayhead,

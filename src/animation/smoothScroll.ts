@@ -6,6 +6,7 @@ import {
   notifyPageScroll,
   onPageScroll,
   pageScrollTop,
+  pageViewportHeight,
   scrollPageTo,
 } from './pageScroll'
 
@@ -20,14 +21,14 @@ const scrollLerp = 0.2
 const leadLerp = 0.1
 
 export function pinDistance() {
-  return Math.round(window.innerHeight * pinScreens)
+  return Math.round(pageViewportHeight() * pinScreens)
 }
 
 // The pin holds the frames for pinScreens viewports. One more viewport of
 // scroll carries the section off the top, and the sequence keeps playing
 // across that exit, so the scrub covers both.
 export function frameScrubDistance() {
-  return pinDistance() + window.innerHeight
+  return pinDistance() + pageViewportHeight()
 }
 
 function clamp(value: number, min: number, max: number) {

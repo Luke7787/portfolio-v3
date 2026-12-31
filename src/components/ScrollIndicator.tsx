@@ -1,5 +1,10 @@
 import { useEffect, useRef } from 'react'
-import { bodyScrolls, onPageScroll, pageScrollTop } from '../animation/pageScroll.ts'
+import {
+  bodyScrolls,
+  onPageScroll,
+  pageScrollTop,
+  pageViewportHeight,
+} from '../animation/pageScroll.ts'
 
 const hideDelayMs = 500
 const desktopQuery = '(min-width: 769px) and (pointer: fine)'
@@ -27,9 +32,10 @@ function scrollMetrics() {
 
 function inHomeSection() {
   const home = document.getElementById('home')
-  if (!home) return pageScrollTop() < window.innerHeight
+  const view = pageViewportHeight()
+  if (!home) return pageScrollTop() < view
   const rect = home.getBoundingClientRect()
-  return rect.bottom > window.innerHeight * 0.08 && rect.top < window.innerHeight
+  return rect.bottom > view * 0.08 && rect.top < view
 }
 
 function ScrollIndicator() {
