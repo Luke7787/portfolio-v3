@@ -1046,6 +1046,35 @@ html.hero-covering body {
   overflow: clip;
   background: #fff;
   color: #141414;
+  padding-right:
+    max(
+      clamp(12px, 1.825vw, 23px),
+      env(safe-area-inset-right, 0px)
+    );
+  padding-bottom:
+    max(
+      clamp(12px, 1.825vw, 23px),
+      env(safe-area-inset-bottom, 0px)
+    );
+  padding-left:
+    max(
+      clamp(12px, 1.825vw, 23px),
+      env(safe-area-inset-left, 0px)
+    );
+}
+
+@supports not (padding: max(0px)) {
+  .contact-section {
+    padding-right: calc(
+      clamp(12px, 1.825vw, 23px) + env(safe-area-inset-right, 0px)
+    );
+    padding-bottom: calc(
+      clamp(12px, 1.825vw, 23px) + env(safe-area-inset-bottom, 0px)
+    );
+    padding-left: calc(
+      clamp(12px, 1.825vw, 23px) + env(safe-area-inset-left, 0px)
+    );
+  }
 }
 
 @media (min-width: 860px) and (max-height: 920px) {
@@ -2043,7 +2072,7 @@ html.hero-covering body {
   top: 0;
   right: 0;
   left: 0;
-  height: 120px;
+  height: calc(120px + env(safe-area-inset-top, 0px));
   /* One ease-out fade. The old mid stops flattened near the end, so a second wash appeared to start. */
   background: linear-gradient(
     to bottom,
@@ -2061,14 +2090,14 @@ html.hero-covering body {
 .header-links {
   position: fixed;
   z-index: 6;
-  top: 0;
+  top: env(safe-area-inset-top, 0px);
   left: 0;
   display: flex;
   align-items: center;
   gap: 0.2rem;
   height: 64px;
   margin: 0;
-  padding-left: 18px;
+  padding-left: max(18px, env(safe-area-inset-left, 0px));
   pointer-events: none;
   transition:
     opacity 250ms ease,
@@ -2117,12 +2146,12 @@ html[data-menu-open] .header-links {
 .site-nav {
   position: fixed;
   z-index: 6;
-  top: 0;
+  top: env(safe-area-inset-top, 0px);
   right: 0;
   display: flex;
   align-items: center;
   height: 64px;
-  padding-right: 18px;
+  padding-right: max(18px, env(safe-area-inset-right, 0px));
   pointer-events: none;
 }
 
@@ -2284,7 +2313,11 @@ html[data-menu-open] .header-links {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  padding: 84px 20px max(20px, env(safe-area-inset-bottom));
+  padding:
+    calc(84px + env(safe-area-inset-top, 0px))
+    max(20px, env(safe-area-inset-right, 0px))
+    max(20px, env(safe-area-inset-bottom, 0px))
+    max(20px, env(safe-area-inset-left, 0px));
   overscroll-behavior: contain;
   touch-action: none;
 }
@@ -2303,7 +2336,11 @@ html[data-menu-open] .header-links {
   z-index: 1;
   display: flex;
   width: min(100%, 560px);
-  max-height: calc(100dvh - 124px);
+  max-height: calc(
+    100dvh - 124px -
+    env(safe-area-inset-top, 0px) -
+    env(safe-area-inset-bottom, 0px)
+  );
   min-height: 0;
   flex-direction: column;
   overflow: hidden;
@@ -2501,12 +2538,12 @@ html[data-menu-open] .header-links {
 
 @media (max-width: 760px) {
   .site-nav {
-    padding-right: 14px;
+    padding-right: max(14px, env(safe-area-inset-right, 0px));
   }
 
   .header-links {
     gap: 0;
-    padding-left: 10px;
+    padding-left: max(10px, env(safe-area-inset-left, 0px));
   }
 
   .header-links__link:last-child {
@@ -2522,7 +2559,7 @@ html[data-menu-open] .header-links {
 
 @media (max-width: 360px) {
   .header-links {
-    padding-left: 6px;
+    padding-left: max(6px, env(safe-area-inset-left, 0px));
   }
 
   .header-links__link {

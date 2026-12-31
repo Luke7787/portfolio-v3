@@ -21,6 +21,13 @@ type SectionId = (typeof sections)[number]['id']
 
 const narrowQuery = '(max-width: 1140px)'
 const homeEvent = 'portfolio-home'
+const sectionThemeColors: Record<SectionId, string> = {
+  home: '#000000',
+  about: '#ffffff',
+  projects: '#ffffff',
+  activity: '#ffffff',
+  contact: '#1c2430',
+}
 
 function useNarrowViewport() {
   const [narrow, setNarrow] = useState(() => window.matchMedia(narrowQuery).matches)
@@ -88,6 +95,13 @@ function SiteNav() {
   const [active, setActive] = useState<SectionId>('home')
   const [isScrolling, setIsScrolling] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+
+  useEffect(() => {
+    const themeColor = document.querySelector<HTMLMetaElement>(
+      'meta[name="theme-color"]',
+    )
+    themeColor?.setAttribute('content', sectionThemeColors[active])
+  }, [active])
 
   useEffect(() => {
     let frame = 0

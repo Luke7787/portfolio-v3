@@ -10,6 +10,13 @@ gsap.registerPlugin(ScrollTrigger)
 const heroTitle = 'Luke Zhuang'
 const headerBandHeight = 64
 
+function headerCenterY() {
+  const nav = document.querySelector<HTMLElement>('.site-nav')
+  if (!nav) return headerBandHeight / 2
+  const rect = nav.getBoundingClientRect()
+  return rect.top + rect.height / 2
+}
+
 function requireElement<T extends Element>(value: T | null, message: string): T {
   if (value === null) throw new Error(message)
   return value
@@ -57,7 +64,7 @@ function HeroChrome() {
         const startCenterX = start.left + start.width / 2
         const startCenterY = start.top + start.height / 2
         const endCenterX = window.innerWidth / 2
-        const endCenterY = headerBandHeight / 2
+        const endCenterY = headerCenterY()
 
         placement.scale = scale
         placement.x = endCenterX - startCenterX
@@ -129,7 +136,7 @@ function HeroChrome() {
         const amount = Math.min(1, Math.max(0, progress))
         shown = amount
         const scale = 1 + (placement.scale - 1) * amount
-        const y = homeY + (headerBandHeight / 2 - homeY) * amount
+        const y = homeY + (headerCenterY() - homeY) * amount
         title.style.transition = 'none'
         title.style.top = `${y}px`
         title.style.transform = `translate(-50%, -50%) scale(${scale})`
