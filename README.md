@@ -1,7 +1,5 @@
 # Luke Zhuang — Portfolio
 
-A modern, animation-focused portfolio showcasing my projects, experience, and technical work.
-
 **Live Site:** [lukezhuang.onrender.com](https://lukezhuang.onrender.com/)
 
 ## Tech Stack
@@ -19,5 +17,3 @@ A modern, animation-focused portfolio showcasing my projects, experience, and te
 - Reverse-scroll support for the hero sequence
 - Reduced-motion support through `prefers-reduced-motion`
 - Animated project and experience sections
-
-The hero animation frames are stored in `optimized-video-frames/`.
