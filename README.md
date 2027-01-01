@@ -1,12 +1,23 @@
-# Portfolio
+# Luke Zhuang — Portfolio
 
-## Development
+A modern, animation-focused portfolio showcasing my projects, experience, and technical work.
 
-```sh
-npm install
-npm run dev
-```
+**Live Site:** [lukezhuang.onrender.com](https://lukezhuang.onrender.com/)
 
-Run `npm run build` to verify a production build.
+## Tech Stack
 
-The landing hero plays the 48-frame WebP sequence in `optimized-video-frames/` at full resolution. It supports reverse scrolling and respects `prefers-reduced-motion`.
+- **Framework:** React
+- **Build Tool:** Vite
+- **Language:** TypeScript
+- **Animation:** Framer Motion, GSAP, and Rive
+- **Deployment:** Render
+
+## Features
+
+- Responsive layout for desktop and mobile
+- Full-resolution, 48-frame WebP landing animation
+- Reverse-scroll support for the hero sequence
+- Reduced-motion support through `prefers-reduced-motion`
+- Animated project and experience sections
+
+The hero animation frames are stored in `optimized-video-frames/`.
