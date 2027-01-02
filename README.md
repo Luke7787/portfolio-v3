@@ -1,6 +1,4 @@
-# Luke Zhuang — Portfolio
-
-**Live Site:** [lukezhuang.onrender.com](https://lukezhuang.onrender.com/)
+# **Live Site:** https://lukezhuang.onrender.com
 
 ## Tech Stack
 
